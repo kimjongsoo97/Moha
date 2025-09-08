@@ -1,4 +1,4 @@
-package com.server.moha.common;
+package com.server.moha.common.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
