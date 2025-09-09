@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     environment {
-        // 브랜치별로 경로나 설정 분리
         BACKEND_IMAGE = "moha-backend"
         DB_PORT = "5432"
     }
@@ -16,15 +15,26 @@ pipeline {
             }
         }
 
-        // 백엔드 깃 이벤트 트리거로 배포
+        stage('Build Backend Image') {
+            steps {
+                sh """
+                    docker build -t ${BACKEND_IMAGE}:${env.BRANCH_NAME} .
+                """
+            }
+        }
+
         stage('Deploy Backend Container') {
             steps {
                 withCredentials([
-                    usernamePassword(credentialsId: 'DB_USER',
-                                     usernameVariable: 'DB_USERNAME',
-                                     passwordVariable: 'DB_PASSWORD'),
-               string(credentialsId: (env.BRANCH_NAME == "backend-main") ? "DB_PROD_NAME" : "DB_DEV_NAME",
-                        variable: 'DB_NAME'),
+                    usernamePassword(
+                        credentialsId: 'DB_USER',
+                        usernameVariable: 'DB_USERNAME',
+                        passwordVariable: 'DB_PASSWORD'
+                    ),
+                    string(
+                        credentialsId: (env.BRANCH_NAME == "backend-main") ? "DB_PROD_NAME" : "DB_DEV_NAME",
+                        variable: 'DB_NAME'
+                    ),
                     string(credentialsId: 'DB_URL', variable: 'DB_URL')
                 ]) {
                     script {
@@ -49,10 +59,10 @@ pipeline {
 
     post {
         success {
-            echo " ${env.BRANCH_NAME} container build success"
+            echo "${env.BRANCH_NAME} container build success"
         }
         failure {
-            echo " ${env.BRANCH_NAME} container build fail"
+            echo "${env.BRANCH_NAME} container build fail"
         }
     }
 }
