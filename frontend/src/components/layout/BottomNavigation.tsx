@@ -17,12 +17,19 @@ export default function BottomNavigation({ currentPath, onNavigate }: BottomNavi
     { id: 'matching', label: '친구와 궁합보기', icon: 'ri-heart-2-line', path: '/matching' },
     { id: 'home', label: '홈', icon: 'ri-home-line', path: '/' },
     { id: 'recommend', label: '추천받기', icon: 'ri-star-line', path: '/recommend' },
-    { id: 'mypage', label: '마이페이지', icon: 'ri-user-line', path: '/mypage' },
+    { id: 'mypage', label: '마이페이지', icon: 'ri-user-line', path: '/mypage/profile' },
   ];
 
   const handleNavigate = (path: string) => {
     window.scrollTo(0, 0);
     onNavigate(path);
+  };
+
+  const isCurrentPath = (itemPath: string) => {
+    if (itemPath === '/') {
+      return currentPath === itemPath;
+    }
+    return currentPath.startsWith(itemPath);
   };
 
   return (
@@ -33,7 +40,7 @@ export default function BottomNavigation({ currentPath, onNavigate }: BottomNavi
             key={item.id}
             onClick={() => handleNavigate(item.path)}
             className={`flex flex-col items-center justify-center px-2 py-1 cursor-pointer ${
-              currentPath === item.path ? 'text-blue-600' : 'text-gray-600'
+              isCurrentPath(item.path) ? 'text-blue-600' : 'text-gray-600'
             }`}
           >
             <div className="w-6 h-6 flex items-center justify-center mb-1">

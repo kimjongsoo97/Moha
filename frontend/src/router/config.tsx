@@ -81,13 +81,13 @@ const routes: RouteObject[] = [
     element: <WishList />,
   },
   {
-    path: "/mypage/password",
+    path: "/mypage/editPassword",
     element: <EditPassword />,
   },
-  {
+    {
     path: "/mypage/delete",
     element: <MypageDelete />,
-  },
+  },,
   {
     path: "/matching",
     element: <Matching />,

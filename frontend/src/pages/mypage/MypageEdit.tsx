@@ -37,7 +37,7 @@ export default function EditProfile() {
   };
 
   const handleChangePassword = () => {
-    navigate('/mypage/password');
+    navigate('/mypage/editPassword');
   };
 
   const handleDeleteAccount = () => {
