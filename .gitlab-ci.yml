@@ -4,6 +4,6 @@ stages:
 test-job:
   stage: test
   tags: 
-    - moha
+    - EC2 MOHA RUNNER
   script:
     - echo "Runner Complete"
