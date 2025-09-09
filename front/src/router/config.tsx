@@ -10,14 +10,15 @@ import EditProfile from "../pages/mypage/editPage";
 import Wishlist from "../pages/mypage/wishlistPage";
 import ChangePassword from "../pages/mypage/passwordPage";
 import DeleteAccount from "../pages/mypage/deletePage";
-import CompatibilityPage from "../pages/matching/matchingPage";
+import MatchingPage from "../pages/matching/matchingPage";
 import FriendProfilePage from "../pages/friend/friendPage";
-import CompatibilityResultPage from "../pages/matching/matchingResultPage";
+import MatchingResultPage from "../pages/matching/matchingResultPage";
 import LoginPage from "../pages/login/loginPage";
 import SignUpPage from "../pages/signup/signupPage";
 import SignUpSuccessPage from "../pages/signup/successSignupPage";
 import FailurePage from "../pages/failure/failurePage";
 import PreferenceTestPage from "../pages/preference-test/testPage";
+import PreferenceTestResultPage from "../pages/preference-test/testResultPage";
 import RecommendPage from "../pages/recommend/recommendPage";
 
 const routes: RouteObject[] = [
@@ -70,16 +71,16 @@ const routes: RouteObject[] = [
     element: <DeleteAccount />,
   },
   {
-    path: "/compatibility",
-    element: <CompatibilityPage />,
+    path: "/matching",
+    element: <MatchingPage />,
   },
   {
     path: "/friend/profile",
     element: <FriendProfilePage />,
   },
   {
-    path: "/compatibility/result",
-    element: <CompatibilityResultPage />,
+    path: "/matching/result",
+    element: <MatchingResultPage />,
   },
   {
     path: "/failure",
@@ -88,6 +89,10 @@ const routes: RouteObject[] = [
   {
     path: "/preference-test",
     element: <PreferenceTestPage />,
+  },
+    {
+    path: "/preference-test/result",
+    element: <PreferenceTestResultPage />,
   },
   {
     path: "/recommend",
