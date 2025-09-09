@@ -1,5 +1,7 @@
 package com.server.moha.users.service;
 
+import com.server.moha.common.exception.CustomException;
+import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.users.dto.SignupDTO;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
@@ -19,10 +21,10 @@ public class UserService {
     @Transactional
     public void signup(SignupDTO req) {
         if(userRepository.existsByEmail(req.getEmail())) {
-            throw new IllegalArgumentException("email already exists");
+            throw new CustomException(ErrorCode.DUPLICATED_EMAIL);
         }
         if(userRepository.existsByNickname(req.getNickname())) {
-            throw new IllegalArgumentException("nickname already exists");
+            throw new CustomException(ErrorCode.DUPLICATED_NICKNAME);
         }
 
         User user = User.builder()
