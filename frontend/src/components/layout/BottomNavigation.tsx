@@ -1,0 +1,55 @@
+
+interface NavigationItem {
+  id: string;
+  label: string;
+  icon: string;
+  path: string;
+}
+
+interface BottomNavigationProps {
+  currentPath: string;
+  onNavigate: (path: string) => void;
+}
+
+export default function BottomNavigation({ currentPath, onNavigate }: BottomNavigationProps) {
+  const navigationItems: NavigationItem[] = [
+    { id: 'search', label: '검색', icon: 'ri-search-line', path: '/search' },
+    { id: 'matching', label: '친구와 궁합보기', icon: 'ri-heart-2-line', path: '/matching' },
+    { id: 'home', label: '홈', icon: 'ri-home-line', path: '/' },
+    { id: 'recommend', label: '추천받기', icon: 'ri-star-line', path: '/recommend' },
+    { id: 'mypage', label: '마이페이지', icon: 'ri-user-line', path: '/mypage/profile' },
+  ];
+
+  const handleNavigate = (path: string) => {
+    window.scrollTo(0, 0);
+    onNavigate(path);
+  };
+
+  const isCurrentPath = (itemPath: string) => {
+    if (itemPath === '/') {
+      return currentPath === itemPath;
+    }
+    return currentPath.startsWith(itemPath);
+  };
+
+  return (
+    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
+      <div className="max-w-4xl mx-auto flex justify-around items-center py-2">
+        {navigationItems.map((item) => (
+          <button
+            key={item.id}
+            onClick={() => handleNavigate(item.path)}
+            className={`flex flex-col items-center justify-center px-2 py-1 cursor-pointer ${
+              isCurrentPath(item.path) ? 'text-blue-600' : 'text-gray-600'
+            }`}
+          >
+            <div className="w-6 h-6 flex items-center justify-center mb-1">
+              <i className={`${item.icon} text-lg`}></i>
+            </div>
+            <span className="text-xs whitespace-nowrap">{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
