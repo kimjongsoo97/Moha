@@ -3,6 +3,7 @@ pipeline {
 
     environment {
         BACKEND_IMAGE = "moha-backend"
+        DB_HOST = "postgres16"   
         DB_PORT = "5432"
     }
 
@@ -34,19 +35,17 @@ pipeline {
                     string(
                         credentialsId: (env.BRANCH_NAME == "backend-main") ? "DB_PROD_NAME" : "DB_DEV_NAME",
                         variable: 'DB_NAME'
-                    ),
-                    string(credentialsId: 'DB_URL', variable: 'DB_URL')
+                    )
                 ]) {
                     script {
                         def containerName = "moha-backend-${env.BRANCH_NAME}"
                         def port = (env.BRANCH_NAME == "backend-main") ? "8080:8080" : "8081:8080"
+                        def dbUrl = "jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}"
 
                         sh """
                             docker rm -f ${containerName} || true
                             docker run -d -p ${port} \
-                                -e DB_URL=$DB_URL \
-                                -e DB_PORT=$DB_PORT \
-                                -e DB_NAME=$DB_NAME \
+                                -e DB_URL=${dbUrl} \
                                 -e DB_USERNAME=$DB_USERNAME \
                                 -e DB_PASSWORD=$DB_PASSWORD \
                                 --name ${containerName} ${BACKEND_IMAGE}:${env.BRANCH_NAME}
@@ -59,10 +58,10 @@ pipeline {
 
     post {
         success {
-            echo "${env.BRANCH_NAME} container build success"
+            echo "✅ ${env.BRANCH_NAME} container build success"
         }
         failure {
-            echo "${env.BRANCH_NAME} container build fail"
+            echo "❌ ${env.BRANCH_NAME} container build fail"
         }
     }
 }
