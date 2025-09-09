@@ -45,6 +45,7 @@ pipeline {
                         sh """
                             docker rm -f ${containerName} || true
                             docker run -d -p ${port} \
+                                --network moha-net \
                                 -e DB_URL=${dbUrl} \
                                 -e DB_USERNAME=$DB_USERNAME \
                                 -e DB_PASSWORD=$DB_PASSWORD \
