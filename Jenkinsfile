@@ -21,7 +21,7 @@ pipeline {
             steps {
                 withCredentials([
                     usernamePassword(credentialsId: 'moha-credentials',
-                                     usernameVariable: 'DB_USER',
+                                     usernameVariable: 'DB_USERNAME',
                                      passwordVariable: 'DB_PASSWORD'),
                string(credentialsId: (env.BRANCH_NAME == "backend-main") ? "DB_PROD_NAME" : "DB_DEV_NAME",
                         variable: 'DB_NAME'),
@@ -37,7 +37,7 @@ pipeline {
                                 -e DB_URL=$DB_URL \
                                 -e DB_PORT=$DB_PORT \
                                 -e DB_NAME=$DB_NAME \
-                                -e DB_USER=$DB_USER \
+                                -e DB_USERNAME=$DB_USERNAME \
                                 -e DB_PASSWORD=$DB_PASSWORD \
                                 --name ${containerName} ${BACKEND_IMAGE}:${env.BRANCH_NAME}
                         """
