@@ -63,7 +63,7 @@ export default function PreferenceTestResultPage() {
   };
 
   const handleRetakeTest = () => {
-    navigate('/preference-test');
+    navigate('/preference/preview');
   };
 
   const handleMovieClick = (movieId: string) => {
@@ -100,7 +100,7 @@ export default function PreferenceTestResultPage() {
 
   // 답변 데이터가 없으면 테스트 페이지로 리다이렉트
   if (!answers.length) {
-    navigate('/preference-test');
+    navigate('/preference/preview');
     return null;
   }
 
@@ -246,7 +246,7 @@ export default function PreferenceTestResultPage() {
 
       <Footer />
       <BottomNavigation 
-        currentPath="/preference-test" 
+        currentPath="/preference/preview" 
         onNavigate={(path) => navigate(path)} 
       />
 
