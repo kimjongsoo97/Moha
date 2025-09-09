@@ -18,7 +18,7 @@ pipeline {
         stage('Build Backend Image') {
             steps {
                 sh """
-                    docker build -t ${BACKEND_IMAGE}:${env.BRANCH_NAME} .
+                    docker build -t ${BACKEND_IMAGE}:${env.BRANCH_NAME} ./backend
                 """
             }
         }
