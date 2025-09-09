@@ -1,7 +1,7 @@
 stages:
-  -test
+  - test
 
 test-job:
-  stage:test
+  stage: test
   script:
-    - echo "test complete"
+    - echo "Runner Complete"
