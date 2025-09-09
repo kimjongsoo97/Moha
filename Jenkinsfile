@@ -23,8 +23,8 @@ pipeline {
                     usernamePassword(credentialsId: 'moha-credentials',
                                      usernameVariable: 'DB_USER',
                                      passwordVariable: 'DB_PASSWORD'),
-                    string(credentialsId: (env.BRANCH_NAME == "backend-main") ? "db-name-prod" : "db-name-dev",
-                           variable: 'DB_NAME'),
+               string(credentialsId: (env.BRANCH_NAME == "backend-main") ? "DB_PROD_NAME" : "DB_DEV_NAME",
+                        variable: 'DB_NAME'),
                     string(credentialsId: 'db-url', variable: 'DB_URL')
                 ]) {
                     script {
