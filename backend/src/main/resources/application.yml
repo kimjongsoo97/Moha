@@ -24,3 +24,8 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
     show-sql: true
     open-in-view: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-validity-ms: 3600000
