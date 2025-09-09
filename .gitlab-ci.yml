@@ -49,7 +49,7 @@ build-fe:
     paths:
       - frontend/dist
   tags:
-    - ec2
+    - EC2 MOHA RUNNER
   only:
     - front-main
     - master
