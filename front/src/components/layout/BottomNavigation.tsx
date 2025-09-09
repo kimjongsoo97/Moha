@@ -14,7 +14,7 @@ interface BottomNavigationProps {
 export default function BottomNavigation({ currentPath, onNavigate }: BottomNavigationProps) {
   const navigationItems: NavigationItem[] = [
     { id: 'search', label: '검색', icon: 'ri-search-line', path: '/search' },
-    { id: 'compatibility', label: '친구와 궁합보기', icon: 'ri-heart-2-line', path: '/compatibility' },
+    { id: 'matching', label: '친구와 궁합보기', icon: 'ri-heart-2-line', path: '/matching' },
     { id: 'home', label: '홈', icon: 'ri-home-line', path: '/' },
     { id: 'recommend', label: '추천받기', icon: 'ri-star-line', path: '/recommend' },
     { id: 'mypage', label: '마이페이지', icon: 'ri-user-line', path: '/mypage' },
