@@ -3,5 +3,7 @@ stages:
 
 test-job:
   stage: test
+  tags: 
+    - moha
   script:
     - echo "Runner Complete"
