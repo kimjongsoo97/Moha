@@ -47,7 +47,7 @@ build-fe:
     - npm run build
   artifacts:
     paths:
-      - frontend/dist
+      - frontend/out
   tags:
     - EC2 MOHA RUNNER
   only:
@@ -59,7 +59,7 @@ deploy-fe:
   stage: deploy
   script:
     - sudo rm -rf /var/www/html/*
-    - sudo cp -r frontend/dist/* /var/www/html/
+    - sudo cp -r frontend/out/* /var/www/html/
   tags:
     - EC2 MOHA RUNNER
   only:
