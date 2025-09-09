@@ -12,7 +12,7 @@ pipeline {
             steps {
                 git branch: "${env.BRANCH_NAME}",
                     url: 'https://lab.ssafy.com/s13-bigdata-recom-sub1/S13P21A105.git',
-                    credentialsId: 'moha_gitlab'
+                    credentialsId: 'gitlab_person'
             }
         }
 
