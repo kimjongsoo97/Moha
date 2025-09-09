@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/oauth")
+@RequestMapping("/v1/oauth")
 public class OauthController {
 
     @GetMapping("/google/login")
