@@ -20,7 +20,7 @@ pipeline {
         stage('Deploy Backend Container') {
             steps {
                 withCredentials([
-                    usernamePassword(credentialsId: 'moha-token-credentials',
+                    usernamePassword(credentialsId: 'moha-token',
                                      usernameVariable: 'DB_USERNAME',
                                      passwordVariable: 'DB_PASSWORD'),
                string(credentialsId: (env.BRANCH_NAME == "backend-main") ? "DB_PROD_NAME" : "DB_DEV_NAME",
