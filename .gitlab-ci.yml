@@ -61,7 +61,7 @@ deploy-fe:
     - sudo rm -rf /var/www/html/*
     - sudo cp -r frontend/dist/* /var/www/html/
   tags:
-    - ec2
+    - EC2 MOHA RUNNER
   only:
     - front-main
     - master
