@@ -38,14 +38,33 @@ deploy-be-dev:
   only:
     - backend-dev
 ## 프론트엔드 빌드
-deploy-front:
+build-fe:
+  stage: build
+  script:
+    - cd frontend
+    - echo "VITE_API_URL=$API_URL" > .env
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist
+  tags:
+    - ec2
+  only:
+    - front-main
+    - master
+
+## 프론트 배포포
+deploy-fe:
   stage: deploy
   script:
     - sudo rm -rf /var/www/html/*
     - sudo cp -r frontend/dist/* /var/www/html/
   tags:
-    - EC2 MOHA RUNNER
+    - ec2
   only:
-    - fe-main
+    - front-main
     - master
+
+
 
