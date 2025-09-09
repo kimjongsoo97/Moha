@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         BACKEND_IMAGE = "moha-backend"
-        DB_HOST = "postgres16"   
+        DB_HOST = "localhost"   
         DB_PORT = "5432"
     }
 
