@@ -1,19 +1,15 @@
+// frontend/src/pages/test/TestResult.tsx
+
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
+import Button from '../../components/common/Button';
 import MovieCard from '../../components/common/movieList/MovieCard';
-
-interface ResultType {
-  type: string;
-  description: string;
-  characteristics: string[];
-  compatibility: {
-    best: { type: string; percentage: number };
-    good: { type: string; percentage: number };
-    worst: { type: string; percentage: number };
-  };
-}
+import MyPreferenceResult from '../../components/container/MyPreferenceResult';
+import PreferenceChemySection from '../../components/section/PreferenceChemySection';
+import { MOVIE_PERSONALITY_TYPES } from '../../constants/MoviePersonalityData';
+import type { MoviePersonalityType } from '../../types/movie/MoviePersonalityType';
 
 export default function PreferenceTestResultPage() {
   const navigate = useNavigate();
@@ -23,33 +19,88 @@ export default function PreferenceTestResultPage() {
   // 이전 페이지에서 전달받은 답변 데이터
   const answers = location.state?.answers as string[] || [];
 
-  const getResult = (): ResultType => {
-    const aCount = answers.filter(answer => answer === 'A').length;
-    const bCount = answers.filter(answer => answer === 'B').length;
+  const getResult = (): MoviePersonalityType => {
+    // 각 질문별로 A/B 선택에 따른 점수 계산
+    const scores = {
+      detective: 0,    // 복선과 의미 추적
+      artist: 0,       // 실험적 작품
+      blockbuster: 0,  // 흥행작 선호
+      twist: 0,        // 반전과 서스펜스
+      romantic: 0,     // 감정 몰입
+      action: 0,       // 액션과 스릴
+      fantasy: 0,      // 판타지와 SF
+      comedy: 0        // 코미디
+    };
+
+    // 질문별 가중치 적용
+    answers.forEach((answer, index) => {
+      const isA = answer === 'A';
+      
+      switch (index) {
+        case 0: // 상영관 선택
+          if (isA) scores.artist += 2; // 예술·독립 상영관
+          else scores.blockbuster += 2; // 멀티플렉스
+          break;
+        case 1: // 무드 선택
+          if (isA) scores.romantic += 2; // 관계와 감정
+          else scores.action += 2; // 긴장과 타격감
+          break;
+        case 2: // 예고편 시선
+          if (isA) scores.detective += 2; // 연출·화면구성
+          else scores.romantic += 2; // 장면 분위기
+          break;
+        case 3: // 시놉시스 선택
+          if (isA) scores.romantic += 2; // 현실적 일상
+          else scores.fantasy += 2; // 판타지·SF
+          break;
+        case 4: // 오프닝 10분
+          if (isA) scores.detective += 2; // 편집·미장센
+          else scores.comedy += 2; // 이야기 흐름
+          break;
+        case 5: // 중반 갈등
+          if (isA) scores.romantic += 2; // 인물 감정
+          else scores.action += 2; // 추격·반전
+          break;
+        case 6: // 러닝타임
+          if (isA) scores.artist += 2; // 길어도 좋다
+          else scores.comedy += 2; // 짧고 경쾌하게
+          break;
+        case 7: // 엔딩 스타일
+          if (isA) scores.detective += 2; // 열린 결말
+          else scores.comedy += 2; // 명확한 결말
+          break;
+        case 8: // 엔딩 크레딧
+          if (isA) scores.artist += 2; // 해석 정리
+          else scores.comedy += 2; // 재밌었다
+          break;
+        case 9: // 한 줄 평
+          if (isA) scores.detective += 2; // 숨은 의미
+          else scores.comedy += 2; // 그냥 재밌다
+          break;
+        case 10: // 영화 볼 때 누구와
+          if (isA) scores.artist += 2; // 혼자 집중
+          else scores.comedy += 2; // 친구·연인과
+          break;
+        case 11: // 시리즈물
+          if (isA) scores.detective += 2; // 천천히 감상
+          else scores.blockbuster += 2; // 정주행
+          break;
+      }
+    });
+
+    // 가장 높은 점수를 가진 유형 찾기
+    const maxScore = Math.max(...Object.values(scores));
+    const resultType = Object.keys(scores).find(key => scores[key as keyof typeof scores] === maxScore) as keyof typeof scores;
     
-    if (aCount > bCount) {
-      return {
-        type: '감성파 영화러버',
-        description: '따뜻한 감정과 깊은 스토리를 중시하는 당신! 인간의 내면과 감정에 집중한 영화들을 좋아하시는군요.',
-        characteristics: ['감정이입을 잘함', '스토리 중심 선호', '여운이 긴 영화 선호', '인간관계에 관심 많음'],
-        compatibility: {
-          best: { type: '또 다른 감성파', percentage: 95 },
-          good: { type: '균형감각파', percentage: 78 },
-          worst: { type: '액션 마니아', percentage: 45 }
-        }
-      };
-    } else {
-      return {
-        type: '액션 마니아',
-        description: '화끈한 액션과 스릴을 즐기는 당신! 빠른 전개와 시각적 즐거움을 추구하시는군요.',
-        characteristics: ['스릴과 긴장감 선호', '빠른 전개 좋아함', '시각적 효과 중시', '모험적 성향'],
-        compatibility: {
-          best: { type: '또 다른 액션 마니아', percentage: 92 },
-          good: { type: 'SF 매니아', percentage: 81 },
-          worst: { type: '감성파 영화러버', percentage: 45 }
-        }
-      };
+    // 결과 타입에 맞는 MoviePersonalityType 반환
+    const personalityType = MOVIE_PERSONALITY_TYPES.find(type => type.id === resultType);
+    
+    if (!personalityType) {
+      // 기본값으로 첫 번째 유형 반환
+      return MOVIE_PERSONALITY_TYPES[0];
     }
+    
+    return personalityType;
   };
 
   const result = getResult();
@@ -63,40 +114,15 @@ export default function PreferenceTestResultPage() {
   };
 
   const handleRetakeTest = () => {
-    navigate('/preference/preview');
+    navigate('/test/preview');
   };
 
   const handleMovieClick = (movieId: string) => {
     navigate(`/movie/${movieId}`);
   };
 
-  const getRecommendedMovies = () => {
-    if (result.type === '감성파 영화러버') {
-      return [
-        { id: '101', title: '라라랜드', posterUrl: 'https://readdy.ai/api/search-image?query=La%20La%20Land%20romantic%20musical%20movie%20poster%20with%20dreamy%20colorful%20background%20showcasing%20romantic%20movie%20poster%20design%20with%20dance%20and%20music%20themes&width=200&height=300&seq=emotion1&orientation=portrait' },
-        { id: '102', title: '어바웃 타임', posterUrl: 'https://readdy.ai/api/search-image?query=About%20Time%20romantic%20comedy%20drama%20movie%20poster%20with%20warm%20heartfelt%20background%20showcasing%20touching%20movie%20poster%20design%20with%20family%20and%20love%20themes&width=200&height=300&seq=emotion2&orientation=portrait' },
-        { id: '103', title: '노팅힐', posterUrl: 'https://readdy.ai/api/search-image?query=Notting%20Hill%20romantic%20comedy%20movie%20poster%20with%20charming%20London%20background%20showcasing%20romantic%20movie%20poster%20design%20with%20British%20charm%20themes&width=200&height=300&seq=emotion3&orientation=portrait' },
-        { id: '104', title: '러브 액츄얼리', posterUrl: 'https://readdy.ai/api/search-image?query=Love%20Actually%20romantic%20ensemble%20movie%20poster%20with%20festive%20holiday%20background%20showcasing%20heartwarming%20movie%20poster%20design%20with%20multiple%20love%20stories&width=200&height=300&seq=emotion4&orientation=portrait' },
-        { id: '105', title: '비포 선셋', posterUrl: 'https://readdy.ai/api/search-image?query=Before%20Sunset%20romantic%20drama%20movie%20poster%20with%20Paris%20sunset%20background%20showcasing%20intimate%20movie%20poster%20design%20with%20deep%20conversation%20themes&width=200&height=300&seq=emotion5&orientation=portrait' },
-        { id: '106', title: '500일의 썸머', posterUrl: 'https://readdy.ai/api/search-image?query=500%20Days%20of%20Summer%20indie%20romantic%20movie%20poster%20with%20artistic%20creative%20background%20showcasing%20unique%20movie%20poster%20design%20with%20relationship%20journey%20themes&width=200&height=300&seq=emotion6&orientation=portrait' },
-        { id: '107', title: '그녀', posterUrl: 'https://readdy.ai/api/search-image?query=Her%20sci-fi%20romance%20movie%20poster%20with%20minimalist%20futuristic%20background%20showcasing%20thoughtful%20movie%20poster%20design%20with%20AI%20relationship%20themes&width=200&height=300&seq=emotion7&orientation=portrait' },
-        { id: '108', title: '원더', posterUrl: 'https://readdy.ai/api/search-image?query=Wonder%20family%20drama%20movie%20poster%20with%20inspiring%20uplifting%20background%20showcasing%20heartwarming%20movie%20poster%20design%20with%20acceptance%20and%20kindness%20themes&width=200&height=300&seq=emotion8&orientation=portrait' }
-      ];
-    } else {
-      return [
-        { id: '201', title: '어벤져스: 엔드게임', posterUrl: 'https://readdy.ai/api/search-image?query=Avengers%20Endgame%20superhero%20action%20movie%20poster%20with%20epic%20cosmic%20battle%20background%20showcasing%20heroic%20movie%20poster%20design%20with%20ultimate%20showdown%20themes&width=200&height=300&seq=action1&orientation=portrait' },
-        { id: '202', title: '존 윅', posterUrl: 'https://readdy.ai/api/search-image?query=John%20Wick%20action%20thriller%20movie%20poster%20with%20dark%20stylish%20background%20showcasing%20intense%20movie%20poster%20design%20with%20assassin%20and%20revenge%20themes&width=200&height=300&seq=action2&orientation=portrait' },
-        { id: '203', title: '매드 맥스', posterUrl: 'https://readdy.ai/api/search-image?query=Mad%20Max%20Fury%20Road%20action%20movie%20poster%20with%20desert%20wasteland%20background%20showcasing%20explosive%20movie%20poster%20design%20with%20post-apocalyptic%20chase%20themes&width=200&height=300&seq=action3&orientation=portrait' },
-        { id: '204', title: '미션 임파서블', posterUrl: 'https://readdy.ai/api/search-image?query=Mission%20Impossible%20action%20spy%20movie%20poster%20with%20high-tech%20espionage%20background%20showcasing%20thrilling%20movie%20poster%20design%20with%20impossible%20stunts%20themes&width=200&height=300&seq=action4&orientation=portrait' },
-        { id: '205', title: '다크 나이트', posterUrl: 'https://readdy.ai/api/search-image?query=The%20Dark%20Knight%20superhero%20crime%20movie%20poster%20with%20dark%20Gotham%20cityscape%20background%20showcasing%20intense%20movie%20poster%20design%20with%20Batman%20vigilante%20themes&width=200&height=300&seq=action5&orientation=portrait' },
-        { id: '206', title: '인셉션', posterUrl: 'https://readdy.ai/api/search-image?query=Inception%20sci-fi%20action%20movie%20poster%20with%20mind-bending%20surreal%20background%20showcasing%20complex%20movie%20poster%20design%20with%20dream%20heist%20themes&width=200&height=300&seq=action6&orientation=portrait' },
-        { id: '207', title: '킬 빌', posterUrl: 'https://readdy.ai/api/search-image?query=Kill%20Bill%20action%20revenge%20movie%20poster%20with%20stylized%20martial%20arts%20background%20showcasing%20artistic%20movie%20poster%20design%20with%20samurai%20revenge%20themes&width=200&height=300&seq=action7&orientation=portrait' },
-        { id: '208', title: '아토믹 블론드', posterUrl: 'https://readdy.ai/api/search-image?query=Atomic%20Blonde%20action%20spy%20movie%20poster%20with%20neon%2080s%20Berlin%20background%20showcasing%20stylish%20movie%20poster%20design%20with%20female%20spy%20themes&width=200&height=300&seq=action8&orientation=portrait' }
-      ];
-    }
-  };
 
-  const recommendedMovies = getRecommendedMovies();
+  const recommendedMovies = result.recommendedMovies;
 
   // 답변 데이터가 없으면 테스트 페이지로 리다이렉트
   if (!answers.length) {
@@ -107,38 +133,11 @@ export default function PreferenceTestResultPage() {
   return (
     <div className="min-h-screen bg-white pb-20">
       <div className="max-w-4xl mx-auto px-4 py-6">
+
         {/* 결과 카드 */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 mb-8 shadow-sm">
-          <h1 className="text-xl font-bold text-gray-900 text-center mb-6">
-            나의 영화 취향은?
-          </h1>
+        <MyPreferenceResult result={result} />
 
-          {/* 결과 유형 */}
-          <div className="text-center mb-6">
-            <div className="w-32 h-32 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full mx-auto mb-4 overflow-hidden">
-              <img 
-                src={`https://readdy.ai/api/search-image?query=${result.type} movie personality type illustration with cinema elements and character traits, showing ${result.type === '감성파 영화러버' ? 'emotional romantic movie lover with heart symbols' : 'action movie enthusiast with dynamic energy'} in friendly cartoon style&width=128&height=128&seq=result_${result.type}&orientation=squarish`}
-                alt={result.type}
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-            <h2 className="text-2xl font-bold text-blue-600 mb-2">{result.type}</h2>
-            <p className="text-gray-700 leading-relaxed">{result.description}</p>
-          </div>
-
-          {/* 특징 */}
-          <div className="mb-8">
-            <h3 className="text-lg font-bold text-gray-900 mb-3">나의 특징</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {result.characteristics.map((characteristic, index) => (
-                <div key={index} className="bg-blue-50 text-blue-800 px-3 py-2 rounded-lg text-sm text-center">
-                  {characteristic}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
+        {/* TODO : RowMovieSection.tsx 분리 */}
         {/* 추천 영화 */}
         <div className="mb-8">
           <h2 className="text-xl font-bold text-gray-900 mb-6 text-center">나에게 맞는 추천 영화</h2>
@@ -159,89 +158,15 @@ export default function PreferenceTestResultPage() {
         </div>
 
         {/* 다른 유형과의 궁합 */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 mb-8 shadow-sm">
-          <h2 className="text-xl font-bold text-gray-900 mb-6 text-center">다른 유형과의 궁합</h2>
-          
-          <div className="space-y-4">
-            {/* Best 궁합 */}
-            <div className="bg-green-50 rounded-lg p-4">
-              <div className="flex items-center mb-3">
-                <div className="w-16 h-16 bg-green-100 rounded-full overflow-hidden mr-4">
-                  <img 
-                    src={`https://readdy.ai/api/search-image?query=${result.compatibility.best.type} movie personality type illustration with cinema elements showing ${result.type === '감성파 영화러버' ? 'another emotional movie lover with romantic themes' : 'another action enthusiast with dynamic energy'} in friendly cartoon style&width=64&height=64&seq=best_match_${result.type}&orientation=squarish`}
-                    alt={result.compatibility.best.type}
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <h3 className="font-bold text-green-800 text-lg">{result.compatibility.best.type}</h3>
-                    <div className="text-2xl font-bold text-green-600">
-                      {result.compatibility.best.percentage}%
-                    </div>
-                  </div>
-                  <p className="text-green-700 text-sm">
-                    {result.type === '감성파 영화러버' 
-                      ? '같은 감성을 공유하며 깊은 공감대를 형성할 수 있는 최고의 파트너'
-                      : '함께 스릴 넘치는 모험을 즐기며 에너지를 나눌 수 있는 완벽한 동반자'
-                    }
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Worst 궁합 */}
-            <div className="bg-red-50 rounded-lg p-4">
-              <div className="flex items-center mb-3">
-                <div className="w-16 h-16 bg-red-100 rounded-full overflow-hidden mr-4">
-                  <img 
-                    src={`https://readdy.ai/api/search-image?query=${result.compatibility.worst.type} movie personality type illustration with cinema elements showing ${result.type === '감성파 영화러버' ? 'action movie enthusiast with dynamic energy' : 'emotional movie lover with romantic themes'} in friendly cartoon style&width=64&height=64&seq=worst_match_${result.type}&orientation=squarish`}
-                    alt={result.compatibility.worst.type}
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <h3 className="font-bold text-red-800 text-lg">{result.compatibility.worst.type}</h3>
-                    <div className="text-2xl font-bold text-red-600">
-                      {result.compatibility.worst.percentage}%
-                    </div>
-                  </div>
-                  <p className="text-red-700 text-sm">
-                    {result.type === '감성파 영화러버' 
-                      ? '영화 취향이 정반대라 함께 보기 어려울 수 있지만, 새로운 경험의 기회'
-                      : '조용한 영화를 선호해 함께 즐기기 어렵지만, 서로 다른 매력을 발견할 수 있어'
-                    }
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PreferenceChemySection result={result} />
 
         {/* 버튼들 */}
         <div className="space-y-3 px-4">
-          <button
-            onClick={handleDetailedRecommendation}
-            className="w-full bg-green-600 text-white py-3 rounded-lg font-bold cursor-pointer hover:bg-green-700 transition-colors whitespace-nowrap"
-          >
-            더 자세한 추천받기
-          </button>
-          
-          <button
-            onClick={handleShareResult}
-            className="w-full bg-yellow-500 text-white py-3 rounded-lg font-bold cursor-pointer hover:bg-yellow-600 transition-colors whitespace-nowrap"
-          >
-            결과 공유하기
-          </button>
-          
-          <button
-            onClick={handleRetakeTest}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold cursor-pointer hover:bg-blue-700 transition-colors whitespace-nowrap"
-          >
-            다시 검사하기
-          </button>
+          <Button onClick={handleDetailedRecommendation} text="더 자세한 추천받기" className="bg-green-600 text-white hover:bg-green-700"/>
+          <Button onClick={handleShareResult} text="결과 공유하기" className="bg-yellow-500 text-white hover:bg-yellow-600"/>
+          <Button onClick={handleRetakeTest} text="다시 검사하기" className="bg-blue-600 text-white hover:bg-blue-700"/>
         </div>
+
       </div>
 
       <Footer />
@@ -250,6 +175,8 @@ export default function PreferenceTestResultPage() {
         onNavigate={(path) => navigate(path)} 
       />
 
+
+      {/* TODO : 모달 컴포넌트 분리 */}
       {/* 공유하기 모달 */}
       {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">

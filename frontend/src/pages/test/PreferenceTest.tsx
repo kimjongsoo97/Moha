@@ -5,7 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
 import ProgressBar from '../../components/section/ProgressBar';
-import { TEST_QUESTIONS } from '../../constants/testQuestions';
+import { TEST_QUESTIONS } from '../../constants/TestQuestions';
 
 
 export default function PreferenceTestPage() {
