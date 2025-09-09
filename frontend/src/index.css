@@ -1,0 +1,53 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar hide utility */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Safari and Chrome */
+  }
+
+  /* Horizontal List utility for movie lists */
+  .hlist {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    
+    /* Mobile: hide scrollbars */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .hlist::-webkit-scrollbar {
+    height: 0;
+  }
+  
+  /* Desktop: show styled scrollbars */
+  @media (min-width: 1024px) {
+    .hlist {
+      scrollbar-width: thin;
+    }
+    
+    .hlist::-webkit-scrollbar {
+      height: 8px;
+    }
+    
+    .hlist::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.06);
+    }
+    
+    .hlist::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 9999px;
+    }
+  }
+}
