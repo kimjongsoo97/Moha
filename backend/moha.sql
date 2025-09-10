@@ -1,5 +1,6 @@
 -- 스키마 정의
 CREATE SCHEMA "movies";
+
 CREATE SCHEMA "app";
 
 -- OAuth 공급자 및 장르 특성을 위한 ENUM 타입 정의
@@ -131,6 +132,33 @@ COMMENT ON COLUMN "app"."user_genre"."score" IS '0..1 (CHECK)';
 -- 인덱스 및 외래 키 제약 조건
 ---
 CREATE INDEX "idx_user_rating__movie_rating" ON "app"."user_rating" ("tmdb_movie_id", "rating");
+
+COMMENT
+ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movie id';
+
+COMMENT
+ON COLUMN "movies"."keywords"."count" IS '사용하지 않는다면 지울 수 도 있음';
+
+COMMENT
+ON COLUMN "app"."user_account"."email" IS '소셜시 입력 이메일 oauth 시 받는 google 이메일';
+
+COMMENT
+ON COLUMN "app"."user_account"."password_hash" IS 'LOCAL일 때만';
+
+COMMENT
+ON COLUMN "app"."user_account"."oauth_provider" IS 'enum: LOCAL/GOOGLE';
+
+COMMENT
+ON COLUMN "app"."user_profile"."hashtags" IS 'GIN index recommended';
+
+COMMENT
+ON COLUMN "app"."user_rating"."rating" IS '0..5 (CHECK)';
+
+COMMENT
+ON COLUMN "app"."user_genre"."trait_code" IS 'enum: ACTION,THRILLER,ROMANCE,SF,DRAMA,COMEDY,ANIMATION';
+
+COMMENT
+ON COLUMN "app"."user_genre"."score" IS '0..1 (CHECK)';
 
 ALTER TABLE "movies"."movie_keywords"
     ADD CONSTRAINT "FK_movies_TO_movie_keywords" FOREIGN KEY ("tmdb_movie_id") REFERENCES "movies"."movies" ("tmdb_movie_id");
