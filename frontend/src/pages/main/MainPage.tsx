@@ -54,7 +54,7 @@ export default function Home() {
   };
 
   const handlePreferenceTest = () => {
-    navigate('/preference-test');
+    navigate('/test/preview');
   };
 
   const handleServiceDescription = () => {
