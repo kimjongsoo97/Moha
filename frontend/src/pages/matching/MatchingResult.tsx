@@ -1,20 +1,29 @@
-import { useState } from 'react';
+// frontend/src/pages/matching/MatchingResult.tsx
+
 import { useNavigate, useLocation } from 'react-router-dom';
+import { type ReactElement } from 'react';
 import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
-import MovieCard from '../../components/common/movieList/MovieCard';
+import RowMovieSection from '../../components/section/RowMovieSection';
+import MatchingResultContainer from '../../components/container/MatchingResultContainer';
 
+/**
+ * 친구와 궁합을 보는 결과 페이지입니다.
+ * MatcingResultContainer.tsx
+ * RowMovieSection.tsx
+ */
 export default function CompatibilityResultPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const friendData = location.state?.friend;
+  
+  // URL에서 쿼리 파라미터 읽기
+  const searchParams = new URLSearchParams(location.search);
+  const user1 = searchParams.get('user1');
+  const user2 = searchParams.get('user2');
 
-  const [adultFilterForeign, setAdultFilterForeign] = useState(false);
-  const [adultFilterKorean, setAdultFilterKorean] = useState(false);
-  const [adultFilterTogether, setAdultFilterTogether] = useState(false);
 
-  if (!friendData) {
-    navigate('/compatibility');
+  if (!user1 || !user2) {
+    navigate('/matching');
     return null;
   }
 
@@ -107,7 +116,7 @@ export default function CompatibilityResultPage() {
     const angleStep = (2 * Math.PI) / userGenreData.length;
     const gridLevels = [0.2, 0.4, 0.6, 0.8, 1.0];
     
-    const lines = [];
+    const lines: ReactElement[] = [];
     
     gridLevels.forEach((level, levelIndex) => {
       let pathData = '';
@@ -181,15 +190,15 @@ export default function CompatibilityResultPage() {
   };
 
   const handleBackClick = () => {
-    navigate('/compatibility');
+    navigate('/matching');
   };
 
   const handleMovieClick = (movieId: string) => {
     navigate(`/movie/${movieId}`);
   };
 
+  // TODO : 궁합 공유 기능 구현
   const handleShareCompatibility = () => {
-    // 궁합 공유 기능 구현
     alert('궁합 결과를 공유했습니다!');
   };
 
@@ -207,218 +216,48 @@ export default function CompatibilityResultPage() {
         </div>
 
         {/* 궁합 결과 카드 */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 mb-8 shadow-sm">
-          <h1 className="text-xl font-bold text-gray-900 text-center mb-6">
-            {friendData.nickname}님과의 궁합
-          </h1>
-
-          {/* 섹션 1: 너와 나의 거리 */}
-          <div className="mb-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">너와 나의 거리</h3>
-            <div className="w-full h-32 bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 rounded-lg mb-3 overflow-hidden">
-              <img 
-                src="https://readdy.ai/api/search-image?query=Two%20people%20connecting%20across%20distance%20with%20movie%20reels%20and%20film%20strips%20bridging%20the%20gap%2C%20showing%20friendship%20and%20shared%20movie%20interests%20with%20warm%20colorful%20background%20representing%20compatibility%20and%20connection&width=400&height=128&seq=distance_visual&orientation=landscape"
-                alt="너와 나의 거리"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-            <p className="text-center text-gray-700 text-sm">
-              영화 취향이 78% 일치해요! 함께 볼 영화가 많을 것 같아요 🎬
-            </p>
-          </div>
-
-          {/* 구분선 */}
-          <div className="border-t border-gray-200 mb-6"></div>
-
-          {/* 섹션 2: 장르 분포 */}
-          <div className="mb-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">장르 분포</h3>
-            
-            {/* Spider Chart */}
-            <div className="flex justify-center mb-4">
-              <svg width="200" height="200">
-                {createGridLines()}
-                
-                {/* 친구 데이터 (뒤에 그려서 겹침 효과) */}
-                <path
-                  d={createSpiderChartPath(friendGenreData, '#f59e0b')}
-                  fill="rgba(245, 158, 11, 0.2)"
-                  stroke="#f59e0b"
-                  strokeWidth="2"
-                />
-                
-                {/* 내 데이터 (앞에 그려서 겹침 효과) */}
-                <path
-                  d={createSpiderChartPath(userGenreData, '#3b82f6')}
-                  fill="rgba(59, 130, 246, 0.2)"
-                  stroke="#3b82f6"
-                  strokeWidth="2"
-                />
-                
-                {getGenreLabels()}
-              </svg>
-            </div>
-
-            {/* 범례 */}
-            <div className="flex justify-center space-x-6 mb-4">
-              <div className="flex items-center">
-                <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
-                <span className="text-sm text-gray-700">나</span>
-              </div>
-              <div className="flex items-center">
-                <div className="w-3 h-3 bg-amber-500 rounded-full mr-2"></div>
-                <span className="text-sm text-gray-700">{friendData.nickname}</span>
-              </div>
-            </div>
-
-            {/* Best/Worst 장르 */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-green-50 rounded-lg p-3">
-                <h4 className="text-sm font-bold text-green-800 mb-2">Best 장르</h4>
-                <div className="flex flex-wrap gap-1">
-                  {bestGenres.map((genre, index) => (
-                    <span key={index} className="bg-green-200 text-green-800 px-2 py-1 rounded text-xs">
-                      {genre}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="bg-red-50 rounded-lg p-3">
-                <h4 className="text-sm font-bold text-red-800 mb-2">Worst 장르</h4>
-                <div className="flex flex-wrap gap-1">
-                  {worstGenres.map((genre, index) => (
-                    <span key={index} className="bg-red-200 text-red-800 px-2 py-1 rounded text-xs">
-                      {genre}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 궁합 공유하기 버튼 */}
-          <button
-            onClick={handleShareCompatibility}
-            className="w-full bg-pink-600 text-white py-3 rounded-lg font-bold cursor-pointer hover:bg-pink-700 transition-colors"
-          >
-            궁합 공유하기
-          </button>
-        </div>
+        <MatchingResultContainer
+          user2={user2}
+          userGenreData={userGenreData}
+          friendGenreData={friendGenreData}
+          bestGenres={bestGenres}
+          worstGenres={worstGenres}
+          onShareCompatibility={handleShareCompatibility}
+          createSpiderChartPath={createSpiderChartPath}
+          createGridLines={createGridLines}
+          getGenreLabels={getGenreLabels}
+        />
 
         {/* 함께 볼 영화 추천 */}
         <div className="mb-8">
           <h2 className="text-xl font-bold text-gray-900 mb-6">함께 볼 영화 추천</h2>
           
           {/* 해외 영화 */}
-          <div className="mb-6">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-bold text-gray-900">해외 영화</h3>
-              <div className="flex items-center">
-                <span className="text-sm text-gray-600 mr-2">성인영화 필터링</span>
-                <button
-                  onClick={() => setAdultFilterForeign(!adultFilterForeign)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    adultFilterForeign ? 'bg-blue-600' : 'bg-gray-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      adultFilterForeign ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-            <div className="hlist pb-2">
-              <div className="flex space-x-3 px-1" style={{ width: 'fit-content', minWidth: '100%' }}>
-                {foreignMovies.map((movie) => (
-                  <MovieCard
-                    key={movie.id}
-                    id={movie.id}
-                    title={movie.title}
-                    posterUrl={movie.posterUrl}
-                    onClick={() => handleMovieClick(movie.id)}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          <RowMovieSection
+            title="해외 영화"
+            movies={foreignMovies}
+            onMovieClick={handleMovieClick}
+          />
 
           {/* 국내 영화 */}
-          <div className="mb-6">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-bold text-gray-900">국내 영화</h3>
-              <div className="flex items-center">
-                <span className="text-sm text-gray-600 mr-2">성인영화 필터링</span>
-                <button
-                  onClick={() => setAdultFilterKorean(!adultFilterKorean)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    adultFilterKorean ? 'bg-blue-600' : 'bg-gray-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      adultFilterKorean ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-            <div className="hlist pb-2">
-              <div className="flex space-x-3 px-1" style={{ width: 'fit-content', minWidth: '100%' }}>
-                {koreanMovies.map((movie) => (
-                  <MovieCard
-                    key={movie.id}
-                    id={movie.id}
-                    title={movie.title}
-                    posterUrl={movie.posterUrl}
-                    onClick={() => handleMovieClick(movie.id)}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          <RowMovieSection
+            title="국내 영화"
+            movies={koreanMovies}
+            onMovieClick={handleMovieClick}
+          />
 
           {/* 함께 본 재미있는 영화 */}
-          <div className="mb-6">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-bold text-gray-900">함께 본 재미있는 영화</h3>
-              <div className="flex items-center">
-                <span className="text-sm text-gray-600 mr-2">성인영화 필터링</span>
-                <button
-                  onClick={() => setAdultFilterTogether(!adultFilterTogether)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    adultFilterTogether ? 'bg-blue-600' : 'bg-gray-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      adultFilterTogether ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-            <div className="hlist pb-2">
-              <div className="flex space-x-3 px-1" style={{ width: 'fit-content', minWidth: '100%' }}>
-                {togetherMovies.map((movie) => (
-                  <MovieCard
-                    key={movie.id}
-                    id={movie.id}
-                    title={movie.title}
-                    posterUrl={movie.posterUrl}
-                    onClick={() => handleMovieClick(movie.id)}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          <RowMovieSection
+            title="함께 본 재미있는 영화"
+            movies={togetherMovies}
+            onMovieClick={handleMovieClick}
+          />
         </div>
       </div>
 
       <Footer />
       <BottomNavigation 
-        currentPath="/compatibility" 
+        currentPath={location.pathname} 
         onNavigate={(path) => navigate(path)} 
       />
     </div>
