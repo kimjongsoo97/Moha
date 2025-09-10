@@ -11,6 +11,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -40,4 +44,30 @@ public class UserService {
             throw new IllegalArgumentException("email or nickname already exists");
         }
     }
+
+    // unique 닉네임 (임시 닉네임 발급)
+    public String generateUniqueNickname() {
+        // 영화 관련 단어 리스트 정의
+        List<String> movieWords = Arrays.asList(
+                "모하시네마","모하","moha","mohacinema"
+        );
+
+        // 랜덤으로 기본 닉네임 선택
+        String base = movieWords.get(new Random().nextInt(movieWords.size()));
+
+        String candidate = base;
+        Random rnd = new Random();
+        int guard = 1;
+        while (userRepository.existsByNickname(candidate)) {
+            candidate = base + (rnd.nextInt(9000) + 1000);
+            if (++guard > 20) {
+                candidate = base + System.currentTimeMillis();
+                break;
+            }
+        }
+        return candidate;
+    }
+
+
+
 }
