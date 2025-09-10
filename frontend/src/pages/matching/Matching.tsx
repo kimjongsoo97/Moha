@@ -15,6 +15,12 @@ interface UserProfile {
   hashtags: string[];
 }
 
+/**
+ * 친구와 궁합을 보는 페이지입니다.
+ * FriendSearchSection.tsx
+ * FriendSearchResultSection.tsx
+ * FriendSearchGuideSection.tsx
+ */
 export default function CompatibilityPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -77,13 +83,15 @@ export default function CompatibilityPage() {
     // URL 업데이트
     navigate(`/matching?query=${encodeURIComponent(searchEmail)}`);
     
+    // TODO : 검색 시 유효성 검사 유틸함수 실행하기
     // 검색 실행
     handleSearchWithEmail(searchEmail);
   };
 
   const handleProfileClick = () => {
     if (searchResult) {
-      navigate(`/friend/profile`, { state: { user: searchResult } });
+      // 쿼리 파라미터로 사용자 이메일 전달
+      navigate(`/matching/profile?user=${encodeURIComponent(searchResult.email)}`);
     }
   };
 

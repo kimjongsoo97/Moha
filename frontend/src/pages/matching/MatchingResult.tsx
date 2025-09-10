@@ -1,9 +1,18 @@
+// frontend/src/pages/matching/MatchingResult.tsx
+
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { type ReactElement } from 'react';
 import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
 import MovieCard from '../../components/common/movieList/MovieCard';
 
+/**
+ * 친구와 궁합을 보는 결과 페이지입니다.
+ * 
+ * @description
+ * 친구와 궁합을 보는 결과를 표시하는 페이지입니다.
+ */
 export default function CompatibilityResultPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -107,7 +116,7 @@ export default function CompatibilityResultPage() {
     const angleStep = (2 * Math.PI) / userGenreData.length;
     const gridLevels = [0.2, 0.4, 0.6, 0.8, 1.0];
     
-    const lines = [];
+    const lines: ReactElement[] = [];
     
     gridLevels.forEach((level, levelIndex) => {
       let pathData = '';
