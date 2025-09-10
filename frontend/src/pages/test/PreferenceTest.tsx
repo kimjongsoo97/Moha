@@ -5,6 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
 import ProgressBar from '../../components/section/ProgressBar';
+import AnswerButtonSection from '../../components/section/AnswerButtonSection';
 import { TEST_QUESTIONS } from '../../constants/TestQuestions';
 
 
@@ -54,25 +55,12 @@ export default function PreferenceTestPage() {
               {TEST_QUESTIONS[currentQuestion].question}
             </h2>
             
-            <div className="space-y-4 mb-8">
-              <button
-                onClick={() => handleAnswer('A')}
-                className="w-full bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 text-gray-900 py-6 px-6 rounded-lg text-left transition-colors cursor-pointer"
-              >
-                <div className="font-medium">
-                  {TEST_QUESTIONS[currentQuestion].optionA}
-                </div>
-              </button>
-              
-              <button
-                onClick={() => handleAnswer('B')}
-                className="w-full bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 text-gray-900 py-6 px-6 rounded-lg text-left transition-colors cursor-pointer"
-              >
-                <div className="font-medium">
-                  {TEST_QUESTIONS[currentQuestion].optionB}
-                </div>
-              </button>
-            </div>
+            <AnswerButtonSection
+              optionA={TEST_QUESTIONS[currentQuestion].optionA}
+              optionB={TEST_QUESTIONS[currentQuestion].optionB}
+              onAnswerA={() => handleAnswer('A')}
+              onAnswerB={() => handleAnswer('B')}
+            />
 
             {/* 뒤로가기 버튼 - 선택지 아래로 이동하고 더 작게 */}
             <button
