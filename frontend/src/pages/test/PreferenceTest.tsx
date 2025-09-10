@@ -6,6 +6,7 @@ import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
 import ProgressBar from '../../components/section/ProgressBar';
 import AnswerButtonSection from '../../components/section/AnswerButtonSection';
+import QuestionSection from '../../components/section/QuestionSection';
 import BackButton from '../../components/common/BackButton';
 import { TEST_QUESTIONS } from '../../constants/TestQuestions';
 
@@ -53,10 +54,10 @@ export default function PreferenceTestPage() {
           <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} />
 
           {/* Question */}
-          <div className="text-center mb-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-8 leading-relaxed">
-              {TEST_QUESTIONS[currentQuestion].question}
-            </h2>
+          <div className="mb-8">
+            <QuestionSection 
+              question={TEST_QUESTIONS[currentQuestion].question}
+            />
             
             {/* 질문 선택지 */}
             <AnswerButtonSection
