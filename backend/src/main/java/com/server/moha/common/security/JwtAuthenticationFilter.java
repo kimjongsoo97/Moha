@@ -27,15 +27,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
 
+    private static final String BEARER = "Bearer ";
+
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
+        if (SecurityContextHolder.getContext().getAuthentication() != null) {
+            chain.doFilter(req, res);
+            return;
+        }
+        
         String auth = req.getHeader("Authorization");
-        if(auth == null || !auth.startsWith("Bearer ")) {
+        if(auth == null || !auth.regionMatches(true, 0, BEARER, 0, BEARER.length())) {
             chain.doFilter(req, res);
             return;
         }
 
-        String token = auth.substring(7);
+        String token = auth.substring(BEARER.length()).trim();
+        
+        if (token.isEmpty()) {
+            req.setAttribute("jwt_error", "invalid");
+            chain.doFilter(req, res);
+            return;
+        }
+
         try {
             Jws<Claims> jws = jwtUtil.parseAndValidate(token);
             Long userId = jwtUtil.getUserIdFromToken(jws);
