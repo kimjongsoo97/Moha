@@ -6,6 +6,7 @@ import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
 import ProgressBar from '../../components/section/ProgressBar';
 import AnswerButtonSection from '../../components/section/AnswerButtonSection';
+import BackButton from '../../components/common/BackButton';
 import { TEST_QUESTIONS } from '../../constants/TestQuestions';
 
 
@@ -47,6 +48,8 @@ export default function PreferenceTestPage() {
     return (
       <div className="min-h-screen bg-white pb-20">
         <div className="max-w-md mx-auto px-6 py-8">
+
+          {/* 질문 개수 표시 */}
           <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} />
 
           {/* Question */}
@@ -55,6 +58,7 @@ export default function PreferenceTestPage() {
               {TEST_QUESTIONS[currentQuestion].question}
             </h2>
             
+            {/* 질문 선택지 */}
             <AnswerButtonSection
               optionA={TEST_QUESTIONS[currentQuestion].optionA}
               optionB={TEST_QUESTIONS[currentQuestion].optionB}
@@ -62,14 +66,8 @@ export default function PreferenceTestPage() {
               onAnswerB={() => handleAnswer('B')}
             />
 
-            {/* 뒤로가기 버튼 - 선택지 아래로 이동하고 더 작게 */}
-            <button
-              onClick={handleGoBack}
-              className="flex items-center justify-center mx-auto text-gray-500 hover:text-gray-700 cursor-pointer text-sm"
-            >
-              <i className="ri-arrow-left-line text-lg mr-1"></i>
-              <span>뒤로가기</span>
-            </button>
+            {/* 뒤로가기 버튼 */}
+            <BackButton onClick={handleGoBack} showText={true} position="inline"/>
           </div>
         </div>
 
