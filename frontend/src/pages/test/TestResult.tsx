@@ -12,6 +12,14 @@ import TestShareModal from '../../components/modal/TestShareModal';
 import { MOVIE_PERSONALITY_TYPES } from '../../constants/MoviePersonalityData';
 import type { MoviePersonalityType } from '../../types/movie/MoviePersonalityType';
 
+
+/**
+ * 취향 검사 결과 페이지입니다.
+ * MyPreferenceResult.tsx
+ * PreferenceChemySection.tsx
+ * PreferenceChemySection.tsx
+ * ResultButtonSection.tsx
+ */
 export default function PreferenceTestResultPage() {
   const navigate = useNavigate();
   const location = useLocation();

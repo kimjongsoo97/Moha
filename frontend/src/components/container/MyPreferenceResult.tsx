@@ -7,6 +7,25 @@ interface MyPreferenceResultProps {
   result: MoviePersonalityType;
 }
 
+/**
+ * 사용자의 영화 취향 검사 결과를 표시하는 컨테이너 컴포넌트
+ * 
+ * @description
+ * 취향 검사 결과의 핵심 정보를 카드 형태로 표시합니다.
+ * 사용자의 영화 취향 유형, 설명, 이미지, 그리고 해당 유형의 특징들을 보여줍니다.
+ * 
+ * @components
+ * - UserFeatureSection: 유형별 특징 키워드들을 태그 형태로 표시
+ * 
+ * @features
+ * - 영화 취향 유형 이미지 표시 (원형 그라데이션 배경)
+ * - 유형명과 이모지 표시
+ * - 유형별 상세 설명 텍스트
+ * - 특징 키워드 태그 그리드 레이아웃
+ * 
+ * @param {MoviePersonalityType} result - 사용자의 영화 취향 유형 정보
+ * @returns {JSX.Element} 취향 검사 결과 카드 컴포넌트
+ */
 export default function MyPreferenceResult({ result }: MyPreferenceResultProps) {
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-6 mb-8 shadow-sm">

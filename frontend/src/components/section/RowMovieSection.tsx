@@ -18,10 +18,29 @@ interface RowMovieSectionProps {
 }
 
 /**
- * 영화 리스트를 가로 스크롤로 보여주는 컴포넌트입니다.
- * 가로 스크롤 버튼을 사용해서 영화를 탐색할 수 있습니다.
+ * 영화 리스트를 가로 스크롤로 보여주는 섹션 컴포넌트
+ * 
+ * @description
+ * 영화 포스터들을 가로로 나열하여 스크롤할 수 있는 섹션입니다.
+ * 좌우 스크롤 버튼을 통해 영화 목록을 탐색할 수 있으며, 모바일에서는 터치 스크롤도 지원합니다.
+ * 
+ * @components
+ * - RowMovieList: 영화 카드들을 가로로 나열하는 리스트 컴포넌트
+ * - RowMovieButton: 좌우 스크롤을 위한 버튼 컴포넌트
+ * 
+ * @features
+ * - 가로 스크롤 영화 리스트 표시
+ * - 좌우 스크롤 버튼으로 탐색 가능
+ * - 부드러운 스크롤 애니메이션 (300px씩 이동)
+ * - 모바일 터치 스크롤 지원
+ * - 스크롤바 숨김 처리
+ * - 영화 클릭 시 상세 페이지 이동
+ * 
  * @param {string} title - 섹션 제목
- * @param {Movie[]} movies - 영화 데이터 배열
+ * @param {Movie[]} movies - 표시할 영화 데이터 배열
+ * @param {function} onMovieClick - 영화 클릭 시 호출되는 콜백 함수
+ * @param {string} [className=''] - 추가 CSS 클래스명
+ * @returns {JSX.Element} 가로 스크롤 영화 섹션 컴포넌트
  */
 export default function RowMovieSection({ title, movies, onMovieClick, className = '' }: RowMovieSectionProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
