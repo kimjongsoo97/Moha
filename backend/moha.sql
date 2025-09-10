@@ -2,22 +2,27 @@ CREATE SCHEMA "movies";
 
 CREATE SCHEMA "app";
 
-CREATE TABLE "movies"."movies"
+CREATE TABLE movies.movies
 (
-    "tmdb_movie_id"  bigint PRIMARY KEY NOT NULL,
-    "title"          text               NOT NULL,
-    "original_title" text               NOT NULL,
-    "overview"       text,
-    "adult"          boolean            NOT NULL,
-    "release_date"   date,
-    "origin_country" text[],
-    "runtime"        int,
-    "director"       text,
-    "vote_count"     int                NOT NULL DEFAULT 0,
-    "poster_path"    text,
-    "backdrop_path"  text,
-    "created_at"     timestamptz        NOT NULL,
-    "updated_at"     timestamptz        NOT NULL
+    tmdb_movie_id   bigint PRIMARY KEY NOT NULL,
+    title           text               NOT NULL,
+    original_title  text               NOT NULL,
+    overview        text,
+    adult           boolean            NOT NULL,
+    release_date    date,
+    origin_country  text[],
+    runtime         int,
+    director        text,
+    vote_count      int                NOT NULL DEFAULT 0,
+    poster_path     text,
+    backdrop_path   text,
+    created_at      timestamptz        NOT NULL,
+    updated_at      timestamptz        NOT NULL,
+
+    -- 상태 관리용 컬럼
+    status          varchar(20)        DEFAULT 'pending',
+    attempt_count   int                DEFAULT 0,
+    last_attempted_at timestamptz
 );
 
 CREATE TABLE "movies"."genres"
