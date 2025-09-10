@@ -1,10 +1,8 @@
 package com.server.moha.users.entity;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
@@ -51,6 +49,10 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
+//    @ColumnDefault("true")
+    @Column(name="show_my_rating", nullable = false)
+    private Boolean showMyRating = Boolean.TRUE;
+
     @PrePersist
     protected void onCreate() {
         OffsetDateTime now = OffsetDateTime.now();
@@ -61,5 +63,14 @@ public class User {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = OffsetDateTime.now();
+    }
+
+    @Builder
+    public User(String email, String passwordHash, String nickname, String oauthProvider, String providerUid) {
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.nickname = nickname;
+        this.oauthProvider = oauthProvider;
+        this.providerUid = providerUid;
     }
 }
