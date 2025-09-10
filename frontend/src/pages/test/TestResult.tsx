@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
-import Button from '../../components/common/Button';
 import MovieCard from '../../components/common/movieList/MovieCard';
 import MyPreferenceResult from '../../components/container/MyPreferenceResult';
 import PreferenceChemySection from '../../components/section/PreferenceChemySection';
-import TestShareModal from '../../components/common/TestShareModal';
+import ResultButtonSection from '../../components/section/ResultButtonSection';
+import TestShareModal from '../../components/modal/TestShareModal';
 import { MOVIE_PERSONALITY_TYPES } from '../../constants/MoviePersonalityData';
 import type { MoviePersonalityType } from '../../types/movie/MoviePersonalityType';
 
@@ -162,20 +162,18 @@ export default function PreferenceTestResultPage() {
         <PreferenceChemySection result={result} />
 
         {/* 버튼들 */}
-        <div className="space-y-3 px-4">
-          <Button onClick={handleDetailedRecommendation} text="더 자세한 추천받기" className="bg-green-600 text-white hover:bg-green-700"/>
-          <Button onClick={handleShareResult} text="결과 공유하기" className="bg-yellow-500 text-white hover:bg-yellow-600"/>
-          <Button onClick={handleRetakeTest} text="다시 검사하기" className="bg-blue-600 text-white hover:bg-blue-700"/>
-        </div>
+        <ResultButtonSection 
+          onDetailedRecommendation={handleDetailedRecommendation}
+          onShareResult={handleShareResult}
+          onRetakeTest={handleRetakeTest}
+        />
 
       </div>
 
       {/* 공유하기 모달 */}
-      <TestShareModal 
-        isOpen={showModal} 
-        onClose={() => setShowModal(false)} 
-      />
-
+      <TestShareModal isOpen={showModal} onClose={() => setShowModal(false)}/>
+      
+      {/* Footer, NavBar */}
       <Footer />
       <BottomNavigation currentPath="/preference/preview" onNavigate={(path) => navigate(path)} 
       />
