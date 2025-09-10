@@ -10,6 +10,7 @@ import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Collections;
 
 @Component
 @RequiredArgsConstructor
@@ -28,6 +30,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final UserRepository userRepository;
 
     private static final String BEARER = "Bearer ";
+    private static final String AT_COOKIE = "AT";
 
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
@@ -35,17 +38,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             chain.doFilter(req, res);
             return;
         }
-        
+
+        String token = null;
         String auth = req.getHeader("Authorization");
-        if(auth == null || !auth.regionMatches(true, 0, BEARER, 0, BEARER.length())) {
-            chain.doFilter(req, res);
-            return;
+
+        if(auth != null && auth.regionMatches(true, 0, BEARER, 0, BEARER.length())) {
+            token = auth.substring(BEARER.length()).trim();
+            if (token.isEmpty()) { // Bearer는 있는데 토큰이 빈 경우만 invalid 플래그
+                requestSetAttr(req, "jwt_error", "invalid");
+                chain.doFilter(req, res);
+                return;
+            }
         }
 
-        String token = auth.substring(BEARER.length()).trim();
-        
-        if (token.isEmpty()) {
-            req.setAttribute("jwt_error", "invalid");
+        if (token == null) {
+            Cookie[] cookies = req.getCookies();
+            if (cookies != null) {
+                for (Cookie c : cookies) {
+                    if (AT_COOKIE.equals(c.getName())) {
+                        token = c.getValue();
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (token == null || token.isBlank()) {
             chain.doFilter(req, res);
             return;
         }
@@ -67,7 +85,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     user.getNickname()
             );
 
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(principal, null, null);
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(principal, null, Collections.emptyList());
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (ExpiredJwtException e) {
