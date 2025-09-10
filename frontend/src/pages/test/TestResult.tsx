@@ -8,6 +8,7 @@ import Button from '../../components/common/Button';
 import MovieCard from '../../components/common/movieList/MovieCard';
 import MyPreferenceResult from '../../components/container/MyPreferenceResult';
 import PreferenceChemySection from '../../components/section/PreferenceChemySection';
+import TestShareModal from '../../components/common/TestShareModal';
 import { MOVIE_PERSONALITY_TYPES } from '../../constants/MoviePersonalityData';
 import type { MoviePersonalityType } from '../../types/movie/MoviePersonalityType';
 
@@ -169,34 +170,15 @@ export default function PreferenceTestResultPage() {
 
       </div>
 
-      <Footer />
-      <BottomNavigation 
-        currentPath="/preference/preview" 
-        onNavigate={(path) => navigate(path)} 
+      {/* 공유하기 모달 */}
+      <TestShareModal 
+        isOpen={showModal} 
+        onClose={() => setShowModal(false)} 
       />
 
-
-      {/* TODO : 모달 컴포넌트 분리 */}
-      {/* 공유하기 모달 */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <i className="ri-information-line text-gray-600 text-2xl"></i>
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">알림</h3>
-              <p className="text-gray-600 mb-6">아직 구현 전입니다</p>
-              <button
-                onClick={() => setShowModal(false)}
-                className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold cursor-pointer hover:bg-blue-700 transition-colors whitespace-nowrap"
-              >
-                확인
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Footer />
+      <BottomNavigation currentPath="/preference/preview" onNavigate={(path) => navigate(path)} 
+      />
     </div>
   );
 }
