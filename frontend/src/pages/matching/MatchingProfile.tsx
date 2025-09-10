@@ -284,7 +284,12 @@ export default function MatchingProfile() {
         {/* Matching Button - Floating */}
         <div className="fixed bottom-24 right-4 z-40">
           <button 
-            onClick={() => navigate('/matching/result')}
+            onClick={() => {
+              // TODO :현재 사용자 이메일 (실제로는 로그인된 사용자 정보에서 가져와야 함)
+              const currentUserEmail = 'test@example.com';
+              const targetUserEmail = 'friend@example.com';
+              navigate(`/matching/result?user1=${currentUserEmail}&user2=${targetUserEmail}`);
+            }}
             className="bg-blue-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors font-medium"
           >
             궁합 보기
