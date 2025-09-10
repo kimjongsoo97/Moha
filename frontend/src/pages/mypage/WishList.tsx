@@ -1,9 +1,10 @@
-
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
-import MovieListItem from '../../components/common/movieList/MovieListItem';
+import BackButton from '../../components/common/BackButton';
+import FilterBar from '../../components/section/FilterBar';
+import ColMovieList from '../../components/container/ColMovieList';
 
 export default function Wishlist() {
   const navigate = useNavigate();
@@ -57,10 +58,6 @@ export default function Wishlist() {
     }
   ];
 
-  const handleBack = () => {
-    navigate('/mypage');
-  };
-
   const handleGenreClick = (genre: string) => {
     if (genre === '전체') {
       setSelectedGenres(['전체']);
@@ -101,69 +98,26 @@ export default function Wishlist() {
       {/* 헤더 */}
       <div className="sticky top-0 bg-white border-b border-gray-200 z-40">
         <div className="max-w-4xl mx-auto px-4 py-3 relative">
-          {/* 뒤로가기 버튼 */}
-          <button
-            onClick={handleBack}
-            className="absolute left-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-black/10 rounded-full flex items-center justify-center cursor-pointer"
-          >
-            <i className="ri-arrow-left-line text-gray-800 text-lg"></i>
-          </button>
+          <BackButton />
           
           <h1 className="text-lg font-bold text-center">찜 목록</h1>
         </div>
       </div>
 
-      {/* 장르 필터 */}
-      <div className="border-b border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="flex flex-wrap gap-2 justify-center">
-            {genres.map((genre) => (
-              <button
-                key={genre}
-                onClick={() => handleGenreClick(genre)}
-                className={`px-3 py-1 rounded-full text-sm whitespace-nowrap cursor-pointer transition-colors ${
-                  selectedGenres.includes(genre)
-                    ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                    : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
-                }`}
-              >
-                {genre}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <FilterBar 
+        genres={genres}
+        selectedGenres={selectedGenres}
+        onGenreClick={handleGenreClick}
+      />
 
-      {/* 영화 리스트 */}
-      <div className="max-w-4xl mx-auto">
-        {movies.length > 0 ? (
-          <div className="divide-y divide-gray-100">
-            {movies.map((movie) => (
-              <MovieListItem
-                key={movie.id}
-                id={movie.id}
-                title={movie.title}
-                posterUrl={movie.posterUrl}
-                country={movie.country}
-                releaseYear={movie.releaseYear}
-                rating={movie.rating}
-                isWishlisted={wishlistedMovies.has(movie.id)}
-                onWishlistToggle={handleWishlistToggle}
-                onRatingChange={handleRatingChange}
-                onClick={() => handleMovieClick(movie.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-              <i className="ri-heart-line text-gray-400 text-2xl"></i>
-            </div>
-            <p className="text-gray-500 text-center mb-2">아직 찜한 영화가 없어요</p>
-            <p className="text-gray-400 text-sm text-center">마음에 드는 영화를 찜해보세요!</p>
-          </div>
-        )}
-      </div>
+      <ColMovieList
+        movies={movies}
+        wishlistedMovies={wishlistedMovies}
+        movieRatings={movieRatings}
+        onWishlistToggle={handleWishlistToggle}
+        onRatingChange={handleRatingChange}
+        onMovieClick={handleMovieClick}
+      />
 
       <Footer />
       <BottomNavigation 
