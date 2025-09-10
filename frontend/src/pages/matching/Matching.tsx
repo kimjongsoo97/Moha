@@ -1,6 +1,6 @@
 // frontend/src/pages/matching/Matching.tsx
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import BottomNavigation from '../../components/layout/BottomNavigation';
 import Footer from '../../components/layout/Footer';
@@ -18,12 +18,17 @@ interface UserProfile {
 export default function CompatibilityPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchEmail, setSearchEmail] = useState('');
+  
+  // URL에서 쿼리 파라미터 읽기
+  const searchParams = new URLSearchParams(location.search);
+  const queryEmail = searchParams.get('query') || '';
+  
+  const [searchEmail, setSearchEmail] = useState(queryEmail);
   const [searchResult, setSearchResult] = useState<UserProfile | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
-  // 목업 사용자 데이터
+  // TODO : 목업 데이터 -> 백엔드 API 호출 데이터로 변경
   const mockUsers: { [key: string]: UserProfile } = {
     'test@example.com': {
       nickname: '영화마니아박씨',
@@ -39,8 +44,16 @@ export default function CompatibilityPage() {
     }
   };
 
-  const handleSearch = () => {
-    if (!searchEmail.trim()) return;
+  // URL 쿼리 파라미터가 있을 때 자동 검색 실행
+  useEffect(() => {
+    if (queryEmail) {
+      setSearchEmail(queryEmail);
+      handleSearchWithEmail(queryEmail);
+    }
+  }, [queryEmail]);
+
+  const handleSearchWithEmail = (email: string) => {
+    if (!email.trim()) return;
     
     setIsSearching(true);
     setNotFound(false);
@@ -48,7 +61,7 @@ export default function CompatibilityPage() {
 
     // 검색 시뮬레이션
     setTimeout(() => {
-      const user = mockUsers[searchEmail.toLowerCase()];
+      const user = mockUsers[email.toLowerCase()];
       if (user) {
         setSearchResult(user);
       } else {
@@ -56,6 +69,16 @@ export default function CompatibilityPage() {
       }
       setIsSearching(false);
     }, 1000);
+  };
+
+  const handleSearch = () => {
+    if (!searchEmail.trim()) return;
+    
+    // URL 업데이트
+    navigate(`/matching?query=${encodeURIComponent(searchEmail)}`);
+    
+    // 검색 실행
+    handleSearchWithEmail(searchEmail);
   };
 
   const handleProfileClick = () => {
