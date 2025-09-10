@@ -2,6 +2,7 @@ package com.server.moha.users.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
@@ -47,6 +48,10 @@ public class User {
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
+
+//    @ColumnDefault("true")
+    @Column(name="show_my_rating", nullable = false)
+    private Boolean showMyRating = Boolean.TRUE;
 
     @PrePersist
     protected void onCreate() {
