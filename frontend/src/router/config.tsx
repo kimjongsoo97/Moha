@@ -87,7 +87,7 @@ const routes: RouteObject[] = [
     {
     path: "/mypage/delete",
     element: <MypageDelete />,
-  },,
+  },
   {
     path: "/matching",
     element: <Matching />,
