@@ -23,3 +23,17 @@ class MovieSearchResponse(BaseModel):
     추천 영화 리스트를 반환하는데 사용되는 응답 스키마입니다.
     """
     movie_list: List[MovieRecommendation]
+
+class MovieInfo(BaseModel):
+    """
+    궁합 결과에 포함되는 영화 정보
+    """
+    poster_path: str
+    movie_title: str
+    movie_id: str
+
+class MovieInfoResponse(BaseModel):
+    """
+    궁합 결과 영화 리스트 응답
+    """
+    movieList: List[MovieInfo]

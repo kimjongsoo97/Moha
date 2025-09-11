@@ -2,13 +2,7 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
-# 비동기 데이터베이스 엔진
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://user:password@localhost:5432/mvti_db")
+from app.core.config import DATABASE_URL
 
 engine = create_async_engine(
     DATABASE_URL,
