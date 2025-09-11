@@ -26,8 +26,6 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserProfileRepository userProfileRepository;
-    private final String LOCAL_PROVIDER = "LOCAL";
-
     private static final String LOCAL_PROVIDER = "LOCAL";
 
     // 닉네임 정책
