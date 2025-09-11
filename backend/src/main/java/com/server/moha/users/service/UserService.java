@@ -24,10 +24,10 @@ public class UserService {
 
     @Transactional
     public void signup(SignupDTO req) {
-        if(userRepository.existsByEmail(req.getEmail())) {
+        if(userRepository.existsByEmailAndIsActiveTrue(req.getEmail())) {
             throw new CustomException(ErrorCode.DUPLICATED_EMAIL);
         }
-        if(userRepository.existsByNickname(req.getNickname())) {
+        if(userRepository.existsByNicknameAndIsActiveTrue(req.getNickname())) {
             throw new CustomException(ErrorCode.DUPLICATED_NICKNAME);
         }
 
@@ -58,7 +58,7 @@ public class UserService {
         String candidate = base;
         Random rnd = new Random();
         int guard = 1;
-        while (userRepository.existsByNickname(candidate)) {
+        while (userRepository.existsByNicknameAndIsActiveTrue(candidate)) {
             candidate = base + (rnd.nextInt(9000) + 1000);
             if (++guard > 20) {
                 candidate = base + System.currentTimeMillis();
@@ -67,7 +67,5 @@ public class UserService {
         }
         return candidate;
     }
-
-
 
 }
