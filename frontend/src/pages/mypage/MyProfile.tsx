@@ -1,4 +1,9 @@
-import { useNavigate } from 'react-router-dom';
+// frontend/src/pages/mypage/MyProfile.tsx
+
+import { type ReactElement } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import BottomNavigation from '../../components/layout/BottomNavigation';
+import Footer from '../../components/layout/Footer';
 import MovieCard from '../../components/common/movieList/MovieCard';
 import ProfileCard from '../../components/container/ProfileCard'; // ⬅️ 새로 추가
 
@@ -75,7 +80,7 @@ export default function MyProfile() {
     const angleStep = (2 * Math.PI) / genreData.length;
     const gridLevels = [0.2, 0.4, 0.6, 0.8, 1.0];
     
-    const lines: JSX.Element[] = [];
+    const lines: ReactElement[] = [];
     
     gridLevels.forEach((level, levelIndex) => {
       let pathData = '';

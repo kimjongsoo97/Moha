@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import MovieCard from '../../components/common/movieList/MovieCard';
+import BottomNavigation from '../../components/layout/BottomNavigation';
+import Footer from '../../components/layout/Footer';
+import RowMovieSection from '../../components/section/RowMovieSection';
 import MyPreferenceResult from '../../components/container/MyPreferenceResult';
 import PreferenceChemySection from '../../components/section/PreferenceChemySection';
 import ResultButtonSection from '../../components/section/ResultButtonSection';
@@ -10,6 +12,14 @@ import TestShareModal from '../../components/modal/TestShareModal';
 import { MOVIE_PERSONALITY_TYPES } from '../../constants/MoviePersonalityData';
 import type { MoviePersonalityType } from '../../types/movie/MoviePersonalityType';
 
+
+/**
+ * 취향 검사 결과 페이지입니다.
+ * MyPreferenceResult.tsx
+ * PreferenceChemySection.tsx
+ * PreferenceChemySection.tsx
+ * ResultButtonSection.tsx
+ */
 export default function PreferenceTestResultPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -136,25 +146,12 @@ export default function PreferenceTestResultPage() {
         {/* 결과 카드 */}
         <MyPreferenceResult result={result} />
 
-        {/* TODO : RowMovieSection.tsx 분리 */}
         {/* 추천 영화 */}
-        <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-6 text-center">나에게 맞는 추천 영화</h2>
-          
-          <div className="hlist pb-2">
-            <div className="flex space-x-3 px-1" style={{ width: 'fit-content', minWidth: '100%' }}>
-              {recommendedMovies.map((movie) => (
-                <MovieCard
-                  key={movie.id}
-                  id={movie.id}
-                  title={movie.title}
-                  posterUrl={movie.posterUrl}
-                  onClick={() => handleMovieClick(movie.id)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
+        <RowMovieSection 
+          title="나에게 맞는 추천 영화"
+          movies={recommendedMovies}
+          onMovieClick={handleMovieClick}
+        />
 
         {/* 다른 유형과의 궁합 */}
         <PreferenceChemySection result={result} />

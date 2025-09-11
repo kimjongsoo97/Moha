@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProgressBar from '../../components/section/ProgressBar';
+import AnswerButtonSection from '../../components/section/AnswerButtonSection';
+import QuestionSection from '../../components/section/QuestionSection';
+import BackButton from '../../components/common/BackButton';
 import { TEST_QUESTIONS } from '../../constants/TestQuestions';
 
 
@@ -43,42 +46,26 @@ export default function PreferenceTestPage() {
     return (
       <div className="min-h-screen bg-white">
         <div className="max-w-md mx-auto px-6 py-8">
+
+          {/* 질문 개수 표시 */}
           <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} />
 
           {/* Question */}
-          <div className="text-center mb-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-8 leading-relaxed">
-              {TEST_QUESTIONS[currentQuestion].question}
-            </h2>
+          <div className="mb-8">
+            <QuestionSection 
+              question={TEST_QUESTIONS[currentQuestion].question}
+            />
             
-            <div className="space-y-4 mb-8">
-              <button
-                onClick={() => handleAnswer('A')}
-                className="w-full bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 text-gray-900 py-6 px-6 rounded-lg text-left transition-colors cursor-pointer"
-              >
-                <div className="font-medium">
-                  {TEST_QUESTIONS[currentQuestion].optionA}
-                </div>
-              </button>
-              
-              <button
-                onClick={() => handleAnswer('B')}
-                className="w-full bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 text-gray-900 py-6 px-6 rounded-lg text-left transition-colors cursor-pointer"
-              >
-                <div className="font-medium">
-                  {TEST_QUESTIONS[currentQuestion].optionB}
-                </div>
-              </button>
-            </div>
+            {/* 질문 선택지 */}
+            <AnswerButtonSection
+              optionA={TEST_QUESTIONS[currentQuestion].optionA}
+              optionB={TEST_QUESTIONS[currentQuestion].optionB}
+              onAnswerA={() => handleAnswer('A')}
+              onAnswerB={() => handleAnswer('B')}
+            />
 
-            {/* 뒤로가기 버튼 - 선택지 아래로 이동하고 더 작게 */}
-            <button
-              onClick={handleGoBack}
-              className="flex items-center justify-center mx-auto text-gray-500 hover:text-gray-700 cursor-pointer text-sm"
-            >
-              <i className="ri-arrow-left-line text-lg mr-1"></i>
-              <span>뒤로가기</span>
-            </button>
+            {/* 뒤로가기 버튼 */}
+            <BackButton onClick={handleGoBack} showText={true} position="inline"/>
           </div>
         </div>
       </div>

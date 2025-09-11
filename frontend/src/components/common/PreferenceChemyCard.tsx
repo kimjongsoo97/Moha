@@ -9,6 +9,27 @@ interface PreferenceChemyCardProps {
   resultId: string;
 }
 
+/**
+ * 영화 취향 유형 간의 궁합 정보를 표시하는 카드 컴포넌트
+ * 
+ * @description
+ * 사용자의 영화 취향 유형과 다른 유형 간의 호환성을 시각적으로 표시합니다.
+ * 최고 궁합(best)과 최악 궁합(worst) 두 가지 타입을 지원하며, 각각 다른 색상으로 구분됩니다.
+ * 
+ * @features
+ * - 궁합 유형별 색상 구분 (최고: 초록색, 최악: 빨간색)
+ * - 유형별 이미지와 이름 표시
+ * - 호환성 퍼센트 표시
+ * - 궁합에 대한 설명 텍스트
+ * - 원형 이미지 컨테이너
+ * - 반응형 레이아웃
+ * 
+ * @param {'best' | 'worst'} type - 궁합 타입 (최고/최악)
+ * @param {string} personalityTypeId - 대상 유형의 ID
+ * @param {number} percentage - 호환성 퍼센트 (0-100)
+ * @param {string} resultId - 현재 사용자 유형 ID (현재 미사용)
+ * @returns {JSX.Element} 궁합 카드 컴포넌트
+ */
 export default function PreferenceChemyCard({ 
   type, 
   personalityTypeId, 
