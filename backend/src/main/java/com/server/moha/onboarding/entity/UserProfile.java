@@ -1,14 +1,12 @@
 package com.server.moha.onboarding.entity;
 
+import com.server.moha.common.jpa.BaseTimeEntity;
 import com.server.moha.users.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
-import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,7 +17,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class UserProfile {
+public class UserProfile extends BaseTimeEntity {
 
     @Id
     @Column(name = "user_id")
@@ -41,25 +39,8 @@ public class UserProfile {
 
     // jsonb 매핑
     @JdbcTypeCode(SqlTypes.JSON)
+    @Builder.Default
     @Column(name = "hashtags", columnDefinition = "jsonb")
     private Map<String, Boolean> hashtags = new HashMap<>();
-
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private OffsetDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        OffsetDateTime now = OffsetDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = OffsetDateTime.now();
-    }
 
 }
