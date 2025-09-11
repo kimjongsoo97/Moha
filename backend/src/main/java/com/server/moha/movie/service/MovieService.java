@@ -31,11 +31,6 @@ public class MovieService {
         return moviePage.map(this::convertToDTO);
     }
 
-
-
-
-
-
     private MovieListDTO convertToDTO(Movie movie) {
         MovieListDTO dto = new MovieListDTO();
         dto.setMovieId(movie.getMovieId());
@@ -48,4 +43,7 @@ public class MovieService {
         dto.setDirector(movie.getDirector());
         return dto;
     }
+    //getAllMoviesWithUserInfo >> 사용자 정보(찜, 레이팅)합친 리스트
+
+
 }

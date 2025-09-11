@@ -50,7 +50,6 @@ public class Movie extends BaseTimeEntity {
     private String director;
 
     @Column(name = "vote_count", nullable = false)
-    @ColumnDefault("0")
     private Integer voteCount = 0; // Java 레벨에서도 기본값 설정
 
     @Column(name = "poster_path", columnDefinition = "TEXT")
@@ -61,11 +60,9 @@ public class Movie extends BaseTimeEntity {
 
     // 상태관리용 필드들
     @Column(name = "status", length = 20)
-    @ColumnDefault("'pending'")
     private String status = "pending"; // Java 레벨에서도 기본값 설정
 
     @Column(name = "attempt_count")
-    @ColumnDefault("0")
     private Integer attemptCount = 0; // Java 레벨에서도 기본값 설정
 
     @Column(name = "last_attempted_at")
