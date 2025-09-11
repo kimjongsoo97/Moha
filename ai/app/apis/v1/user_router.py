@@ -5,12 +5,12 @@ from typing import List, Dict, Any
 from app.core.database import get_async_session
 from app.services.user_services import UserService
 from app.schemas.user_schemas import MatchingRequest
-from app.schemas.movie_schemas import MovieInfoResponse
+from app.schemas.movie_schemas import MovieInfo
 from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
-@router.post("/chemistry", response_model=MovieInfoResponse)
+@router.post("/chemistry", response_model=List[MovieInfo])
 async def get_user_matching(
     request: MatchingRequest,
     db: AsyncSession = Depends(get_async_session)
@@ -23,7 +23,7 @@ async def get_user_matching(
         db (AsyncSession): 데이터베이스 세션
 
     ## Returns:
-        MovieInfoResponse: 추천 영화 리스트
+        movie_list (List[MovieInfo]): 추천 영화 리스트
         
     ## Raises:
         HTTPException: 궁합 분석 중 오류 발생

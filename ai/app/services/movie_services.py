@@ -1,10 +1,11 @@
 # ai/app/services/movie_services.py
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.movie_schemas import MovieInfo
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
+from app.schemas.movie_schemas import MovieInfo
+from app.schemas.user_schemas import UserRecommendMovieRequest
 from typing import List, Dict, Any
 import numpy as np
 import logging

@@ -63,7 +63,7 @@ class UserService:
             for movie in similar_movies
         ]
         
-        return MovieInfoResponse(movieList=movie_list)
+        return movie_list
       
     def _format_user_ratings(self, ratings_data: List[Dict[str, Any]]) -> str:
         """사용자 평점 데이터를 텍스트로 포맷팅"""
