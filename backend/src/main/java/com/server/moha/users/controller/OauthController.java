@@ -3,20 +3,20 @@ package com.server.moha.users.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.server.moha.common.security.JwtUtil;
+import com.server.moha.common.util.CookieUtil; // 추가
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
 import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse; // 추가
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,12 +46,12 @@ public class OauthController {
 
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
-
     private final UserService userService;
 
     @GetMapping("/google/login")
     public ResponseEntity<?> googleLogin(@RequestParam(value = "code", required = false) String code,
-                                         HttpServletRequest request) {
+                                         HttpServletRequest request,
+                                         HttpServletResponse response) { // HttpServletResponse 추가
         try {
             String redirectUri = resolveRedirectUri(request);
 
@@ -127,33 +127,28 @@ public class OauthController {
                 userRepository.save(user);
             }
 
-            // 5) JWT 발급 및 응답
+            // 5) JWT 발급 및 쿠키 설정 - CookieUtil 사용으로 변경
             String jwt = jwtUtil.createAccessToken(
                     user.getUserId(),
                     user.getEmail(),
                     user.getNickname()
             );
 
+            // CookieUtil을 사용하여 쿠키 설정
+            response.addCookie(CookieUtil.createOAuthAccessTokenCookie(
+                    jwt,
+                    jwtUtil.getAccessValiditySeconds()
+            ));
+
+            // 응답 바디에는 사용자 정보만 포함
             Map<String, Object> body = new HashMap<>();
-            body.put("accessToken", jwt);
             Map<String, Object> userBrief = new HashMap<>();
             userBrief.put("userId", user.getUserId());
             userBrief.put("email", user.getEmail());
             userBrief.put("nickname", user.getNickname());
             body.put("user", userBrief);
 
-            ResponseCookie cookie = ResponseCookie.from("accessToken", jwt)
-                    .httpOnly(true)
-                    .secure(true)
-                    .path("/")
-                    .maxAge(jwtUtil.getAccessValiditySeconds())
-                    .sameSite("None")
-                    .build();
-
-            return ResponseEntity.ok()
-                    .header("Set-Cookie", cookie.toString())
-                    .header("Authorization", "Bearer " + jwt)
-                    .body(body);
+            return ResponseEntity.ok(body);
         } catch (Exception e) {
             log.error("구글 로그인 실패", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -176,6 +171,4 @@ public class OauthController {
                 .getQueryParams()
                 .getFirst("v");
     }
-
-
 }
