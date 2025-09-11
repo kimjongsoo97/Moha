@@ -1,11 +1,17 @@
 package com.server.moha.users.controller;
 
+import com.server.moha.common.dto.ApiResponseDTO;
+import com.server.moha.common.exception.CustomException;
+import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.security.AuthPrincipal;
 import com.server.moha.common.util.CookieUtil;
+import com.server.moha.users.dto.MyInfoPatchReqDTO;
+import com.server.moha.users.dto.MyInfoResDTO;
 import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,4 +30,26 @@ public class UserController {
         res.addCookie(CookieUtil.expireAccessTokenCookie());
     }
 
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponseDTO<MyInfoResDTO>> getMyInfo(
+            @AuthenticationPrincipal(expression = "userId") Long userId
+    ) {
+        if (userId == null) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        MyInfoResDTO body = userService.getMyInfo(userId);
+        return ResponseEntity.ok(ApiResponseDTO.success(body));
+    }
+
+    @PatchMapping("/me")
+    public ResponseEntity<ApiResponseDTO<MyInfoResDTO>> patchMyInfo(
+            @AuthenticationPrincipal(expression = "userId") Long userId,
+            @RequestBody MyInfoPatchReqDTO req
+    ) {
+        if (userId == null) throw new CustomException(ErrorCode.UNAUTHORIZED);
+        MyInfoResDTO updated = userService.patchMyInfo(userId, req);
+        return ResponseEntity.ok(ApiResponseDTO.success(updated));
+    }
 }

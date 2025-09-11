@@ -31,7 +31,7 @@ public class OnboardingController {
     ) {
 
         if (userId == null) {
-            throw new CustomException(ErrorCode.UNAUTHORIZED, "인증 토큰이 필요합니다.");
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
         }
 
         onboardingService.createMyResult(userId, req);
@@ -48,7 +48,7 @@ public class OnboardingController {
             @AuthenticationPrincipal(expression = "userId") Long userId,
             @RequestBody @Valid OnboardingUpdateReqDTO req
     ) {
-        if (userId == null) throw new CustomException(ErrorCode.UNAUTHORIZED, "인증 토큰이 필요합니다.");
+        if (userId == null) throw new CustomException(ErrorCode.UNAUTHORIZED);
         onboardingService.updateMyResult(userId, req);
         return ResponseEntity.ok(ApiResponseDTO.successMessage("온보딩 결과 수정 완료"));
     }

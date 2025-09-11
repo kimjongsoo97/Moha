@@ -1,0 +1,19 @@
+package com.server.moha.users.dto;
+
+import lombok.*;
+
+import java.util.Map;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class MyInfoResDTO {
+
+    private String email;
+    private String nickname;
+    private Map<String, Boolean> hashtags;
+    private boolean showMyRating;
+
+}
