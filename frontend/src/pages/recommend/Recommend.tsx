@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 
 export default function Recommend() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [inputValue, setInputValue] = useState('');
 
   const handleRecommendation = () => {
@@ -13,7 +10,7 @@ export default function Recommend() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* 제목 */}
         <h1 className="text-xl font-bold text-center mb-8">내 영화 추천받기</h1>
@@ -49,12 +46,6 @@ export default function Recommend() {
           내 취향 영화 추천받기
         </button>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

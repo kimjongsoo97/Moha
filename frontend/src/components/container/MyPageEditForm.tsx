@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FilterBar from '../section/FilterBar';
+import Button from '../common/Button';
+import Input from '../common/Input';
 
 interface MyPageEditFormProps {
   // Add any props needed from MypageEdit.tsx if they are not passed directly
@@ -62,22 +64,20 @@ export default function MyPageEditForm() {
 
       {/* 닉네임 */}
       <div className="mb-6">
-        <input
+        <Input
           type="text"
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-sm text-center"
           placeholder="닉네임을 입력하세요"
         />
       </div>
 
       {/* 이메일 */}
       <div className="mb-6">
-        <input
+        <Input
           type="email"
           value={userProfile.email}
           disabled
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 text-sm text-center"
         />
       </div>
 
@@ -110,27 +110,24 @@ export default function MyPageEditForm() {
 
       {/* 버튼들 */}
       <div className="space-y-3">
-        <button
+        <Button
           onClick={handleSave}
-          className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium whitespace-nowrap cursor-pointer hover:bg-blue-700 transition-colors"
-        >
-          저장하기
-        </button>
+          text="저장하기"
+          className="bg-blue-600 text-white hover:bg-blue-700 font-medium"
+        />
         
         <div className="flex space-x-3">
-          <button
+          <Button
             onClick={handleChangePassword}
-            className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium whitespace-nowrap cursor-pointer hover:bg-gray-200 transition-colors"
-          >
-            비밀번호 변경하기
-          </button>
+            text="비밀번호 변경하기"
+            className="w-auto flex-1 bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium"
+          />
           
-          <button
+          <Button
             onClick={handleDeleteAccount}
-            className="flex-1 bg-red-50 text-red-600 py-3 rounded-lg font-medium whitespace-nowrap cursor-pointer hover:bg-red-100 transition-colors"
-          >
-            탈퇴하기
-          </button>
+            text="탈퇴하기"
+            className="w-auto flex-1 bg-red-50 text-red-600 hover:bg-red-100 font-medium"
+          />
         </div>
       </div>
     </>

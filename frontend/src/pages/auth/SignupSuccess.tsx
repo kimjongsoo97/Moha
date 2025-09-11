@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import ServiceDescriptionModal from '../../components/modal/ServiceDescriptionModal';
 
 export default function SignUpSuccessPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
   // 페이지 로드 시 애니메이션 효과
@@ -34,7 +31,7 @@ export default function SignUpSuccessPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-md mx-auto px-6 py-16 flex flex-col items-center justify-center min-h-screen">
         
         {/* 성공 아이콘 */}
@@ -83,12 +80,6 @@ export default function SignUpSuccessPage() {
           </p>
         </div>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
 
       {/* Service Description Modal */}
       <ServiceDescriptionModal

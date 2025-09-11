@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate, useParams } from 'react-router-dom';
 import StarRating from '../../components/common/StarRating';
 import MovieCard from '../../components/common/movieList/MovieCard';
 
 export default function MovieDetail() {
   const navigate = useNavigate();
-  const location = useLocation();
   const { id } = useParams();
   const [rating, setRating] = useState(0);
   const [showFullSummary, setShowFullSummary] = useState(false);
@@ -56,7 +53,7 @@ export default function MovieDetail() {
     : movieData.summary;
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       {/* 포스터 및 영화 정보 */}
       <div className="relative max-w-4xl mx-auto">
         <div className="w-full h-96 bg-gray-200 overflow-hidden">
@@ -179,12 +176,6 @@ export default function MovieDetail() {
           </div>
         </div>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

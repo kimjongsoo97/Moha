@@ -1,9 +1,7 @@
 // frontend/src/pages/test/PreferenceTest.tsx
 
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import ProgressBar from '../../components/section/ProgressBar';
 import AnswerButtonSection from '../../components/section/AnswerButtonSection';
 import QuestionSection from '../../components/section/QuestionSection';
@@ -14,7 +12,6 @@ import { TEST_QUESTIONS } from '../../constants/TestQuestions';
 export default function PreferenceTestPage() {
 
   const navigate = useNavigate();
-  const location = useLocation();
   const [currentStep, setCurrentStep] = useState<'start' | 'quiz'>('quiz');
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
@@ -47,7 +44,7 @@ export default function PreferenceTestPage() {
   // Quiz Page
   if (currentStep === 'quiz') {
     return (
-      <div className="min-h-screen bg-white pb-20">
+      <div className="min-h-screen bg-white">
         <div className="max-w-md mx-auto px-6 py-8">
 
           {/* 질문 개수 표시 */}
@@ -71,12 +68,6 @@ export default function PreferenceTestPage() {
             <BackButton onClick={handleGoBack} showText={true} position="inline"/>
           </div>
         </div>
-
-        <Footer />
-        <BottomNavigation 
-          currentPath={location.pathname} 
-          onNavigate={(path) => navigate(path)} 
-        />
       </div>
     );
   }
