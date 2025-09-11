@@ -63,7 +63,7 @@ public class OnboardingService {
     @Transactional
     public void updateMyResult(Long userId, OnboardingUpdateReqDTO req) {
         UserProfile profile = userProfileRepository.findById(userId)
-                .orElseThrow(() -> new CustomException(ErrorCode.NOT_FOUND, "온보딩 결과가 존재하지 않습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.ONBOARDING_NOT_FOUND));
 
         if (req.getType() != null) {
             profile.setOnboardingType(req.getType());
