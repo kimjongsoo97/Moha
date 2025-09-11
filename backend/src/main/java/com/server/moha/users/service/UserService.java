@@ -68,4 +68,15 @@ public class UserService {
         return candidate;
     }
 
+    @Transactional
+    public void deactivateUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        if(Boolean.FALSE.equals(user.getIsActive())) return;
+
+        user.setIsActive(false);
+    }
+
+
 }
