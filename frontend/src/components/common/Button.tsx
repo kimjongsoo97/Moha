@@ -4,17 +4,19 @@ interface ButtonProps {
   onClick: () => void;
   text: string;
   className?: string;
+  type?: 'button' | 'submit';
 }
 
 export default function Button({ 
   onClick, 
   text, 
-  className = ''
+  className = '',
+  type = 'button'
 }: ButtonProps) {
   const baseClasses = "w-full py-3 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap";
 
   return (
-    <button onClick={onClick} className={`${baseClasses} ${className}`}>
+    <button type={type} onClick={onClick} className={`${baseClasses} ${className}`}>
       {text}
     </button>
   );

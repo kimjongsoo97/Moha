@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
 import MovieCard from '../../components/common/movieList/MovieCard';
 
 export default function CompatibilityResultPage() {
@@ -194,7 +192,7 @@ export default function CompatibilityResultPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* 뒤로가기 버튼 */}
         <div className="flex justify-start mb-4">
@@ -415,12 +413,6 @@ export default function CompatibilityResultPage() {
           </div>
         </div>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath="/compatibility" 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

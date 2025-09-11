@@ -1,0 +1,40 @@
+import { useState } from 'react';
+
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  // InputHTMLAttributes를 확장하여 type, value, onChange, placeholder, disabled, name 등을 모두 지원
+}
+
+export default function Input({ type = 'text', className = '', ...props }: InputProps) {
+  const [showPassword, setShowPassword] = useState(false);
+
+  const isPassword = type === 'password';
+
+  const handleTogglePassword = () => {
+    setShowPassword(prev => !prev);
+  };
+
+  const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
+
+  // 기본 스타일 클래스
+  const baseClasses = "w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-sm text-center disabled:bg-gray-100 disabled:text-gray-500";
+
+  return (
+    <div className="relative w-full">
+      <input
+        type={inputType}
+        className={`${baseClasses} ${isPassword ? 'pr-10' : ''} ${className}`}
+        {...props}
+      />
+      {isPassword && (
+        <button
+          type="button"
+          onClick={handleTogglePassword}
+          className="absolute right-3 top-1/2 transform -translate-y-1/2 w-6 h-6 flex items-center justify-center cursor-pointer text-gray-400 hover:text-gray-600"
+          aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보이기'}
+        >
+          <i className={`ri-eye-${showPassword ? 'line' : 'off-line'}`}></i>
+        </button>
+      )}
+    </div>
+  );
+}

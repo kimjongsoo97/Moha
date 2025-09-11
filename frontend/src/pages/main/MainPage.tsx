@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import MovieCard from '../../components/common/movieList/MovieCard';
 import ServiceDescriptionModal from '../../components/modal/ServiceDescriptionModal';
 
 export default function Home() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
   const weeklyRankingMovies = [
@@ -81,7 +78,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       {/* 메인 콘텐츠 */}
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* 서비스 타이틀 및 설명 */}
@@ -118,12 +115,6 @@ export default function Home() {
         <MovieSection title="개봉 예정" movies={upcomingMovies} />
         <MovieSection title="현재 상영중" movies={nowShowingMovies} />
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
 
       {/* Service Description Modal */}
       <ServiceDescriptionModal

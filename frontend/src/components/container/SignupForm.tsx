@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Button from '../common/Button';
 
 export default function SignupForm() {
   const navigate = useNavigate();
@@ -113,20 +114,12 @@ export default function SignupForm() {
 
         {/* 가입하기 버튼 */}
         <div className="pt-8">
-          <button
+          <Button
             type="submit"
-            disabled={isLoading}
+            onClick={() => {}}
+            text={isLoading ? '가입 중...' : '가입하기'}
             className="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-6 px-8 rounded-full text-xl border-2 border-black transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
-          >
-            {isLoading ? (
-              <div className="flex items-center justify-center">
-                <div className="w-6 h-6 border-2 border-black border-t-transparent rounded-full animate-spin mr-3"></div>
-                가입 중...
-              </div>
-            ) : (
-              '가입하기'
-            )}
-          </button>
+          />
         </div>
       </form>
 

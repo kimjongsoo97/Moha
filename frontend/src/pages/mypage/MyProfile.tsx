@@ -1,12 +1,9 @@
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import MovieCard from '../../components/common/movieList/MovieCard';
 import ProfileCard from '../../components/container/ProfileCard'; // ⬅️ 새로 추가
 
 export default function MyProfile() {
   const navigate = useNavigate();
-  const location = useLocation();
 
   const userProfile = {
     profileImage: 'https://readdy.ai/api/search-image?query=friendly%20young%20korean%20person%20profile%20photo%20with%20warm%20smile%20and%20natural%20lighting%2C%20professional%20headshot%20with%20simple%20background%20for%20social%20media%20avatar&width=150&height=150&seq=profile1&orientation=squarish',
@@ -176,7 +173,7 @@ export default function MyProfile() {
   );
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* 상단 버튼들 */}
         <div className="flex space-x-3 mb-6">
@@ -208,12 +205,6 @@ export default function MyProfile() {
 
         <MovieSection title="내가 좋아하는 영화" movies={favoriteMovies} />
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

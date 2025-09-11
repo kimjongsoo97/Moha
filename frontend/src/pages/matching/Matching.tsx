@@ -1,8 +1,5 @@
-
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 
 interface UserProfile {
   nickname: string;
@@ -13,7 +10,6 @@ interface UserProfile {
 
 export default function CompatibilityPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [searchEmail, setSearchEmail] = useState('');
   const [searchResult, setSearchResult] = useState<UserProfile | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -67,7 +63,7 @@ export default function CompatibilityPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* 페이지 제목 */}
         <h1 className="text-2xl font-bold text-gray-900 text-center mb-8">친구와 궁합보기</h1>
@@ -157,12 +153,6 @@ export default function CompatibilityPage() {
           </ul>
         </div>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

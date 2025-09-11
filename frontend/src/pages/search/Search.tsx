@@ -1,12 +1,9 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import MovieListItem from '../../components/common/movieList/MovieListItem';
 
 export default function Search() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>(['전체']);
   const [movieRatings, setMovieRatings] = useState<Record<string, number>>({});
@@ -110,7 +107,7 @@ export default function Search() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       {/* 검색바 */}
       <div className="sticky top-0 bg-white border-b border-gray-200 z-40">
         <div className="max-w-4xl mx-auto px-4 py-3">
@@ -178,12 +175,6 @@ export default function Search() {
           ))}
         </div>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }
