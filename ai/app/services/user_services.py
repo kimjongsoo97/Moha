@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Dict, Any
 import logging
 from app.ml_models.embedding_processor import embedding_processor
-from app.schemas.movie_schemas import MovieInfoResponse, MovieInfo
+from app.schemas.movie_schemas import MovieInfo
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
 import numpy as np
@@ -32,17 +32,7 @@ class UserService:
         
         return True
     
-    def _format_user_ratings(self, ratings_data: List[Dict[str, Any]]) -> str:
-        """사용자 평점 데이터를 텍스트로 포맷팅"""
-        formatted_ratings = []
-        for rating in ratings_data:
-            movie_title = rating.get("title", "")
-            rating_score = rating.get("rating", 0)
-            formatted_ratings.append(f"영화: {movie_title}, 평점: {rating_score}")
-        
-        return "사용자 평점 데이터:\n" + "\n".join(formatted_ratings)
-    
-    async def get_matching_movies(self, user_id: str, partner_user_id: str, top_k: int = 10) -> MovieInfoResponse:
+    async def get_matching_movies(self, user_id: str, partner_user_id: str, top_k: int = 10) -> List[MovieInfo]:
         """
         두 사용자의 궁합을 바탕으로 추천 영화를 반환합니다.
         """
@@ -66,15 +56,25 @@ class UserService:
         # 5. 결과 반환
         movie_list = [
             MovieInfo(
-                poster_path=movie.get("poster_path", ""),
+                movie_id=str(movie.get("movie_id", "")),
                 movie_title=movie.get("title", ""),
-                movie_id=str(movie.get("movie_id", ""))
+                poster_path=movie.get("poster_path", "")
             )
             for movie in similar_movies
         ]
         
         return MovieInfoResponse(movieList=movie_list)
-
+      
+    def _format_user_ratings(self, ratings_data: List[Dict[str, Any]]) -> str:
+        """사용자 평점 데이터를 텍스트로 포맷팅"""
+        formatted_ratings = []
+        for rating in ratings_data:
+            movie_title = rating.get("title", "")
+            rating_score = rating.get("rating", 0)
+            formatted_ratings.append(f"영화: {movie_title}, 평점: {rating_score}")
+        
+        return "사용자 평점 데이터:\n" + "\n".join(formatted_ratings)
+      
     def _combine_embeddings(self, embedding1: np.ndarray, embedding2: np.ndarray) -> np.ndarray:
         """두 임베딩을 결합하여 공통 선호도 벡터를 생성합니다."""
         return (embedding1 + embedding2) / 2

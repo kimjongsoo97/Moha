@@ -17,14 +17,15 @@ async def get_user_matching(
 ):
     """
     두 사용자 간의 궁합을 바탕으로 추천 영화 리스트를 반환합니다.
-    Args:
+    
+    ## Args:
         request (MatchingRequest): 사용자 궁합 요청 스키마
         db (AsyncSession): 데이터베이스 세션
-    
-    Returns:
+
+    ## Returns:
         MovieInfoResponse: 추천 영화 리스트
         
-    Raises:
+    ## Raises:
         HTTPException: 궁합 분석 중 오류 발생
     """
     try:
