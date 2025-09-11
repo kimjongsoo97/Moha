@@ -7,65 +7,112 @@ import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.Random;
 
+
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final String LOCAL_PROVIDER = "LOCAL";
+
+    private static final String LOCAL_PROVIDER = "LOCAL";
+
+    // 닉네임 정책
+    private static final int NICK_MIN_LEN = 2;
+    private static final int NICK_MAX_LEN = 12;
+    private static final int MIN_DIGITS = 2;
+    private static final int MAX_DIGITS = 4;
+    private static final int MAX_ATTEMPTS = 100;
+
+    private static final int[] POW10 = {1, 10, 100, 1000, 10000};
+
+    private static final List<String> NICK_PREFIXES = List.of(
+            "발랄한","신중한","꼼꼼한","재치있는","솔직한","심심한",
+            "느긋한","열정적인","상냥한","차분한","호기심많은","졸린"
+    );
+    private static final List<String> NICK_SUFFIXES = List.of(
+            "시네필","영화광","팝콘마니아","감독꿈나무",
+            "매표소달인","엔딩수집가","무비러버","관객","배우지망생"
+    );
 
     @Transactional
     public void signup(SignupDTO req) {
+        String nickname = req.getNickname();
         if(userRepository.existsByEmailAndIsActiveTrue(req.getEmail())) {
             throw new CustomException(ErrorCode.DUPLICATED_EMAIL);
         }
-        if(userRepository.existsByNicknameAndIsActiveTrue(req.getNickname())) {
-            throw new CustomException(ErrorCode.DUPLICATED_NICKNAME);
+        if (!StringUtils.hasText(nickname)) {
+            nickname = generateUniqueNickname();
+        } else {
+            if (userRepository.existsByNicknameAndIsActiveTrue(nickname)) {
+                throw new CustomException(ErrorCode.DUPLICATED_NICKNAME);
+            }
         }
+
 
         User user = User.builder()
                 .email(req.getEmail())
                 .passwordHash(passwordEncoder.encode(req.getPassword()))
-                .nickname(req.getNickname())
+                .nickname(nickname)
                 .oauthProvider(LOCAL_PROVIDER)
                 .build();
 
         try {
             userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
-            throw new IllegalArgumentException("email or nickname already exists");
+            log.error("DB 입력 에러: " + e.getMessage());
+            throw new IllegalArgumentException("회원가입에 실패했습니다.");
         }
     }
 
     // unique 닉네임 (임시 닉네임 발급)
     public String generateUniqueNickname() {
-        // 영화 관련 단어 리스트 정의
-        List<String> movieWords = Arrays.asList(
-                "모하시네마","모하","moha","mohacinema"
-        );
 
-        // 랜덤으로 기본 닉네임 선택
-        String base = movieWords.get(new Random().nextInt(movieWords.size()));
+        var rnd = java.util.concurrent.ThreadLocalRandom.current();
 
-        String candidate = base;
-        Random rnd = new Random();
-        int guard = 1;
-        while (userRepository.existsByNicknameAndIsActiveTrue(candidate)) {
-            candidate = base + (rnd.nextInt(9000) + 1000);
-            if (++guard > 20) {
-                candidate = base + System.currentTimeMillis();
-                break;
+        for (int attempts = 0; attempts < MAX_ATTEMPTS; attempts++) {
+            String base = NICK_PREFIXES.get(rnd.nextInt(NICK_PREFIXES.size()))
+                    + NICK_SUFFIXES.get(rnd.nextInt(NICK_SUFFIXES.size()));
+
+            int allowedBaseLen = NICK_MAX_LEN - MIN_DIGITS;
+            if(base.length() > allowedBaseLen) {
+                base = base.substring(0, allowedBaseLen);
+            }
+
+            int remaining = NICK_MAX_LEN - base.length();
+            int maxDigits = Math.min(MAX_DIGITS, remaining);
+            int minDigits = Math.min(MIN_DIGITS, maxDigits);
+            int digits = (maxDigits == minDigits)
+                    ? maxDigits
+                    : rnd.nextInt(minDigits, maxDigits + 1);
+
+            int start = POW10[digits - 1];
+            int endExclusive = POW10[digits];
+            int n = rnd.nextInt(start, endExclusive);
+            String number = String.valueOf(n);
+
+            String candidate = base + number;
+
+            if (!userRepository.existsByNicknameAndIsActiveTrue(candidate)) {
+                return candidate;
             }
         }
-        return candidate;
+
+        // 최종 fallback
+        String ts = String.valueOf(System.currentTimeMillis());
+        String tail = ts.substring(Math.max(0, ts.length() - 6));
+        String fallbackBase = "모하";
+        int keep = Math.min(fallbackBase.length(), Math.max(NICK_MIN_LEN, NICK_MAX_LEN - tail.length()));
+        return fallbackBase.substring(0, keep)
+                + tail.substring(0, Math.min(tail.length(), NICK_MAX_LEN - keep));
     }
 
     @Transactional
@@ -76,6 +123,7 @@ public class UserService {
         if(Boolean.FALSE.equals(user.getIsActive())) return;
 
         user.setIsActive(false);
+        userRepository.delete(user);
     }
 
 
