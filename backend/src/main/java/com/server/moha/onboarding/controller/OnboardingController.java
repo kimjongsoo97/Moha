@@ -18,7 +18,7 @@ import java.net.URI;
 import java.security.Principal;
 
 @RestController
-@RequestMapping("/api/v1/onboarding")
+@RequestMapping("/v1/onboarding")
 @RequiredArgsConstructor
 public class OnboardingController {
 
