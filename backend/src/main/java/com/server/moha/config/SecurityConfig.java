@@ -46,19 +46,19 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers(
-                            "/api/v1/auth/signup",
-                            "/api/v1/auth/login",
-                            "/api/v1/oauth/**",
-                            "/api/v1/onboarding/download-url",
+                            "/v1/auth/signup",
+                            "/v1/auth/login",
+                            "/v1/oauth/**",
+                            "/v1/onboarding/download-url",
                             "/actuator/health",
                             "/error",
                             "/favicon.ico"
                     ).permitAll()
                     .requestMatchers(HttpMethod.GET,
-                            "/api/v1/movies", "/api/v1/movies/**"
+                            "/v1/movies", "/v1/movies/**"
                     ).permitAll()
                     .requestMatchers(HttpMethod.HEAD,
-                            "/api/v1/movies", "/api/v1/movies/**"
+                            "/v1/movies", "/v1/movies/**"
                     ).permitAll()
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                     .anyRequest().authenticated()

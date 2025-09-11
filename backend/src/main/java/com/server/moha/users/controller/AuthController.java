@@ -2,14 +2,13 @@ package com.server.moha.users.controller;
 
 import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.common.security.AuthPrincipal;
+import com.server.moha.common.util.CookieUtil;
 import com.server.moha.users.dto.SigninReqDTO;
 import com.server.moha.users.dto.SigninResDTO;
 import com.server.moha.users.dto.SigninResultDTO;
 import com.server.moha.users.dto.SignupDTO;
-import com.server.moha.users.repository.UserRepository;
 import com.server.moha.users.service.AuthService;
 import com.server.moha.users.service.UserService;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +25,7 @@ import java.net.URI;
 public class AuthController {
     private final UserService userService;
     private final AuthService authService;
-    private final UserRepository userRepository;
+
 
     @PostMapping("/signup")
     public ResponseEntity<ApiResponseDTO<Void>> signup(@RequestBody @Valid SignupDTO req) {
@@ -43,13 +42,10 @@ public class AuthController {
                                                HttpServletResponse res) {
         SigninResultDTO result = authService.signin(req);
 
-        Cookie at = new Cookie("AT", result.getAccessToken());
-        at.setHttpOnly(true);
-        at.setSecure(true);
-        at.setPath("/");
-        at.setMaxAge(result.getExpiresInSec());
-        at.setAttribute("SameSite", "Lax");
-        res.addCookie(at);
+        res.addCookie(CookieUtil.createAccessTokenCookie(
+                result.getAccessToken(),
+                result.getExpiresInSec()
+        ));
 
         return ApiResponseDTO.success(result.getUserInfo());
     }
@@ -57,12 +53,6 @@ public class AuthController {
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@AuthenticationPrincipal AuthPrincipal me, HttpServletResponse res) {
-        Cookie dead = new Cookie("AT", "");
-        dead.setHttpOnly(true);
-        dead.setSecure(true);
-        dead.setPath("/");
-        dead.setMaxAge(0);
-        dead.setAttribute("SameSite", "Lax");
-        res.addCookie(dead);
+        res.addCookie(CookieUtil.expireAccessTokenCookie());
     }
 }
