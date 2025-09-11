@@ -25,7 +25,13 @@ CREATE TABLE "movies"."movies"
     "poster_path"    text,
     "backdrop_path"  text,
     "created_at"     timestamptz        NOT NULL,
-    "updated_at"     timestamptz        NOT NULL
+    "updated_at"     timestamptz        NOT NULL,
+
+    -- 상태관리용
+    "status"          varchar(20)        DEFAULT 'pending',
+    "attempt_count"   int                DEFAULT 0,
+    "last_attempted_at" timestamptz
+
 );
 
 COMMENT ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movie id';
@@ -189,3 +195,21 @@ ALTER TABLE "app"."wishlist"
 
 ALTER TABLE "app"."user_genre"
     ADD FOREIGN KEY ("user_id") REFERENCES "app"."user_account" ("user_id");
+
+-- 개발 완료 이후 jpa 세팅을 none 으로 수정, 후 실행필요 (DB에서 조건부 UNIQUE 키 설정이 JPA 에서는 불가능)
+
+
+-- 1. 기존 UNIQUE 제약 제거
+ALTER TABLE app.user_account DROP CONSTRAINT IF EXISTS user_account_email_key;
+ALTER TABLE app.user_account DROP CONSTRAINT IF EXISTS user_account_nickname_key;
+
+-- 2. 조건부 유니크 인덱스 생성
+-- 활성 사용자(is_active=true)에서만 이메일 유니크
+CREATE UNIQUE INDEX IF NOT EXISTS ux_user_active_email
+    ON app.user_account (lower(email))
+    WHERE is_active = true;
+
+-- 활성 사용자(is_active=true)에서만 닉네임 유니크
+CREATE UNIQUE INDEX IF NOT EXISTS ux_user_active_nickname
+    ON app.user_account (lower(nickname))
+    WHERE is_active = true;
