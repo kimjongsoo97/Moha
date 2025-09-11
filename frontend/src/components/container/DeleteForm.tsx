@@ -35,11 +35,6 @@ export default function DeleteForm({ onCancel }: DeleteFormProps) {
     }
   };
 
-  const deleteButtonClassName =
-    password && confirmDelete
-      ? 'bg-red-600 text-white hover:bg-red-700 font-medium'
-      : 'bg-gray-300 text-gray-500 font-medium cursor-not-allowed';
-
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 relative">
       {/* 페이지 제목 */}
@@ -102,14 +97,16 @@ export default function DeleteForm({ onCancel }: DeleteFormProps) {
           <Button
             onClick={handleDeleteAccount}
             text="계정 탈퇴하기"
-            className={deleteButtonClassName}
             disabled={!password || !confirmDelete}
+            variant="danger"
+          className="font-bold py-4 px-6 rounded-full"
           />
 
           <Button
             onClick={onCancel}
             text="취소"
-            className="bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium"
+            variant="secondary"
+          className="font-bold py-4 px-6 rounded-full"
           />
         </div>
 

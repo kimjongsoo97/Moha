@@ -1,11 +1,10 @@
 // frontend/src/pages/mypage/MyProfile.tsx
 
 import { type ReactElement } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import MovieCard from '../../components/common/movieList/MovieCard';
-import ProfileCard from '../../components/container/ProfileCard'; // ⬅️ 새로 추가
+import ProfileCard from '../../components/container/ProfileCard';
+import Button from '../../components/common/Button';
 
 export default function MyProfile() {
   const navigate = useNavigate();
@@ -182,18 +181,19 @@ export default function MyProfile() {
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* 상단 버튼들 */}
         <div className="flex space-x-3 mb-6">
-          <button
+          <Button
             onClick={handleWishlist}
-            className="flex-1 bg-blue-600 text-white py-3 rounded-lg font-medium whitespace-nowrap cursor-pointer hover:bg-blue-700 transition-colors"
-          >
-            찜 목록 보러가기
-          </button>
-          <button
+            text="찜 목록 보러가기"
+            variant="primary"
+            className="w-auto font-bold py-4 px-6 rounded-full"
+          />
+          <Button
             onClick={handleEditProfile}
-            className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium whitespace-nowrap cursor-pointer hover:bg-gray-200 transition-colors"
-          >
-            내 정보 수정하기
-          </button>
+            text="내 정보 수정하기"
+            variant="secondary"
+            className="w-auto font-bold py-4 px-6 rounded-full"
+            // className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium whitespace-nowrap cursor-pointer hover:bg-gray-200 transition-colors"
+          />
         </div>
 
         {/* 통합 프로필 카드 → ProfileCard로 대체 */}

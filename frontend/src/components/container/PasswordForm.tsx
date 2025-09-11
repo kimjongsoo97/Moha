@@ -73,7 +73,8 @@ export default function PasswordForm() {
           <Button
             onClick={handleChangePassword}
             text="변경하기"
-            className="bg-blue-600 text-white hover:bg-blue-700"
+            variant="primary"
+          className="font-bold py-4 px-6 rounded-full"
           />
         </div>
 

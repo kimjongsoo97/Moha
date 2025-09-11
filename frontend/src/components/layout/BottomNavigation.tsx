@@ -42,7 +42,7 @@ export default function BottomNavigation({ currentPath, onNavigate }: BottomNavi
             key={item.id}
             onClick={() => handleNavigate(item.path)}
             className={`flex flex-col items-center justify-center px-2 py-1 cursor-pointer ${
-              isCurrentPath(item.path) ? 'text-blue-600' : 'text-gray-600'
+              isCurrentPath(item.path) ? 'text-custom-red' : 'text-custom-darkgray'
             }`}
           >
             <div className="w-6 h-6 flex items-center justify-center mb-1">

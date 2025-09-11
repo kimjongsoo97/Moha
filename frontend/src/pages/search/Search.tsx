@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MovieListItem from '../../components/common/movieList/MovieListItem';
+import FilterBar from '../../components/section/FilterBar';
 
 export default function Search() {
   const navigate = useNavigate();
@@ -135,25 +136,11 @@ export default function Search() {
       </div>
 
       {/* 장르 필터 */}
-      <div className="border-b border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="flex flex-wrap gap-2 justify-center">
-            {genres.map((genre) => (
-              <button
-                key={genre}
-                onClick={() => handleGenreClick(genre)}
-                className={`px-3 py-1 rounded-full text-sm whitespace-nowrap cursor-pointer transition-colors ${
-                  selectedGenres.includes(genre)
-                    ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                    : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
-                }`}
-              >
-                {genre}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <FilterBar 
+        genres={genres}
+        selectedGenres={selectedGenres}
+        onGenreClick={handleGenreClick}
+      />
 
       {/* 영화 리스트 */}
       <div className="max-w-4xl mx-auto">

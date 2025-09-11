@@ -12,8 +12,8 @@ export default function FilterButton({ genre, isSelected, onClick }: FilterButto
       onClick={() => onClick(genre)}
       className={`px-3 py-1 rounded-full text-sm whitespace-nowrap cursor-pointer transition-colors ${
         isSelected
-          ? 'bg-blue-100 text-blue-700 border border-blue-200'
-          : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
+          ? 'bg-custom-tag text-custom-black border border-custom-red'
+          : 'bg-custom-lightgray text-custom-black border border-lightgray hover:bg-gray-200'
       }`}
     >
       {genre}

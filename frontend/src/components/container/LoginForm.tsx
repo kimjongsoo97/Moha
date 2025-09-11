@@ -76,9 +76,9 @@ export default function LoginForm() {
         <div className="pt-4">
           <Button
             type="submit"
-            onClick={() => {}}
             text={isLoading ? '로그인 중...' : '로그인'}
-            className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-4 px-6 rounded-full transition-colors"
+            variant="primary"
+            className="font-bold py-4 px-6 rounded-full"
             disabled={isLoading}
           />
         </div>
@@ -89,13 +89,16 @@ export default function LoginForm() {
         <Button
           onClick={handleGoogleLogin}
           text="Google 로그인"
-          className="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-full transition-colors"
+          variant="secondary"
+          className="font-bold py-4 px-6 rounded-full"
         />
 
         <Button
           onClick={handleSignUp}
           text="회원가입"
-          className="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-full transition-colors"
+          variant="secondary"
+          className="font-bold py-4 px-6 rounded-full"
+          
         />
       </div>
 

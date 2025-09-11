@@ -46,28 +46,48 @@ const routes: RouteObject[] = [
       // Movie
       { path: "movie/:id", element: <MovieDetail /> },
 
-      // My Page
-      { path: "mypage/profile", element: <MyProfile /> },
-      { path: "mypage/edit", element: <MypageEdit /> },
-      { path: "mypage/wishlist", element: <WishList /> },
-      { path: "mypage/editPassword", element: <EditPassword /> },
-      { path: "mypage/delete", element: <MypageDelete /> },
+      // --- 마이페이지(MyPage) ---
+      {
+        path: "mypage",
+        children: [
+          { path: "profile", element: <MyProfile /> },
+          { path: "edit", element: <MypageEdit /> },
+          { path: "wishlist", element: <WishList /> },
+          { path: "editPassword", element: <EditPassword /> },
+          { path: "delete", element: <MypageDelete /> },
+        ],
+      },
 
-      // Matching
-      { path: "matching", element: <Matching /> },
-      { path: "matching/profile", element: <MatchingProfile /> },
-      { path: "matching/result", element: <MatchingResult /> },
+      // --- 매칭(Matching) ---
+      {
+        path: "matching",
+        children: [
+          { index: true, element: <Matching /> },
+          { path: "profile", element: <MatchingProfile /> },
+          { path: "result", element: <MatchingResult /> },
+        ],
+      },
 
-      // Preference Test
-      { path: "test/preview", element: <PreferenceTestPreview /> },
-      { path: "test/question", element: <PreferenceTest /> },
-      { path: "test/result", element: <TestResult /> },
+      // --- 취향 테스트(Preference Test) ---
+      {
+        path: "test",
+        children: [
+          { path: "preview", element: <PreferenceTestPreview /> },
+          { path: "question", element: <PreferenceTest /> },
+          { path: "result", element: <TestResult /> },
+        ],
+      },
 
-      // Recommend
-      { path: "recommend", element: <Recommend /> },
-      { path: "recommend/result", element: <RecommendResult /> },
+      // --- 추천(Recommend) ---
+      {
+        path: "recommend",
+        children: [
+          { index: true, element: <Recommend /> },
+          { path: "result", element: <RecommendResult /> },
+        ],
+      },
 
-      //
+      //공통
       { path: "/failure", element: <FailurePage /> },
       { path: "*", element: <NotFound /> },
     ]
