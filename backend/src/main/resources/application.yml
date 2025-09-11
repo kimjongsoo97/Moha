@@ -25,6 +25,15 @@ spring:
     show-sql: true
     open-in-view: false
 
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: prometheus,health,info
+    endpoint:
+      prometheus:
+        enabled: true
+
 app:
   jwt:
     secret: ${JWT_SECRET}
