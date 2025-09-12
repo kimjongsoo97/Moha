@@ -1,0 +1,40 @@
+// frontend/src/components/common/AnswerButton.tsx
+
+interface AnswerButtonProps {
+  text: string;
+  onClick: () => void;
+  className?: string;
+}
+
+/**
+ * 취향 검사 질문의 개별 답변 버튼 컴포넌트
+ * 
+ * @description
+ * 취향 검사에서 A/B 선택지를 표시하는 버튼 컴포넌트입니다.
+ * 호버 효과와 선택 가능한 상태를 시각적으로 표현하며, 클릭 시 답변을 처리합니다.
+ * 
+ * @features
+ * - 회색 배경에서 파란색으로 호버 시 색상 변화
+ * - 테두리 색상도 함께 변화하는 일관된 디자인
+ * - 부드러운 전환 애니메이션
+ * - 왼쪽 정렬된 텍스트 레이아웃
+ * - 전체 너비를 차지하는 버튼 크기
+ * - 커서 포인터로 클릭 가능함을 표시
+ * 
+ * @param {string} text - 버튼에 표시할 답변 텍스트
+ * @param {function} onClick - 버튼 클릭 시 호출되는 콜백 함수
+ * @param {string} [className=''] - 추가 CSS 클래스명
+ * @returns {JSX.Element} 답변 버튼 컴포넌트
+ */
+export default function AnswerButton({ text, onClick, className = '' }: AnswerButtonProps) {
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 text-gray-900 py-6 px-6 rounded-lg text-left transition-colors cursor-pointer ${className}`}
+    >
+      <div className="font-medium">
+        {text}
+      </div>
+    </button>
+  );
+}
