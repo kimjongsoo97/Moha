@@ -48,9 +48,9 @@ export default function BackButton({
   };
 
   const baseClasses = "w-10 h-10 bg-black/50 rounded-full flex items-center justify-center cursor-pointer z-50 hover:bg-black/70 transition-colors";
-  const positionClasses = position === 'fixed' ? 'fixed top-4 left-4' : 'flex items-center justify-center mx-auto text-gray-500 hover:text-gray-700 text-sm';
+  const positionClasses = position === 'fixed' ? 'fixed top-4 left-4' : 'flex items-center justify-center text-gray-600 hover:text-gray-800';
   const textClasses = showText ? 'px-3 py-2 rounded-lg bg-gray-50 hover:bg-gray-100' : '';
-  const iconClasses = showText ? 'text-lg mr-1' : 'text-white text-lg';
+  const iconClasses = showText ? 'text-lg mr-1' : position === 'fixed' ? 'text-white text-lg' : 'text-gray-600 text-xl';
 
   return (
     <button
