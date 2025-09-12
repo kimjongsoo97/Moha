@@ -76,7 +76,7 @@ build-ai-ec2:
     - docker push kimjongsoo97/moha-ai:cache
     - docker image prune -f
   tags:
-    - ec2
+    - EC2 MOHA RUNNER
   only:
     - ai-dev
     - ai-main
