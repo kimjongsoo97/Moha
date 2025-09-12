@@ -91,6 +91,7 @@ deploy-ai-dev:
     - docker rm ai-dev || true
     - >
       docker run -d --name ai-dev --network monitoring -p 8001:8000
+      --network moha-net
       -e DB_USER="$DB_USER"
       -e DB_PASSWORD="$DB_PASSWORD"
       -e DB_HOST="$DB_HOST"
@@ -112,6 +113,7 @@ deploy-ai-prod:
     - docker rm ai-main || true
     - >
       docker run -d --name ai-main --network monitoring -p 8000:8000
+      --network moha-net
       -e DB_USER="$DB_USER"
       -e DB_PASSWORD="$DB_PASSWORD"
       -e DB_HOST="$DB_HOST"
