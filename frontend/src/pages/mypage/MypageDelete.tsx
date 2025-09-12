@@ -1,19 +1,18 @@
-import { useNavigate } from 'react-router-dom';
-import BackButton from '../../components/common/BackButton';
+// frontend/src/pages/mypage/MypageDelete.tsx
+
+import PageHeader from '../../components/common/PageHeader';
 import DeleteForm from '../../components/container/DeleteForm';
 
+/**
+ * 회원 탈퇴 페이지
+ * @returns {JSX.Element} 회원 탈퇴 페이지 컴포넌트
+ */
 export default function DeleteAccount() {
-  const navigate = useNavigate();
-
-  const handleCancel = () => {
-    navigate(-1);
-  };
-
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-2xl mx-auto px-4 py-6 relative">
-        <BackButton />
-        <DeleteForm onCancel={handleCancel} />
+      <PageHeader title="회원 탈퇴" />
+      <div className="max-w-2xl mx-auto px-4 pt-[76px] pb-6">
+        <DeleteForm />
       </div>
     </div>
   );

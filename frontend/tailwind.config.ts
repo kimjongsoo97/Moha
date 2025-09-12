@@ -6,6 +6,9 @@ export default {
     ],
     theme: {
       extend: {
+        fontFamily: {
+          sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'Helvetica Neue', 'Noto Sans KR', 'sans-serif'],
+        },
         colors:{
           'custom-red':'#ee4f4f',
           'popcorn':'#fff7df',
