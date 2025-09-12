@@ -1,7 +1,6 @@
 package com.server.moha.onboarding.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.util.List;
@@ -11,7 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class OnboardingCreateReqDTO {
+public class OnboardingCreateRequest {
 
     @NotBlank
     private String type;          // "A1" 등

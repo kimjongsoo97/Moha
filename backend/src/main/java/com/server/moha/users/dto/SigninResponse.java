@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public class SigninResDTO {
+public class SigninResponse {
     private String nickname;
     private String type;
 }

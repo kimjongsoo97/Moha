@@ -4,9 +4,9 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.onboarding.entity.UserProfile;
 import com.server.moha.onboarding.repository.UserProfileRepository;
-import com.server.moha.users.dto.ChangePasswordReqDTO;
-import com.server.moha.users.dto.MyInfoPatchReqDTO;
-import com.server.moha.users.dto.MyInfoResDTO;
+import com.server.moha.users.dto.ChangePasswordRequest;
+import com.server.moha.users.dto.MyInfoPatchRequest;
+import com.server.moha.users.dto.MyInfoResponse;
 import com.server.moha.users.dto.SignupDTO;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
@@ -131,7 +131,7 @@ public class UserService {
 
 
     @Transactional(readOnly = true)
-    public MyInfoResDTO getMyInfo(Long userId) {
+    public MyInfoResponse getMyInfo(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
@@ -140,7 +140,7 @@ public class UserService {
                 .map(UserProfile::getHashtags)
                 .orElse(Collections.emptyMap());
 
-        return MyInfoResDTO.builder()
+        return MyInfoResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
                 .hashtags(hashtags)
@@ -150,7 +150,7 @@ public class UserService {
 
 
     @Transactional
-    public MyInfoResDTO patchMyInfo(Long userId, MyInfoPatchReqDTO req) {
+    public MyInfoResponse patchMyInfo(Long userId, MyInfoPatchRequest req) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
@@ -189,7 +189,7 @@ public class UserService {
                 .map(UserProfile::getHashtags)
                 .orElse(Collections.emptyMap());
 
-        return MyInfoResDTO.builder()
+        return MyInfoResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
                 .hashtags(hashtags)
@@ -199,7 +199,7 @@ public class UserService {
 
     // 비밀번호 변경
     @Transactional
-    public void changePassword(Long userId, ChangePasswordReqDTO req) {
+    public void changePassword(Long userId, ChangePasswordRequest req) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 

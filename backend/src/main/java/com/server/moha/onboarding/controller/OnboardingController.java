@@ -3,9 +3,8 @@ package com.server.moha.onboarding.controller;
 import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
-import com.server.moha.common.security.AuthPrincipal;
-import com.server.moha.onboarding.dto.OnboardingCreateReqDTO;
-import com.server.moha.onboarding.dto.OnboardingUpdateReqDTO;
+import com.server.moha.onboarding.dto.OnboardingCreateRequest;
+import com.server.moha.onboarding.dto.OnboardingUpdateRequest;
 import com.server.moha.onboarding.service.OnboardingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +26,7 @@ public class OnboardingController {
     @PostMapping("/result/me")
     public ResponseEntity<ApiResponseDTO<Void>>createMyResult(
             @AuthenticationPrincipal(expression = "userId") Long userId,
-            @RequestBody @Valid OnboardingCreateReqDTO req
+            @RequestBody @Valid OnboardingCreateRequest req
     ) {
 
         if (userId == null) {
@@ -46,7 +45,7 @@ public class OnboardingController {
     @PutMapping("/result/me")
     public ResponseEntity<ApiResponseDTO<Void>> updateMyResult(
             @AuthenticationPrincipal(expression = "userId") Long userId,
-            @RequestBody @Valid OnboardingUpdateReqDTO req
+            @RequestBody @Valid OnboardingUpdateRequest req
     ) {
         if (userId == null) throw new CustomException(ErrorCode.UNAUTHORIZED);
         onboardingService.updateMyResult(userId, req);

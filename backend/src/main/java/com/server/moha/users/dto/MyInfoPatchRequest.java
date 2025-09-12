@@ -7,7 +7,7 @@ import java.util.Map;
 
 @Getter
 @Setter
-public class MyInfoPatchReqDTO {
+public class MyInfoPatchRequest {
     private String nickname;
     private Map<String, Boolean> hashtags;
     private Boolean showMyRating;
