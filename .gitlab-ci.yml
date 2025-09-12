@@ -66,7 +66,7 @@ deploy-fe:
     - front-main
     - master
 
-build-ai-ec2:
+build-ai:
   stage: build
   script:
     - docker pull kimjongsoo97/moha-ai:cache || true
