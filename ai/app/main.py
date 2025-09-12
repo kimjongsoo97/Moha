@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.apis.v1 import movie_router, user_router
+from app.apis.v1 import movie_routers, user_routers
 from app.core.config import API_V1_STR, LOG_LEVEL
 from app.ml_models.embedding_processor import embedding_processor
 import logging
@@ -54,8 +54,8 @@ async def startup_event():
         raise RuntimeError("모델 초기화 중 치명적인 오류 발생. 애플리케이션을 시작할 수 없습니다.")
         
 # API v1 라우터 등록
-app.include_router(movie_router.router, prefix=f"{API_V1_STR}/movies", tags=["movie"])
-app.include_router(user_router.router, prefix=f"{API_V1_STR}/users", tags=["user"])
+app.include_router(movie_routers.router, prefix=f"{API_V1_STR}/movies", tags=["movie"])
+app.include_router(user_routers.router, prefix=f"{API_V1_STR}/users", tags=["user"])
 
 @app.get("/")
 async def root():

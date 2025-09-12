@@ -50,6 +50,7 @@ class EmbeddingProcessor:
             models_dir = "app/ml_models/saved"
             
             # PCA 모델 로딩
+            # TODO : 임베딩 이후에 차원을 고정시키고 property에 할당?
             pca_path = os.path.join(models_dir, "pca_model_50d.pkl")
             if os.path.exists(pca_path):
                 self.pca = joblib.load(pca_path)
@@ -62,17 +63,17 @@ class EmbeddingProcessor:
                 logger.info("StandardScaler 로딩 완료")
             
             # 영화 임베딩 로딩
-            embeddings_path = os.path.join(models_dir, "movie_embeddings.npy")
-            if os.path.exists(embeddings_path):
-                self.movie_embeddings = np.load(embeddings_path)
-                logger.info(f"영화 임베딩 로딩 완료: {self.movie_embeddings.shape}")
+            # embeddings_path = os.path.join(models_dir, "movie_embeddings.npy")
+            # if os.path.exists(embeddings_path):
+            #     self.movie_embeddings = np.load(embeddings_path)
+            #     logger.info(f"영화 임베딩 로딩 완료: {self.movie_embeddings.shape}")
             
             # 영화 메타데이터 로딩
-            metadata_path = os.path.join(models_dir, "movie_metadata.json")
-            if os.path.exists(metadata_path):
-                with open(metadata_path, "r", encoding="utf-8") as f:
-                    self.movie_metadata = json.load(f)
-                logger.info(f"영화 메타데이터 로딩 완료: {len(self.movie_metadata)}개")
+            # metadata_path = os.path.join(models_dir, "movie_metadata.json")
+            # if os.path.exists(metadata_path):
+            #     with open(metadata_path, "r", encoding="utf-8") as f:
+            #         self.movie_metadata = json.load(f)
+            #     logger.info(f"영화 메타데이터 로딩 완료: {len(self.movie_metadata)}개")
                 
         except Exception as e:
             logger.error(f"저장된 모델 로딩 실패: {e}")

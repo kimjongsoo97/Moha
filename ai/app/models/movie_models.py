@@ -6,9 +6,7 @@ from sqlalchemy import (
     ForeignKey, DateTime, Text, Date, ARRAY
 )
 from sqlalchemy.orm import relationship
-from sqlalchemy.ext.declarative import declarative_base
-
-Base = declarative_base()
+from app.core.database import Base
 
 class MoviesMovies(Base):
     """영화 정보"""
