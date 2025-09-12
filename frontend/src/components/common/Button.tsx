@@ -22,7 +22,7 @@ export default function Button({
   const getVariantClasses = () => {
     switch (variant) {
       case 'secondary':
-        return 'w-full bg-custom-lightgray text-white hover:bg-custom-darkgray';
+        return 'w-full bg-custom-lightgray text-custom-darkgray hover:bg-custom-darkgray hover:bg-custom-lightgray';
       case 'danger':
         return 'w-full bg-custom-red text-white hover:bg-custom-red-hover';
       case 'ghost':

@@ -1,4 +1,5 @@
 
+
 interface MovieCardProps {
   id: string;
   title: string;

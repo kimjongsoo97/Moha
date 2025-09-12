@@ -16,7 +16,7 @@ export default function Input({ type = 'text', className = '', ...props }: Input
   const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
 
   // 기본 스타일 클래스
-  const baseClasses = "w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-sm text-center disabled:bg-gray-100 disabled:text-gray-500";
+  const baseClasses = "w-full px-4 py-3 border-b-2 border-custom-lightgray focus:outline-none focus:border-custom-darkgray text-sm disabled:bg-custom-lightgray disabled:text-custom-darkgray";
 
   return (
     <div className="relative w-full">
