@@ -89,13 +89,16 @@ COMMENT ON COLUMN "app"."user_account"."email" IS '소셜 로그인 시 입력/�
 COMMENT ON COLUMN "app"."user_account"."password_hash" IS 'LOCAL 로그인 시에만 사용';
 COMMENT ON COLUMN "app"."user_account"."oauth_provider" IS 'LOCAL/GOOGLE 등 로그인 제공자';
 
+
 CREATE TABLE "app"."user_profile"
 (
     "user_id"                bigint PRIMARY KEY NOT NULL,
     "onboarding_type"        text,
     "onboarding_profile_url" text,
     "one_liner"              text,
-    "hashtags"               jsonb              DEFAULT '{}'::jsonb,
+    "hashtags"               jsonb  DEFAULT '{}'::jsonb,
+    "level"                  int,
+    "can_refresh"            boolean,
     "created_at"             timestamptz        NOT NULL DEFAULT (now()),
     "updated_at"             timestamptz        NOT NULL DEFAULT (now())
 );
