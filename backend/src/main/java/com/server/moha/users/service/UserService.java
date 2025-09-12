@@ -4,6 +4,7 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.onboarding.entity.UserProfile;
 import com.server.moha.onboarding.repository.UserProfileRepository;
+import com.server.moha.users.dto.ChangePasswordReqDTO;
 import com.server.moha.users.dto.MyInfoPatchReqDTO;
 import com.server.moha.users.dto.MyInfoResDTO;
 import com.server.moha.users.dto.SignupDTO;
@@ -194,6 +195,35 @@ public class UserService {
                 .hashtags(hashtags)
                 .showMyRating(user.getShowMyRating())
                 .build();
+    }
+
+    // 비밀번호 변경
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordReqDTO req) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // LOCAL 계정만 허용
+        if (!"LOCAL".equalsIgnoreCase(user.getOauthProvider())) {
+            throw new CustomException(ErrorCode.NOT_LOCAL_ACCOUNT);
+        }
+        if (user.getPasswordHash() == null) {
+            throw new CustomException(ErrorCode.NOT_LOCAL_ACCOUNT);
+        }
+
+        // 현재 비밀번호 확인
+        if (!passwordEncoder.matches(req.getCurrentPassword(), user.getPasswordHash())) {
+            throw new CustomException(ErrorCode.INVALID_CURRENT_PASSWORD);
+        }
+
+        // 기존 비밀번호와 동일한지 검사
+        if (passwordEncoder.matches(req.getNewPassword(), user.getPasswordHash())) {
+            throw new CustomException(ErrorCode.SAME_AS_OLD_PASSWORD);
+        }
+
+        // 새 비밀번호 저장
+        user.setPasswordHash(passwordEncoder.encode(req.getNewPassword()));
+        userRepository.save(user);
     }
 
 }
