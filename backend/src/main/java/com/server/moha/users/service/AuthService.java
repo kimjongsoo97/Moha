@@ -3,8 +3,8 @@ package com.server.moha.users.service;
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.security.JwtUtil;
-import com.server.moha.users.dto.SigninReqDTO;
-import com.server.moha.users.dto.SigninResDTO;
+import com.server.moha.users.dto.SigninRequest;
+import com.server.moha.users.dto.SigninResponse;
 import com.server.moha.users.dto.SigninResultDTO;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
@@ -27,7 +27,7 @@ public class AuthService {
         );
     }
 
-    public SigninResultDTO signin(SigninReqDTO req) {
+    public SigninResultDTO signin(SigninRequest req) {
         User user = userRepository.findByEmail(req.getEmail())
                 .orElseThrow(() -> new CustomException(ErrorCode.INVALID_CREDENTIALS));
 
@@ -41,7 +41,7 @@ public class AuthService {
         }
 
         String token = generateAccessToken(user);
-        SigninResDTO userInfo = new SigninResDTO(user.getNickname(), "프로필 타입 임시값");
+        SigninResponse userInfo = new SigninResponse(user.getNickname(), "프로필 타입 임시값");
 
         return new SigninResultDTO(userInfo, token, (int) jwtUtil.getAccessValiditySeconds());// 유저 타입으로 변경 필요
     }

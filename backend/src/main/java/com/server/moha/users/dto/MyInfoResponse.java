@@ -9,7 +9,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class MyInfoResDTO {
+public class MyInfoResponse {
 
     private String email;
     private String nickname;

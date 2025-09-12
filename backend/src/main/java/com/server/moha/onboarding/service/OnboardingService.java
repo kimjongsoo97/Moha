@@ -2,8 +2,8 @@ package com.server.moha.onboarding.service;
 
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
-import com.server.moha.onboarding.dto.OnboardingCreateReqDTO;
-import com.server.moha.onboarding.dto.OnboardingUpdateReqDTO;
+import com.server.moha.onboarding.dto.OnboardingCreateRequest;
+import com.server.moha.onboarding.dto.OnboardingUpdateRequest;
 import com.server.moha.onboarding.entity.UserProfile;
 import com.server.moha.onboarding.repository.UserProfileRepository;
 import com.server.moha.users.entity.User;
@@ -24,7 +24,7 @@ public class OnboardingService {
 
 
     @Transactional
-    public void createMyResult(Long userId, OnboardingCreateReqDTO req) {
+    public void createMyResult(Long userId, OnboardingCreateRequest req) {
         // 유저 확인
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
@@ -61,7 +61,7 @@ public class OnboardingService {
     }
 
     @Transactional
-    public void updateMyResult(Long userId, OnboardingUpdateReqDTO req) {
+    public void updateMyResult(Long userId, OnboardingUpdateRequest req) {
         UserProfile profile = userProfileRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.ONBOARDING_NOT_FOUND));
 

@@ -3,8 +3,8 @@ package com.server.moha.users.controller;
 import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.common.security.AuthPrincipal;
 import com.server.moha.common.util.CookieUtil;
-import com.server.moha.users.dto.SigninReqDTO;
-import com.server.moha.users.dto.SigninResDTO;
+import com.server.moha.users.dto.SigninRequest;
+import com.server.moha.users.dto.SigninResponse;
 import com.server.moha.users.dto.SigninResultDTO;
 import com.server.moha.users.dto.SignupDTO;
 import com.server.moha.users.service.AuthService;
@@ -38,8 +38,8 @@ public class AuthController {
 
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
-    public ApiResponseDTO<SigninResDTO> signin(@RequestBody @Valid SigninReqDTO req,
-                                               HttpServletResponse res) {
+    public ApiResponseDTO<SigninResponse> signin(@RequestBody @Valid SigninRequest req,
+                                                 HttpServletResponse res) {
         SigninResultDTO result = authService.signin(req);
 
         res.addCookie(CookieUtil.createAccessTokenCookie(

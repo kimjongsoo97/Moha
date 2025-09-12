@@ -6,7 +6,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class SigninResultDTO {
-    private final SigninResDTO userInfo;
+    private final SigninResponse userInfo;
     private final String accessToken;
     private final int expiresInSec;
 }
