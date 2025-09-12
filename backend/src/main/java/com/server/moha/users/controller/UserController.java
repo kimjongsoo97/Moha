@@ -5,10 +5,12 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.security.AuthPrincipal;
 import com.server.moha.common.util.CookieUtil;
+import com.server.moha.users.dto.ChangePasswordReqDTO;
 import com.server.moha.users.dto.MyInfoPatchReqDTO;
 import com.server.moha.users.dto.MyInfoResDTO;
 import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -52,4 +54,16 @@ public class UserController {
         MyInfoResDTO updated = userService.patchMyInfo(userId, req);
         return ResponseEntity.ok(ApiResponseDTO.success(updated));
     }
+
+    @PutMapping("/me/password")
+    public ResponseEntity<ApiResponseDTO<Void>> changePassword(
+            @AuthenticationPrincipal(expression = "userId") Long userId,
+            @RequestBody @Valid ChangePasswordReqDTO req
+    ) {
+        if (userId == null) throw new CustomException(ErrorCode.UNAUTHORIZED);
+
+        userService.changePassword(userId, req);
+        return ResponseEntity.ok(ApiResponseDTO.successMessage("비밀번호가 변경되었습니다."));
+    }
+
 }
