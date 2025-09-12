@@ -67,4 +67,47 @@ deploy-fe:
     - master
 
 
+# EC2 개발 버전 배포
+deploy-ai-dev:
+  stage: deploy
+  script:
+    - docker pull kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker stop ai-dev || true
+    - docker rm ai-dev || true
+    - >
+      docker run -d --name ai-dev --network monitoring -p 8001:8000
+      -e DB_USER="$DB_USER"
+      -e DB_PASSWORD="$DB_PASSWORD"
+      -e DB_HOST="$DB_HOST"
+      -e DB_PORT="$DB_PORT"
+      -e DB_DATABASE="$DB_DEV_DATABASE"
+      kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker image prune -f
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - ai-dev
+
+# EC2 운영 버전 배포
+deploy-ai-prod:
+  stage: deploy
+  script:
+    - docker pull kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker stop ai-main || true
+    - docker rm ai-main || true
+    - >
+      docker run -d --name ai-main --network monitoring -p 8000:8000
+      -e DB_USER="$DB_USER"
+      -e DB_PASSWORD="$DB_PASSWORD"
+      -e DB_HOST="$DB_HOST"
+      -e DB_PORT="$DB_PORT"
+      -e DB_DATABASE="$DB_PROD_DATABASE"
+      kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker image prune -f
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - ai-main
+    - master
+
 
