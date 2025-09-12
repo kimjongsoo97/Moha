@@ -66,6 +66,21 @@ deploy-fe:
     - front-main
     - master
 
+build-ai-ec2:
+  stage: build
+  script:
+    - docker pull kimjongsoo97/moha-ai:cache || true
+    - docker build --cache-from=kimjongsoo97/moha-ai:cache --build-arg BUILDKIT_INLINE_CACHE=1 -t kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH ./ai
+    - docker push kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker tag kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH kimjongsoo97/moha-ai:cache
+    - docker push kimjongsoo97/moha-ai:cache
+    - docker image prune -f
+  tags:
+    - ec2
+  only:
+    - ai-dev
+    - ai-main
+    - master
 
 # EC2 개발 버전 배포
 deploy-ai-dev:
