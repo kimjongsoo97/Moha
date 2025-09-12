@@ -15,7 +15,17 @@ export default {
           'custom-darkgray':'#888',
           'custom-lightgray':'#d6d6d6',
           'navbar':'#f5f5f5',
-          // 'colorName':'#rgb',
+          
+          //hover 옵션 색상
+          'custom-skyhover':'#4da6ff',
+          'custom-bluehover':'#1f2d73',
+          'custom-redhover':'#d63636',
+          'custom-secondary':'#8290CA',
+
+          // 선택 태그 색상
+          'custom-tag':'#f7a7a7',
+          
+// 'colorName':'#rgb',
 
         },
       },

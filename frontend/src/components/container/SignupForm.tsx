@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 export default function SignupForm() {
   const navigate = useNavigate();
@@ -59,66 +60,58 @@ export default function SignupForm() {
 
       {/* 회원가입 폼 */}
       <form onSubmit={handleSignUp} className="space-y-6 mb-12">
-        {/* 이메일 입력 */}
-        <div>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleInputChange}
-            placeholder="이메일"
-            className="w-full px-8 py-6 bg-red-200 border-2 border-black rounded-full text-black placeholder-gray-700 text-lg focus:outline-none focus:border-gray-800 transition-colors"
-            required
-          />
-        </div>
+        <Input
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleInputChange}
+          placeholder="이메일"
+          // className="w-full px-8 py-6 bg-red-200 border-2 border-black rounded-full text-black placeholder-gray-700 text-lg focus:outline-none focus:border-gray-800 transition-colors"
+          required
+          disabled={isLoading}
+        />
 
-        {/* 닉네임 입력 */}
-        <div>
-          <input
-            type="text"
-            name="nickname"
-            value={formData.nickname}
-            onChange={handleInputChange}
-            placeholder="닉네임 (랜덤생성?)"
-            className="w-full px-8 py-6 bg-red-200 border-2 border-black rounded-full text-black placeholder-gray-700 text-lg focus:outline-none focus:border-gray-800 transition-colors"
-            required
-          />
-        </div>
+        <Input
+          type="text"
+          name="nickname"
+          value={formData.nickname}
+          onChange={handleInputChange}
+          placeholder="닉네임 (랜덤생성?)"
+          // className="w-full px-8 py-6 bg-red-200 border-2 border-black rounded-full text-black placeholder-gray-700 text-lg focus:outline-none focus:border-gray-800 transition-colors"
+          required
+          disabled={isLoading}
+        />
 
-        {/* 비밀번호 입력 */}
-        <div>
-          <input
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleInputChange}
-            placeholder="비밀번호"
-            className="w-full px-8 py-6 bg-red-200 border-2 border-black rounded-full text-black placeholder-gray-700 text-lg focus:outline-none focus:border-gray-800 transition-colors"
-            required
-            minLength={6}
-          />
-        </div>
+        <Input
+          type="password"
+          name="password"
+          value={formData.password}
+          onChange={handleInputChange}
+          placeholder="비밀번호"
+          // className="w-full px-8 py-6 bg-red-200 border-2 border-black rounded-full text-black placeholder-gray-700 text-lg focus:outline-none focus:border-gray-800 transition-colors"
+          required
+          minLength={6}
+          disabled={isLoading}
+        />
 
-        {/* 비밀번호 확인 입력 */}
-        <div>
-          <input
-            type="password"
-            name="confirmPassword"
-            value={formData.confirmPassword}
-            onChange={handleInputChange}
-            placeholder="비밀번호 확인"
-            className="w-full px-8 py-6 bg-red-200 border-2 border-black rounded-full text-black placeholder-gray-700 text-lg focus:outline-none focus:border-gray-800 transition-colors"
-            required
-          />
-        </div>
+        <Input
+          type="password"
+          name="confirmPassword"
+          value={formData.confirmPassword}
+          onChange={handleInputChange}
+          placeholder="비밀번호 확인"
+          // className="w-full px-8 py-6 bg-red-200 border-2 border-black rounded-full text-black placeholder-gray-700 text-lg focus:outline-none focus:border-gray-800 transition-colors"
+          required
+          disabled={isLoading}
+        />
 
         {/* 가입하기 버튼 */}
         <div className="pt-8">
           <Button
             type="submit"
-            onClick={() => {}}
             text={isLoading ? '가입 중...' : '가입하기'}
-            className="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-6 px-8 rounded-full text-xl border-2 border-black transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
+            disabled={isLoading}
+            className="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-6 px-8 rounded-full text-xl border-2 border-black transition-colors"
           />
         </div>
       </form>

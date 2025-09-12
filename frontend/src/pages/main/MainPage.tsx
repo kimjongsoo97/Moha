@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MovieCard from '../../components/common/movieList/MovieCard';
 import ServiceDescriptionModal from '../../components/modal/ServiceDescriptionModal';
+import Button from '../../components/common/Button';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -102,12 +103,12 @@ export default function Home() {
 
         {/* 취향 검사 버튼 */}
         <div className="text-center mb-12">
-          <button
+          <Button
             onClick={handlePreferenceTest}
-            className="bg-blue-600 text-white px-8 py-3 rounded-full font-medium text-base whitespace-nowrap cursor-pointer hover:bg-blue-700 transition-colors"
-          >
-            취향 검사하러 가기
-          </button>
+            text="취향 검사하러 가기"
+            variant="primary"
+            // className="px-8 py-3 rounded-full font-medium text-base whitespace-nowrap cursor-pointer hover:bg-blue-700 transition-colors"
+          />
         </div>
 
         {/* 영화 리스트 섹션들 */}

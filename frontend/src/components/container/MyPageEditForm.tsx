@@ -113,20 +113,25 @@ export default function MyPageEditForm() {
         <Button
           onClick={handleSave}
           text="저장하기"
-          className="bg-blue-600 text-white hover:bg-blue-700 font-medium"
+          variant="primary"
+          className="font-bold py-4 px-6 rounded-full"
         />
         
         <div className="flex space-x-3">
           <Button
             onClick={handleChangePassword}
             text="비밀번호 변경하기"
-            className="w-auto flex-1 bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium"
+            variant="secondary"
+          className="w-auto font-bold py-4 px-6 rounded-full"
+            // className="w-auto flex-1 bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium"
           />
           
           <Button
             onClick={handleDeleteAccount}
             text="탈퇴하기"
-            className="w-auto flex-1 bg-red-50 text-red-600 hover:bg-red-100 font-medium"
+            variant="danger"
+          className="w-auto font-bold py-4 px-6 rounded-full"
+            // className="w-auto flex-1 bg-red-50 text-red-600 hover:bg-red-100 font-medium"
           />
         </div>
       </div>
