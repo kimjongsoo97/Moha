@@ -18,6 +18,17 @@ public class CookieUtil {
         return c;
     }
 
+    // OAuth 전용 메서드 추가
+    public static Cookie createOAuthAccessTokenCookie(String token, long maxAgeSec) {
+        Cookie c = new Cookie(AT_COOKIE, token);
+        c.setHttpOnly(true);
+        c.setSecure(true);
+        c.setPath("/");
+        c.setMaxAge((int) maxAgeSec);
+        c.setAttribute("SameSite", "None"); // OAuth만 None
+        return c;
+    }
+
     public Cookie expireAccessTokenCookie() {
         Cookie c = new Cookie(AT_COOKIE, "");
         c.setHttpOnly(true);

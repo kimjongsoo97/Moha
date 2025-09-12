@@ -52,7 +52,9 @@ public class SecurityConfig {
                             "/v1/onboarding/download-url",
                             "/actuator/health",
                             "/error",
-                            "/favicon.ico"
+                            "/favicon.ico",
+                            "/v1/movies/**",
+                            "/**.html"
                     ).permitAll()
                     .requestMatchers(HttpMethod.GET,
                             "/v1/movies", "/v1/movies/**"
