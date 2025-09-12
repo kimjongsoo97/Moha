@@ -14,7 +14,7 @@ import java.util.Map;
 @Table(name="user_profile", schema = "app")
 @Getter
 @Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
 public class UserProfile extends BaseTimeEntity {
