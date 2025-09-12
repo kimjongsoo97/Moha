@@ -63,8 +63,8 @@ export default function DeleteForm() {
             name="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full py-3 px-0 text-base bg-transparent border-0 border-b-2 border-gray-200 focus:border-gray-400 focus:outline-none focus:ring-0 transition-colors"
-            placeholder="●●●●●●●"
+            className="w-full py-3 px-0 text-xl bg-transparent border-0 border-b-2 border-gray-200 focus:border-gray-400 focus:outline-none focus:ring-0 transition-colors"
+            placeholder="비밀번호를 입력해주세요"
           />
           <button
             type="button"
