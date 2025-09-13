@@ -6,7 +6,6 @@ from app.core.dependencies import get_user_service
 from app.services.user_services import UserService
 from app.schemas.user_schemas import MatchingRequest
 from app.schemas.movie_schemas import MovieSimple
-from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -18,14 +17,14 @@ async def get_user_matching(
     """
     두 사용자 간의 궁합을 바탕으로 추천 영화 리스트를 반환합니다.
     
-    Args:
+    ## Args:
         request (MatchingRequest): 사용자 궁합 요청 스키마
         user_service (UserService): 사용자 관련 서비스 객체
 
-    Returns:
+    ## Returns:
         movie_list (List[MovieSimple]): 추천 영화 리스트
         
-    Raises:
+    ## Raises:
         HTTPException: 궁합 분석 중 오류 발생
     """
     try:
@@ -43,15 +42,15 @@ async def update_user_embedding(
     """
     사용자의 평점 데이터를 기반으로 임베딩을 업데이트합니다.
     
-    Args:
+    ## Args:
         user_id (int): 사용자 ID
         ratings_data (List[Dict[str, Any]]): 평점 데이터 리스트
         user_service (UserService): 사용자 관련 서비스 객체
         
-    Returns:
+    ## Returns:
         Dict[str, str]: 성공 메시지
         
-    Raises:
+    ## Raises:
         HTTPException: 임베딩 업데이트 중 오류 발생
     """
     try:

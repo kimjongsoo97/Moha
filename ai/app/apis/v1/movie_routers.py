@@ -17,6 +17,16 @@ async def get_recommend_movies(
 ):
     """
     검색 코멘트를 기반으로 추천 영화 리스트를 반환합니다.
+    
+    ## Args:
+        request (UserRecommendMovieRequest): 사용자 영화 추천 요청 스키마
+        movie_service (MovieService): 영화 관련 서비스 객체
+        
+    ## Returns:
+        recommendations (List[MovieSimple]): 추천 영화 리스트
+        
+    ## Raises:
+        HTTPException: 추천 영화 검색 중 오류 발생
     """
     try:
         recommendations = await movie_service.get_recommend_movies(request)
