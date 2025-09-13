@@ -4,9 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.orm import DeclarativeBase
 from app.core.config import DATABASE_URL
 
+# DB 엔진
 engine = create_async_engine(
     DATABASE_URL,
-    echo=True,  # 개발 시 SQL 쿼리 로그 출력
     future=True
 )
 
