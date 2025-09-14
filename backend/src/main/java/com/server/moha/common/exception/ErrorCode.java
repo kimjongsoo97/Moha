@@ -26,7 +26,12 @@ public enum ErrorCode {
     NICKNAME_EMPTY(HttpStatus.BAD_REQUEST, "닉네임은 공백 불가"),
     NOT_LOCAL_ACCOUNT(HttpStatus.FORBIDDEN, "LOCAL 계정만 비밀번호를 변경할 수 있습니다."),
     INVALID_CURRENT_PASSWORD(HttpStatus.UNAUTHORIZED, "현재 비밀번호가 올바르지 않습니다."),
-    SAME_AS_OLD_PASSWORD(HttpStatus.BAD_REQUEST, "기존 비밀번호와 동일합니다.");
+    SAME_AS_OLD_PASSWORD(HttpStatus.BAD_REQUEST, "기존 비밀번호와 동일합니다."),
+
+
+    // movie
+    MOVIE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 영화를 찾을 수 없습니다."),
+    GENRE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 장르를 찾을 수 없습니다.");
 
 
     private final HttpStatus status;

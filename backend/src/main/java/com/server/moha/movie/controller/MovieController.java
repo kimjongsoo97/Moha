@@ -1,5 +1,7 @@
 package com.server.moha.movie.controller;
 
+import com.server.moha.common.dto.ApiResponseDTO;
+import com.server.moha.movie.dto.MovieDetailDTO;
 import com.server.moha.movie.dto.MovieListDTO;
 import com.server.moha.movie.service.MovieService;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +25,9 @@ public class MovieController {
 
 
     @GetMapping
-    public ResponseEntity<Page<MovieListDTO>> getAllMovies(
+    public ApiResponseDTO<Page<MovieListDTO>> getAllMovies(
             @RequestParam(defaultValue = "0") int page,
-            @AuthenticationPrincipal(expression = "userId") Long userId) {
+            @AuthenticationPrincipal Long userId) {
 
         Page<MovieListDTO> moviePage;
 
@@ -37,7 +39,14 @@ public class MovieController {
             moviePage = movieService.getAllMovies(page);
       //  }
 
-        return ResponseEntity.ok(moviePage);
+        return ApiResponseDTO.success(moviePage);
+    }
+
+    //detail 페이지
+    @GetMapping("/detail")
+    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@RequestParam Long movieId) {
+        MovieDetailDTO detail =  movieService.getMovieDetail(movieId);
+        return ApiResponseDTO.success(detail);
     }
 
 }

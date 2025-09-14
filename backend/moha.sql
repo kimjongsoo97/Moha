@@ -54,7 +54,6 @@ CREATE TABLE "movies"."keywords"
 (
     "tmdb_keyword_id" bigint NOT NULL,
     "keyword_name"    text   NOT NULL,
-    "count"           bigint,
     PRIMARY KEY ("tmdb_keyword_id")
 );
 

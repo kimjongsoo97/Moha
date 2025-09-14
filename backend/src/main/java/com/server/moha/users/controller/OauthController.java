@@ -2,6 +2,7 @@ package com.server.moha.users.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.common.security.JwtUtil;
 import com.server.moha.common.util.CookieUtil; // 추가
 import com.server.moha.users.entity.User;
@@ -148,10 +149,11 @@ public class OauthController {
             userBrief.put("nickname", user.getNickname());
             body.put("user", userBrief);
 
-            return ResponseEntity.ok(body);
+            // 응답 바디에다가 ApiResponseDTO 로 전부다 처리하고 싶지만, 구글 로그인의 경우 리다이렉트가 필수라 불가능
+            return ResponseEntity.ok(ApiResponseDTO.success(body));
         } catch (Exception e) {
-            log.error("구글 로그인 실패", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponseDTO.fail("구글 로그인 중 오류가 발생했습니다: " + e.getMessage()));
         }
     }
 

@@ -12,6 +12,8 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -67,4 +69,16 @@ public class Movie extends BaseTimeEntity {
 
     @Column(name = "last_attempted_at")
     private ZonedDateTime lastAttemptedAt;
+
+
+    // 장르 관계 추가 (이 부분만 추가!)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "movie_genres",
+            schema = "movies",
+            joinColumns = @JoinColumn(name = "tmdb_movie_id"),
+            inverseJoinColumns = @JoinColumn(name = "tmdb_genre_id")
+    )
+    private Set<Genre> genres = new HashSet<>();
+
 }
