@@ -11,12 +11,17 @@ import com.server.moha.movie.repository.MovieRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -27,8 +32,9 @@ public class MovieService {
 
     private final MovieRepository movieRepository;
     private final GenreRepository genreRepository;
-    //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 10개
-    private static final int FIXED_PAGE_SIZE = 10;
+    //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 20개
+    private static final int FIXED_PAGE_SIZE = 20;
+    private static final int MIN_SEARCH_LENGTH = 2;
     
     //랜덤하게 뿌려주는 리스트 (랜덤하게 뿌려줌)
     //비로그인 기준
@@ -56,8 +62,6 @@ public class MovieService {
 
 
 
-
-
     // 영화 상세 정보 조회 (장르 포함)
     // 비회원 기준
     @Transactional(readOnly = true)
@@ -77,6 +81,7 @@ public class MovieService {
         dto.setAdult(movie.getAdult());
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setOriginCountry(movie.getOriginCountry());
+        dto.setKeywords(movie.getKeywords());
         dto.setRuntime(movie.getRuntime());
         dto.setPosterPath(movie.getPosterPath());
         dto.setBackdropPath(movie.getBackdropPath());
@@ -90,6 +95,112 @@ public class MovieService {
     }
 
 
+    //회원기준은 레이팅과 위시리스트가 모두 구현된 이후 추가 예정
+
     
+    //레이팅 많은 순
+
+
+
+    //찜 많은순
+    public Page<MovieListDTO> getTopWishlistMovies(int page) {
+        Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
+        return movieRepository.findTopMoviesByWishlistCount(pageable);
+    }
+
+    //검색 기능
+    /**
+     * 영화 제목 검색
+     * @param searchTerm 검색어 (최소 2글자)
+     * @param page 페이지 정보
+     * @return 검색 결과 페이지
+     */
+    public Page<MovieListDTO> searchMovies(String searchTerm, int page) {
+        Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
+        // 검색어 유효성 검사
+        if (!isValidSearchTerm(searchTerm)) {
+            log.warn("Invalid search term: {}", searchTerm);
+            throw new CustomException(ErrorCode.SEARCH_KEYWORD_TOO_SHORT);
+        }
+
+        String cleanedSearchTerm = preprocessSearchTerm(searchTerm);
+        log.info("Searching movies with term: '{}' -> '{}'", searchTerm, cleanedSearchTerm);
+
+        try {
+            Page<Object[]> results = movieRepository.searchMoviesSimple(cleanedSearchTerm, pageable);
+            // 검색 결과가 없는 경우
+            if (results.isEmpty()) {
+                log.info("No movies found for search term: '{}'", cleanedSearchTerm);
+                throw new CustomException(ErrorCode.SEARCH_NOT_FOUND);
+            }
+            List<MovieListDTO> searchResults = convertToSearchResultDTO(results.getContent());
+
+            log.info("Found {} movies for search term: '{}'", results.getTotalElements(), cleanedSearchTerm);
+            return new PageImpl<>(searchResults, pageable, results.getTotalElements());
+
+        } catch (Exception e) {
+            log.error("Error searching movies with term: {}", cleanedSearchTerm, e);
+            throw new CustomException(ErrorCode.SEARCH_ERROR); // 일반적인 검색 에러용 코드
+        }
+    }
+
+    /**
+     * 검색어 유효성 검사
+     */
+    private boolean isValidSearchTerm(String searchTerm) {
+        if (searchTerm == null || searchTerm.trim().isEmpty()) {
+            return false;
+        }
+
+        String trimmed = searchTerm.trim();
+        return trimmed.length() >= MIN_SEARCH_LENGTH;
+    }
+
+    /**
+     * 검색어 전처리
+     */
+    private String preprocessSearchTerm(String searchTerm) {
+        if (searchTerm == null) {
+            return "";
+        }
+
+        return searchTerm.trim()
+                .replaceAll("\\s+", " "); // 연속된 공백을 하나로 통일
+    }
+
+    /**
+     * Object[] 결과를 SearchResultDTO로 변환
+     */
+    private List<MovieListDTO> convertToSearchResultDTO(List<Object[]> results) {
+        return results.stream()
+                .map(this::mapToSearchResultDTO)
+                .filter(Objects::nonNull) // null인 결과 필터링
+                .toList();
+    }
+
+    /**
+     * Object[] 한 행을 SearchResultDTO로 매핑
+     */
+    private MovieListDTO mapToSearchResultDTO(Object[] row) {
+        try {
+            return new MovieListDTO(
+                    ((Number) row[0]).longValue(),                    // tmdb_movie_id
+                    (String) row[1],                                  // title
+                    (String) row[2],                                  // original_title
+                    (Boolean) row[3],                                 // adult
+                    row[4] != null ? (LocalDate) row[4] : null,      // release_date
+                    (String[]) row[5],                               // origin_country
+                    (String) row[6]                                  // poster_path
+            );
+        } catch (CustomException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Error mapping search result row: {}", Arrays.toString(row), e);
+            throw new CustomException(ErrorCode.DATA_MAPPING_ERROR);
+        }
+    }
+
+
+
 
 }
