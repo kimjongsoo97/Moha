@@ -15,10 +15,12 @@ def get_user_service(
     db: AsyncSession = Depends(get_async_session),
     processor = Depends(get_embedding_processor)
 ) -> UserService:
+    """사용자 서비스 의존성 주입"""
     return UserService(db, processor)
 
 def get_movie_service(
     db: AsyncSession = Depends(get_async_session),
     processor = Depends(get_embedding_processor)
 ) -> MovieService:
+    """영화 서비스 의존성 주입"""
     return MovieService(db, processor)

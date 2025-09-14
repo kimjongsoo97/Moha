@@ -18,8 +18,17 @@ DB_CONFIG = {
 DATABASE_URL = f"postgresql+asyncpg://{DB_CONFIG['user']}:{DB_CONFIG['password']}@{DB_CONFIG['host']}:{DB_CONFIG['port']}/{DB_CONFIG['database']}"
 
 # API Configuration
-API_V1_STR = os.getenv('API_V1_STR', '/api/router')
+API_V1_STR = os.getenv('API_V1_STR', '/v1')
 
 # Logging Configuration
 LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')
 
+# GMS Key Configuration
+GMS_KEY = os.getenv('GMS_KEY')
+
+GMS_API_URL = os.getenv('GMS_API_URL')
+
+GMS_HEADER = {
+  "Content-Type": "application/json",
+  "Authorization": f"Bearer {GMS_KEY}"
+              }
