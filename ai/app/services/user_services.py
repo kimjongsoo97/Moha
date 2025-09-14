@@ -1,12 +1,12 @@
 # ai/app/services/user_services.py
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List, Dict, Any
+from typing import List
 import logging
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
-from app.schemas.movie_schemas import MovieSimple
+from app.schemas.movie_schemas import MovieSimple, MovieSimpleResponse
 from app.schemas.user_schemas import MatchingRequest, UserRating
 import numpy as np
 
@@ -20,7 +20,7 @@ class UserService:
         self.user_repo = UserRepository(db)
         self.movie_repo = MovieRepository(db)
 
-    async def get_matching_movies(self, request: MatchingRequest, top_k: int = 20) -> List[MovieSimple]:
+    async def get_matching_movies(self, request: MatchingRequest, top_k: int = 20) -> MovieSimpleResponse:
         """
         두 사용자의 궁합을 바탕으로 추천 영화를 반환합니다.
         
@@ -53,7 +53,7 @@ class UserService:
             # 4. 임베딩 벡터로 유사한 영화 검색 (DUMMY DATA)
             similar_movies = await self.movie_repo.search_similar_movies(combined_embedding, top_k=top_k)
             
-            return similar_movies
+            return MovieSimpleResponse(movie_list=similar_movies)
 
         except Exception as e:
             logger.error(f"궁합 기반 영화 추천 생성 중 오류 발생: {e}", exc_info=True)

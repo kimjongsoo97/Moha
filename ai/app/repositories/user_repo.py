@@ -14,6 +14,7 @@ class UserRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
+    # TODO : 최근 데이터만 가져오도록 limit 추가
     async def get_user_ratings(self, user_id: int) -> List[UserRating]:
         """
         사용자 ID를 기반으로 평점 데이터와 영화 정보를 함께 조회합니다.

@@ -5,11 +5,11 @@ from typing import List, Dict, Any
 from app.core.dependencies import get_user_service
 from app.services.user_services import UserService
 from app.schemas.user_schemas import MatchingRequest
-from app.schemas.movie_schemas import MovieSimple
+from app.schemas.movie_schemas import MovieSimpleResponse
 
 router = APIRouter()
 
-@router.post("/chemistry", response_model=List[MovieSimple])
+@router.post("/chemistry", response_model=MovieSimpleResponse)
 async def get_user_matching(
     request: MatchingRequest,
     user_service: UserService = Depends(get_user_service)

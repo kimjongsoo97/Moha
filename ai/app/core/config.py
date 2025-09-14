@@ -23,3 +23,10 @@ API_V1_STR = os.getenv('API_V1_STR', '/v1')
 # Logging Configuration
 LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')
 
+# GMS Key Configuration
+GMS_KEY = os.getenv('GMS_KEY')
+
+GMS_HEADER = {
+  "Content-Type": "application/json",
+  "Authorization": f"Bearer {GMS_KEY}"
+              }
