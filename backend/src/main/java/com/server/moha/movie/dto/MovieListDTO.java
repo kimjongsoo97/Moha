@@ -15,7 +15,6 @@ public class MovieListDTO {
     private long movieId;
     private String title;
     private String originalTitle;
-    private String overview;
     private Boolean adult;
     private LocalDate releaseDate;
     private String[] originCountry;
