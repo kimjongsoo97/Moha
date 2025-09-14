@@ -45,6 +45,11 @@ public class Movie extends BaseTimeEntity {
     @JdbcTypeCode(SqlTypes.ARRAY)
     private String[] originCountry;
 
+    @Column(name = "keywords")
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    private String[] keywords;
+
+
     @Column(name = "runtime")
     private Integer runtime;
 
