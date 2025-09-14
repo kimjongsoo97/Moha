@@ -20,7 +20,7 @@ class UserService:
         self.user_repo = UserRepository(db)
         self.movie_repo = MovieRepository(db)
 
-    async def get_matching_movies(self, request: MatchingRequest, top_k: int = 10) -> List[MovieSimple]:
+    async def get_matching_movies(self, request: MatchingRequest, top_k: int = 20) -> List[MovieSimple]:
         """
         두 사용자의 궁합을 바탕으로 추천 영화를 반환합니다.
         

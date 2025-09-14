@@ -23,7 +23,7 @@ class MovieService:
     # ================================ #
     #  API: /api/v1/movie/reco/me      #
     # ================================ #
-    async def get_recommend_movies(self, request: UserRecommendMovieRequest, top_k: int = 10) -> List[MovieSimple]:
+    async def get_recommend_movies(self, request: UserRecommendMovieRequest, top_k: int = 20) -> List[MovieSimple]:
         """
         사용자 ID와 코멘트를 기반으로 추천 영화를 반환합니다.
         
