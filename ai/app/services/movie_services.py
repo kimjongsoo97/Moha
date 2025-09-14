@@ -6,11 +6,10 @@ from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
 from app.schemas.movie_schemas import MovieRecommendResponse, MovieDetail, MovieCommmented
 from app.schemas.user_schemas import UserRecommendMovieRequest, UserRating
-from typing import List, Dict, Any
-import numpy as np
+from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE, COMBINED_TEXT_TEMPLATE
+from app.core.config import GMS_HEADER, GMS_API_URL
+from typing import List
 import logging
-from app.core.config import GMS_HEADER
-import requests
 import httpx
 import json
 
@@ -49,10 +48,7 @@ class MovieService:
             
             # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
             formatted_ratings = self._format_user_ratings(user_ratings)
-            combined_text = f"""
-            유저가 원하는 영화: {comment}
-            유저가 평가한 영화: {formatted_ratings}
-            """
+            combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment, formatted_ratings=formatted_ratings)
             
             # 3. 결합된 텍스트를 임베딩 벡터로 변환합니다.
             user_embedding = await self.processor.process_text_async(combined_text)
@@ -63,24 +59,12 @@ class MovieService:
             # 5. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
             formatted_movie_details = self._format_movie_details(similar_movies)
             
-            # TODO : 프롬트팅 파일 만들어서 import하기
-            user_prompt = f"""
-            다음은 영화 추천을 위한 정보입니다.
-
-            ### 사용자 정보
-            사용자가 선호하는 영화 및 평가: {formatted_ratings}
-            사용자의 추가 요청: {comment}
-
-            ### 추천 후보 영화
-            아래 영화들은 사용자의 취향과 유사한 영화들입니다.
-            {formatted_movie_details}
-
-            ### 지시사항
-            위 사용자 정보를 바탕으로, 추천 후보 영화 각각을 왜 추천했는지 **구체적인 이유**를 JSON 배열로 생성해주세요. 각 객체는 `movie_id`, `title`, `recommendations`을 포함해야 합니다. 특히, `recommendations`에는 사용자의 **기존 선호 영화나 추가 요청**과 **추천 영화**의 어떤 점이 유사한지 설명해야 합니다.
-            """
+            user_prompt = RECOMMEND_COMMENT_PROMPT_TEMPLATE.format(formatted_ratings=formatted_ratings,
+                                                      comment=comment,
+                                                      formatted_movie_details=formatted_movie_details)
 
             # 6. GMS API를 활용하여 영화 추천 이유를 생성합니다.
-            url = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions"
+            url = GMS_API_URL
             headers = GMS_HEADER
             
             data = {
@@ -94,16 +78,9 @@ class MovieService:
             
             async with httpx.AsyncClient() as client:
                 try:
-                    response = await client.post(url, headers=headers, json=data, timeout=10)
-                            # 응답 내용을 확인하는 로그 추가
-                    print(f"HTTP 상태 코드: {response.status_code}")
-                    print(f"API 응답 텍스트:\n{response.text}")
-        
-                    # HTTP 상태 코드가 200이 아니면 예외 발생
+                    response = await client.post(url, headers=headers, json=data, timeout=30)
                     response.raise_for_status() 
-                    
                     response_data = response.json()
-                    
                     llm_response_content = response_data.get("choices", [{}])[0].get("message", {}).get("content", "")
 
                 except httpx.HTTPStatusError as exc:
@@ -120,7 +97,7 @@ class MovieService:
                 llm_data = json.loads(llm_response_content)
                 reasons_map = {str(item['movie_id']): item['recommendations'] for item in llm_data.get('recommendations', [])}
             except json.JSONDecodeError:
-                # LLM 응답이 유효한 JSON이 아닐 경우
+                logger.error(f"LLM 응답이 유효한 JSON이 아닐 경우")
                 reasons_map = {}
 
             movie_commented_list = []

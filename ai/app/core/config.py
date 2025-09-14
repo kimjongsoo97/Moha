@@ -26,6 +26,8 @@ LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')
 # GMS Key Configuration
 GMS_KEY = os.getenv('GMS_KEY')
 
+GMS_API_URL = os.getenv('GMS_API_URL')
+
 GMS_HEADER = {
   "Content-Type": "application/json",
   "Authorization": f"Bearer {GMS_KEY}"
