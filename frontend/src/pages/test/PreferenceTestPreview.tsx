@@ -1,20 +1,17 @@
 // frontend/src/pages/test/PreferenceTestPreview.tsx
 
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import PreferenceIntro from '../../components/section/PreferenceIntro';
 
 export default function PreferenceTestPage() {
   const navigate = useNavigate();
-  const location = useLocation();
 
   const handleStartTest = () => {
     navigate('/test/question');
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-md mx-auto px-6 py-12">
         <div className="text-center">
           <PreferenceIntro />
@@ -26,12 +23,6 @@ export default function PreferenceTestPage() {
           </button>
         </div>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

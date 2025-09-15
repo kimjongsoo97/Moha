@@ -1,0 +1,24 @@
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import BottomNavigation from '../components/layout/BottomNavigation';
+import Footer from '../components/layout/Footer';
+
+export default function MainLayout() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* flex-grow를 사용하여 main 영역이 남은 공간을 모두 채우도록 함 */}
+      <main className="flex-grow pb-20"> 
+        {/* pb-20은 BottomNavigation의 높이만큼 콘텐츠 하단에 여백을 줌 */}
+        <Outlet />
+      </main>
+      
+      <Footer />
+      <BottomNavigation 
+        currentPath={location.pathname} 
+        onNavigate={(path) => navigate(path)} 
+      />
+    </div>
+  );
+}

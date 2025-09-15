@@ -2,132 +2,99 @@
 
 import type { RouteObject } from "react-router-dom";
 
-// pages/auth
+// Layout
+import MainLayout from "../pages/MainLayout";
+
+// Pages
 import Login from "../pages/auth/Login";
 import Signup from "../pages/auth/Signup";
 import SignupSuccess from "../pages/auth/SignupSuccess";
-
-// pages/failure
 import FailurePage from "../pages/failure/FailurePage";
-
-// pages/main
 import MainPage from "../pages/main/MainPage";
-
-// pages/matching
 import Matching from "../pages/matching/Matching";
 import MatchingProfile from "../pages/matching/MatchingProfile";
 import MatchingResult from "../pages/matching/MatchingResult";
-
-// pages/movie
 import MovieDetail from "../pages/movie/MovieDetail";
-
-// pages/mypage
 import MyProfile from "../pages/mypage/MyProfile";
 import MypageDelete from "../pages/mypage/MypageDelete";
 import MypageEdit from "../pages/mypage/MypageEdit";
 import EditPassword from "../pages/mypage/EditPassword";
 import WishList from "../pages/mypage/WishList";
-
-// pages/recommend
 import Recommend from "../pages/recommend/Recommend";
 import RecommendResult from "../pages/recommend/RecommendResult";
-
-// pages/search
 import Search from "../pages/search/Search";
-
-// pages/test
 import PreferenceTestPreview from "../pages/test/PreferenceTestPreview";
 import PreferenceTest from "../pages/test/PreferenceTest";
 import TestResult from "../pages/test/TestResult";
-
-// pages/NotFound
 import NotFound from "../pages/NotFoundPage";
 
 const routes: RouteObject[] = [
+  // 1. Main Layout (Footer and BottomNavigation are included)
   {
     path: "/",
-    element: <MainPage />,
+    element: <MainLayout />,
+    children: [
+      // Main
+      { index: true, element: <MainPage /> },
+      { path: "search", element: <Search /> },
+
+      // Auth
+      { path: "login", element: <Login /> },
+      { path: "signup", element: <Signup /> },
+      { path: "signup/success", element: <SignupSuccess /> },
+      
+      // Movie
+      { path: "movie/:id", element: <MovieDetail /> },
+
+      // --- 마이페이지(MyPage) ---
+      {
+        path: "mypage",
+        children: [
+          { path: "profile", element: <MyProfile /> },
+          { path: "edit", element: <MypageEdit /> },
+          { path: "wishlist", element: <WishList /> },
+          { path: "editPassword", element: <EditPassword /> },
+          { path: "delete", element: <MypageDelete /> },
+        ],
+      },
+
+      // --- 매칭(Matching) ---
+      {
+        path: "matching",
+        children: [
+          { index: true, element: <Matching /> },
+          { path: "profile", element: <MatchingProfile /> },
+          { path: "result", element: <MatchingResult /> },
+        ],
+      },
+
+      // --- 취향 테스트(Preference Test) ---
+      {
+        path: "test",
+        children: [
+          { path: "preview", element: <PreferenceTestPreview /> },
+          { path: "question", element: <PreferenceTest /> },
+          { path: "result", element: <TestResult /> },
+        ],
+      },
+
+      // --- 추천(Recommend) ---
+      {
+        path: "recommend",
+        children: [
+          { index: true, element: <Recommend /> },
+          { path: "result", element: <RecommendResult /> },
+        ],
+      },
+
+      //공통
+      { path: "/failure", element: <FailurePage /> },
+      { path: "*", element: <NotFound /> },
+    ]
   },
-  {
-    path: "/search",
-    element: <Search />,
-  },
-  {
-    path: "/movie/:id",
-    element: <MovieDetail />,
-  },
-  {
-    path: "/login",
-    element: <Login />,
-  },
-  {
-    path: "/signup",
-    element: <Signup />,
-  },
-  {
-    path: "/signup/success",
-    element: <SignupSuccess />,
-  },
-  {
-    path: "/mypage/profile",
-    element: <MyProfile />,
-  },
-  {
-    path: "/mypage/edit",
-    element: <MypageEdit />,
-  },
-  {
-    path: "/mypage/wishlist",
-    element: <WishList />,
-  },
-  {
-    path: "/mypage/editPassword",
-    element: <EditPassword />,
-  },
-    {
-    path: "/mypage/delete",
-    element: <MypageDelete />,
-  },
-  {
-    path: "/matching",
-    element: <Matching />,
-  },
-  {
-    path: "/matching/profile",
-    element: <MatchingProfile />,
-  },
-  {
-    path: "/matching/result",
-    element: <MatchingResult />,
-  },
-  {
-    path: "/failure",
-    element: <FailurePage />,
-  },
-  {
-    path: "/test/preview",
-    element: <PreferenceTestPreview />,
-  },
-  {
-    path: "/test/question",
-    element: <PreferenceTest />,
-  },
-  {
-    path: "/test/result",
-    element: <TestResult />,
-  },
-  {
-    path: "/recommend",
-    element: <Recommend />,
-  },
-  {
-    path: "/recommend/result",
-    element: <RecommendResult />,
-  },
-  {
-    path: "*",
-    element: <NotFound />,
-  },
+  
+  // 2. 레이아웃 (Footer 적용 안 할 페이지)는 이 아래에
+  
 ];
 
 export default routes;

@@ -1,7 +1,8 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
+import Button from '../common/Button';
+import Input from '../common/Input';
+import { login, redirectToGoogleLogin } from '@/apis/authApi';
 export default function LoginForm() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -10,23 +11,34 @@ export default function LoginForm() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
+
     if (!email.trim() || !password.trim()) {
       alert('이메일과 비밀번호를 입력해주세요.');
       return;
     }
 
     setIsLoading(true);
-    
-    // 로그인 시뮬레이션
-    setTimeout(() => {
-      setIsLoading(false);
+
+    try {
+      const res = await login({
+        email,
+        password,
+      });
+
+      console.log('로그인 성공:', res.data);
       alert('로그인이 완료되었습니다!');
-      navigate('/');
-    }, 1500);
+      navigate('/'); // 메인 페이지로 이동
+    } catch (err: any) {
+      console.error('로그인 실패:', err);
+      alert('이메일 또는 비밀번호가 올바르지 않습니다.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleGoogleLogin = () => {
-    alert('Google 로그인 기능을 준비 중입니다.');
+    redirectToGoogleLogin();
   };
 
   const handleSignUp = () => {
@@ -37,7 +49,10 @@ export default function LoginForm() {
     <div className="max-w-md mx-auto px-6 py-12">
       {/* 로고 */}
       <div className="text-center mb-16">
-        <h1 className="text-4xl font-bold text-gray-900" style={{ fontFamily: 'Pacifico, serif' }}>
+        <h1
+          className="text-4xl font-bold text-gray-900"
+          style={{ fontFamily: 'Pacifico, serif' }}
+        >
           LOGO
         </h1>
       </div>
@@ -45,61 +60,55 @@ export default function LoginForm() {
       {/* 로그인 폼 */}
       <form onSubmit={handleLogin} className="space-y-4 mb-8">
         {/* 이메일 입력 */}
-        <div>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="이메일"
-            className="w-full px-6 py-4 bg-red-200 border-2 border-red-300 rounded-full text-gray-800 placeholder-gray-600 focus:outline-none focus:border-red-400 transition-colors"
-            required
-          />
-        </div>
+        <Input
+          type="email"
+          name="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="이메일"
+          required
+          disabled={isLoading}
+        />
 
         {/* 비밀번호 입력 */}
-        <div>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="비밀번호"
-            className="w-full px-6 py-4 bg-red-200 border-2 border-red-300 rounded-full text-gray-800 placeholder-gray-600 focus:outline-none focus:border-red-400 transition-colors"
-            required
-          />
-        </div>
+        <Input
+          type="password"
+          name="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="비밀번호"
+          required
+          disabled={isLoading}
+        />
 
         {/* 로그인 버튼 */}
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-4 px-6 rounded-full transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
-        >
-          {isLoading ? (
-            <div className="flex items-center justify-center">
-              <div className="w-5 h-5 border-2 border-gray-900 border-t-transparent rounded-full animate-spin mr-2"></div>
-              로그인 중...
-            </div>
-          ) : (
-            '로그인'
-          )}
-        </button>
+        <div className="pt-4">
+          <Button
+            type="submit"
+            text={isLoading ? '로그인 중...' : '로그인'}
+            variant="primary"
+            className="font-bold py-4 px-6 rounded-full"
+            disabled={isLoading}
+          />
+        </div>
       </form>
 
       {/* 소셜 로그인 버튼들 */}
       <div className="space-y-3 mb-8">
-        <button
+        <Button
           onClick={handleGoogleLogin}
-          className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-full transition-colors whitespace-nowrap cursor-pointer"
-        >
-          Google 로그인
-        </button>
+          text="Google 로그인"
+          variant="secondary"
+          className="font-bold py-4 px-6 rounded-full"
+        />
 
-        <button
+        <Button
           onClick={handleSignUp}
-          className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-full transition-colors whitespace-nowrap cursor-pointer"
-        >
-          회원가입
-        </button>
+          text="회원가입"
+          variant="secondary"
+          className="font-bold py-4 px-6 rounded-full"
+          
+        />
       </div>
 
       {/* 추가 링크들 */}
@@ -111,8 +120,9 @@ export default function LoginForm() {
           비밀번호를 잊으셨나요?
         </button>
         <div className="text-gray-500 text-xs">
-          <p>계정이 없으신가요? 
-            <button 
+          <p>
+            계정이 없으신가요?
+            <button
               onClick={handleSignUp}
               className="text-blue-600 hover:text-blue-800 ml-1 cursor-pointer"
             >

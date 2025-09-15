@@ -1,14 +1,11 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import BackButton from '../../components/common/BackButton';
 import FilterBar from '../../components/section/FilterBar';
 import ColMovieList from '../../components/container/ColMovieList';
 
 export default function Wishlist() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [selectedGenres, setSelectedGenres] = useState<string[]>(['전체']);
   const [movieRatings, setMovieRatings] = useState<Record<string, number>>({});
   const [wishlistedMovies, setWishlistedMovies] = useState<Set<string>>(new Set(['1', '3', '5', '7', '9']));
@@ -33,7 +30,7 @@ export default function Wishlist() {
       rating: movieRatings['3'] || 0
     },
     {
-      id: '5',
+      id: '5', 
       title: '인터스텔라',
       posterUrl: 'https://readdy.ai/api/search-image?query=Interstellar%20science%20fiction%20movie%20poster%20with%20cosmic%20space%20background%20showcasing%20epic%20movie%20poster%20design%20with%20celestial%20elements%20and%20futuristic%20composition&width=150&height=200&seq=wishlist3&orientation=portrait',
       country: '미국',
@@ -94,7 +91,7 @@ export default function Wishlist() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       {/* 헤더 */}
       <div className="sticky top-0 bg-white border-b border-gray-200 z-40">
         <div className="max-w-4xl mx-auto px-4 py-3 relative">
@@ -117,12 +114,6 @@ export default function Wishlist() {
         onWishlistToggle={handleWishlistToggle}
         onRatingChange={handleRatingChange}
         onMovieClick={handleMovieClick}
-      />
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
       />
     </div>
   );

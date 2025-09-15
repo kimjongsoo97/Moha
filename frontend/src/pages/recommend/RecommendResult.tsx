@@ -1,13 +1,10 @@
 // frontend/src/pages/recommend/RecommendResult.tsx
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import MovieCard from '../../components/common/movieList/MovieCard';
 
 export default function RecommendResult() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [foreignMovieFilter, setForeignMovieFilter] = useState(false);
   const [domesticMovieFilter, setDomesticMovieFilter] = useState(false);
 
@@ -86,7 +83,7 @@ export default function RecommendResult() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* 분석 결과 코멘트 */}
         <div className="text-center mb-8">
@@ -174,12 +171,6 @@ export default function RecommendResult() {
           </button>
         </div>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

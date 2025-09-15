@@ -28,18 +28,34 @@ interface RowMovieCardProps {
  * @param {string} [className=''] - 추가 CSS 클래스명
  * @returns {JSX.Element} 영화 카드 컴포넌트
  */
-export default function RowMovieCard({ title, url, onClick, className = '' }: RowMovieCardProps) {
+interface RowMovieCardProps {
+  title: string;
+  url: string;
+  onClick: () => void;
+  className?: string;
+  rank?: number;
+  hideRank?: boolean; // Add hideRank prop
+}
+
+// ... (rest of the file is the same until the component)
+
+export default function RowMovieCard({ title, url, onClick, className = '', rank, hideRank }: RowMovieCardProps) {
   return (
     <div 
       className={`flex-shrink-0 w-32 cursor-pointer ${className}`}
       onClick={onClick}
     >
-      <div className="aspect-[2/3] rounded-lg overflow-hidden mb-2">
+      <div className="relative aspect-[2/3] rounded-lg overflow-hidden mb-2">
         <img 
           src={url} 
           alt={title}
           className="w-full h-full object-cover"
         />
+        {rank && !hideRank && ( // Conditionally render the badge
+          <div className="absolute top-1 left-1 bg-black/75 text-white text-xs font-bold px-2 py-1 rounded-md ">
+            {rank}위
+          </div>
+        )}
       </div>
       <h3 className="text-sm font-medium text-gray-900 line-clamp-2">
         {title}

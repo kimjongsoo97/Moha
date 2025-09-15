@@ -102,7 +102,7 @@ export default function CompatibilityPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-4xl mx-auto px-4 py-6">
         
         {/* 페이지 제목 */}
@@ -127,12 +127,6 @@ export default function CompatibilityPage() {
         {/* 사용 가이드 */}
         <FriendSearchGuideSection />
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

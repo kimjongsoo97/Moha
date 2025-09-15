@@ -33,14 +33,16 @@ export default function BottomNavigation({ currentPath, onNavigate }: BottomNavi
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
+    // <div className="fixed bottom-0 left-0 right-0 bg-navbar shadow-[0_-2px_8px_rgba(0,0,0,0.1)] z-50">
+ 
+    <div className="fixed bottom-0 left-0 right-0 bg-navbar border-t border-gray-200 z-50">
       <div className="max-w-4xl mx-auto flex justify-around items-center py-2">
         {navigationItems.map((item) => (
           <button
             key={item.id}
             onClick={() => handleNavigate(item.path)}
             className={`flex flex-col items-center justify-center px-2 py-1 cursor-pointer ${
-              isCurrentPath(item.path) ? 'text-blue-600' : 'text-gray-600'
+              isCurrentPath(item.path) ? 'text-custom-red' : 'text-custom-darkgray'
             }`}
           >
             <div className="w-6 h-6 flex items-center justify-center mb-1">

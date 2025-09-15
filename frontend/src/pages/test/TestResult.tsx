@@ -140,7 +140,7 @@ export default function PreferenceTestResultPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-4xl mx-auto px-4 py-6">
 
         {/* 결과 카드 */}
@@ -167,11 +167,6 @@ export default function PreferenceTestResultPage() {
 
       {/* 공유하기 모달 */}
       <TestShareModal isOpen={showModal} onClose={() => setShowModal(false)}/>
-      
-      {/* Footer, NavBar */}
-      <Footer />
-      <BottomNavigation currentPath="/preference/preview" onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

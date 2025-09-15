@@ -1,5 +1,3 @@
-// frontend/src/components/section/ResultButtonSection.tsx
-
 import Button from '../common/Button';
 
 interface ResultButtonSectionProps {

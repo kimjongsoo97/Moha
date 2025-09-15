@@ -1,23 +1,19 @@
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import BackButton from '../../components/common/BackButton';
+// frontend/src/pages/mypage/EditPassword.tsx
+
+import PageHeader from '../../components/common/PageHeader';
 import PasswordForm from '../../components/container/PasswordForm';
 
-export default function ChangePassword() {
-  const navigate = useNavigate();
-  const location = useLocation();
 
+/**
+ * 비밀번호를 변경하는 페이지입니다.
+ */
+export default function ChangePassword() {
   return (
-    <div className="min-h-screen bg-white pb-20">
-      <div className="max-w-2xl mx-auto px-4 py-6 relative">
-        <BackButton />
+    <div className="min-h-screen bg-white">
+      <PageHeader title="비밀번호 변경" />
+      <div className="max-w-2xl mx-auto px-4 pt-[76px] pb-6">
         <PasswordForm />
       </div>
-
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
     </div>
   );
 }

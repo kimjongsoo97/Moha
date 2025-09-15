@@ -1,7 +1,7 @@
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-50 py-8 px-4 mt-auto">
+    <footer className="bg-custom-lightgray py-8 px-4 mt-auto pb-20">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-4">
           <h3 className="text-lg font-bold mb-2">영화 추천 서비스</h3>

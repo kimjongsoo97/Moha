@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import BottomNavigation from '../../components/layout/BottomNavigation';
-import Footer from '../../components/layout/Footer';
+import { useNavigate } from 'react-router-dom';
 import ServiceDescriptionModal from '../../components/modal/ServiceDescriptionModal';
+import Button from '../../components/common/Button';
 
 export default function SignUpSuccessPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
   // 페이지 로드 시 애니메이션 효과
@@ -34,7 +32,7 @@ export default function SignUpSuccessPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-white">
       <div className="max-w-md mx-auto px-6 py-16 flex flex-col items-center justify-center min-h-screen">
         
         {/* 성공 아이콘 */}
@@ -51,7 +49,7 @@ export default function SignUpSuccessPage() {
         {/* 환영 메시지 */}
         <div className="text-center mb-16">
           <h1 className="text-3xl font-bold text-black mb-4">
-            OOO님 환영해요!
+            모하씨네마에 오신걸 환영합니다!
           </h1>
           <p className="text-lg text-gray-600">
             가입이 완료되었어요
@@ -60,19 +58,19 @@ export default function SignUpSuccessPage() {
 
         {/* 액션 버튼들 */}
         <div className="w-full space-y-4">
-          <button
+          <Button
             onClick={handleServiceDescription}
-            className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-full text-lg transition-colors whitespace-nowrap cursor-pointer"
-          >
-            서비스 설명 보기
-          </button>
+            text="서비스 설명 보기"
+            variant="primary"
+            className="py-4 px-6 rounded-full text-lg"
+          />
           
-          <button
+          <Button
             onClick={handleMovieRating}
-            className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-full text-lg transition-colors whitespace-nowrap cursor-pointer"
-          >
-            영화 평가하러 가기
-          </button>
+            text="영화 평가하러 가기"
+            variant="primary"
+            className="py-4 px-6 rounded-full text-lg"
+          />
         </div>
 
         {/* 추가 안내 메시지 */}
@@ -83,12 +81,6 @@ export default function SignUpSuccessPage() {
           </p>
         </div>
       </div>
-
-      <Footer />
-      <BottomNavigation 
-        currentPath={location.pathname} 
-        onNavigate={(path) => navigate(path)} 
-      />
 
       {/* Service Description Modal */}
       <ServiceDescriptionModal
