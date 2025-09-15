@@ -20,7 +20,7 @@ public class MovieDetailDTO {
     private String overview;
     private Boolean adult;
     private LocalDate releaseDate;
-    private String[] originCountry;
+    private String[] countries;
     private int runtime;
     private String director;
     //포스터
@@ -28,7 +28,7 @@ public class MovieDetailDTO {
     //스틸컷
     private String backdropPath;
     //장르들
-    private List<GenreDTO> genres; // 이 부분 추가!
+    private List<GenreDTO> genres;
     //키워드들
     private String[] keywords;
 

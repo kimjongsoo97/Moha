@@ -2,10 +2,8 @@ package com.server.moha.movie.service;
 
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
-import com.server.moha.movie.dto.GenreDTO;
-import com.server.moha.movie.dto.MovieDetailDTO;
-import com.server.moha.movie.dto.MovieListDTO;
-import com.server.moha.movie.dto.SimilarMovieDto;
+import com.server.moha.common.service.ImageUrlService;
+import com.server.moha.movie.dto.*;
 import com.server.moha.movie.entity.Movie; // Movie 엔티티 import 필요
 import com.server.moha.movie.repository.GenreRepository;
 import com.server.moha.movie.repository.MovieRepository;
@@ -30,6 +28,7 @@ public class MovieService {
 
     private final MovieRepository movieRepository;
     private final GenreRepository genreRepository;
+    private final ImageUrlService imageUrlService;
     //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 20개
     private static final int FIXED_PAGE_SIZE = 20;
     private static final int MIN_SEARCH_LENGTH = 2;
@@ -51,9 +50,9 @@ public class MovieService {
         dto.setMovieId(movie.getMovieId());
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
-        dto.setPosterPath(movie.getPosterPath());
+        dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
         dto.setReleaseDate(movie.getReleaseDate());
-        dto.setOriginCountry(movie.getOriginCountry());
+        dto.setCountries(movie.getCountries());
         return dto;
     }
     //getAllMoviesWithUserInfo >> 사용자 정보(찜, 레이팅)합친 리스트
@@ -79,7 +78,7 @@ public class MovieService {
                             ((Number) row[0]).longValue(),     // tmdb_movie_id
                             (String) row[1],                   // title
                             (String) row[2],                   // original_title
-                            (String) row[3],                   // poster_path
+                            imageUrlService.poster((String) row[3]), // poster_path
                             ((Number) row[4]).doubleValue()    // similarity_score
                     ))
                     .collect(Collectors.toList());
@@ -103,11 +102,11 @@ public class MovieService {
         dto.setOverview(movie.getOverview());
         dto.setAdult(movie.getAdult());
         dto.setReleaseDate(movie.getReleaseDate());
-        dto.setOriginCountry(movie.getOriginCountry());
+        dto.setCountries(movie.getCountries());
         dto.setKeywords(movie.getKeywords());
         dto.setRuntime(movie.getRuntime());
-        dto.setPosterPath(movie.getPosterPath());
-        dto.setBackdropPath(movie.getBackdropPath());
+        dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
+        dto.setBackdropPath(imageUrlService.backdrop(movie.getBackdropPath()));
 
         // 장르 변환
         List<GenreDTO> genreDTOs = movie.getGenres().stream()
@@ -141,7 +140,7 @@ public class MovieService {
      * @param page 페이지 정보
      * @return 검색 결과 페이지
      */
-    public Page<MovieListDTO> searchMovies(String searchTerm, int page) {
+    public Page<SearchResultDTO> searchMovies(String searchTerm, int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
         // 검색어 유효성 검사
         if (!isValidSearchTerm(searchTerm)) {
@@ -153,13 +152,13 @@ public class MovieService {
         log.info("Searching movies with term: '{}' -> '{}'", searchTerm, cleanedSearchTerm);
 
         try {
-            Page<Object[]> results = movieRepository.searchMoviesSimple(cleanedSearchTerm, pageable);
+            Page<Object[]> results = movieRepository.searchMoviesWithGenresNative(cleanedSearchTerm, pageable);
             // 검색 결과가 없는 경우
             if (results.isEmpty()) {
                 log.info("No movies found for search term: '{}'", cleanedSearchTerm);
                 throw new CustomException(ErrorCode.SEARCH_NOT_FOUND);
             }
-            List<MovieListDTO> searchResults = convertToSearchResultDTO(results.getContent());
+            List<SearchResultDTO> searchResults = convertToSearchResultDTO(results.getContent());
 
             log.info("Found {} movies for search term: '{}'", results.getTotalElements(), cleanedSearchTerm);
             return new PageImpl<>(searchResults, pageable, results.getTotalElements());
@@ -197,7 +196,7 @@ public class MovieService {
     /**
      * Object[] 결과를 SearchResultDTO로 변환
      */
-    private List<MovieListDTO> convertToSearchResultDTO(List<Object[]> results) {
+    private List<SearchResultDTO> convertToSearchResultDTO(List<Object[]> results) {
         return results.stream()
                 .map(this::mapToSearchResultDTO)
                 .filter(Objects::nonNull) // null인 결과 필터링
@@ -207,16 +206,37 @@ public class MovieService {
     /**
      * Object[] 한 행을 SearchResultDTO로 매핑
      */
-    private MovieListDTO mapToSearchResultDTO(Object[] row) {
+    private SearchResultDTO mapToSearchResultDTO(Object[] row) {
         try {
-            return new MovieListDTO(
-                    ((Number) row[0]).longValue(),                    // tmdb_movie_id
-                    (String) row[1],                                  // title
-                    (String) row[2],                                  // original_title
-                    (Boolean) row[3],                                 // adult
-                    row[4] != null ? (LocalDate) row[4] : null,      // release_date
-                    (String[]) row[5],                               // origin_country
-                    (String) row[6]                                  // poster_path
+            LocalDate releaseDate = null;
+            if (row[4] != null) {
+                if (row[4] instanceof java.sql.Date sqlDate) {
+                    releaseDate = sqlDate.toLocalDate();
+                } else if (row[4] instanceof LocalDate ld) {
+                    releaseDate = ld;
+                }
+            }
+
+            // genres 변환
+            String[] genres = new String[0];
+            if (row[7] != null) {
+                genres = ((String) row[7]).split(","); // 콤마 기준 분리
+                // 공백 제거
+                genres = Arrays.stream(genres)
+                        .map(String::trim)
+                        .filter(s -> !s.isEmpty())
+                        .toArray(String[]::new);
+            }
+
+            return new SearchResultDTO(
+                    ((Number) row[0]).longValue(),   // movieId
+                    (String) row[1],                 // title
+                    (String) row[2],                 // original_title
+                    (Boolean) row[3],                // adult
+                    releaseDate,                     // release_date
+                    (String[]) row[5],               // countries (여기는 진짜 배열로 옴)
+                    imageUrlService.poster((String) row[6]), // ✅ prefix 붙인 poster_path
+                    genres                           // genres 배열 ✅
             );
         } catch (CustomException e) {
             throw e;
@@ -225,6 +245,8 @@ public class MovieService {
             throw new CustomException(ErrorCode.DATA_MAPPING_ERROR);
         }
     }
+
+
 
 
 

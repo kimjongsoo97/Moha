@@ -5,6 +5,7 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.movie.dto.MovieDetailDTO;
 import com.server.moha.movie.dto.MovieListDTO;
+import com.server.moha.movie.dto.SearchResultDTO;
 import com.server.moha.movie.service.MovieService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +52,8 @@ public class MovieController {
         return ApiResponseDTO.success(detail);
     }
 
+    //레이팅 많은 순
+
 
     //찜 많은 순 목록 가져오기
     @GetMapping("/trending/wishilist")
@@ -73,17 +76,21 @@ public class MovieController {
      * GET /api/movies/search?q=avengers&page=0
      */
     @GetMapping("/search")
-    public ApiResponseDTO<Page<MovieListDTO>> searchMovies(
+    public ApiResponseDTO<Page<SearchResultDTO>> searchMovies(
             @RequestParam("keyword") String searchTerm,
             @RequestParam(defaultValue = "0") int page) {
 
         log.info("Movie search request - term: '{}', page: {}", searchTerm, page);
 
-        Page<MovieListDTO> results = movieService.searchMovies(searchTerm, page);
+        Page<SearchResultDTO> results = movieService.searchMovies(searchTerm, page);
 
         log.info("Search completed - term: '{}', found: {} movies",
                 searchTerm, results.getTotalElements());
 
         return ApiResponseDTO.success(results);
     }
+
+
+
+
 }
