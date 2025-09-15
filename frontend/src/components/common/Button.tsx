@@ -6,7 +6,7 @@ interface ButtonProps {
   className?: string;
   type?: 'button' | 'submit';
   disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' |'preference';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' |'preference'|'empty';
 }
 
 export default function Button({ 
@@ -17,7 +17,7 @@ export default function Button({
   disabled = false,
   variant = 'primary'
 }: ButtonProps) {
-  const baseClasses = "w-full max-w-md mx-auto py-3 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseClasses = "w-full max-w-lg mx-auto py-3 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
 
   const getVariantClasses = () => {
     switch (variant) {
@@ -27,6 +27,8 @@ export default function Button({
         return 'bg-custom-red text-white hover:bg-custom-red-hover';
       case 'ghost':
         return 'bg-transparent text-gray-800 hover:bg-gray-100';
+      case 'empty':
+        return 'bg-transparent border border-custom-red text-custom-red hover:bg-red-100 '
       case 'primary': 
       default: 
         return 'bg-custom-red text-white hover:bg-custom-redhover';

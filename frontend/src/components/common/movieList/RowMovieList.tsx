@@ -12,6 +12,7 @@ interface RowMovieListProps {
   movies: Movie[];
   onMovieClick: (movieId: string) => void;
   className?: string;
+  hideRank?: boolean; // Add hideRank prop
 }
 
 /**
@@ -36,7 +37,7 @@ interface RowMovieListProps {
  * @param {string} [className=''] - 추가 CSS 클래스명
  * @returns {JSX.Element} 영화 리스트 컴포넌트
  */
-export default function RowMovieList({ movies, onMovieClick, className = '' }: RowMovieListProps) {
+export default function RowMovieList({ movies, onMovieClick, className = '', hideRank }: RowMovieListProps) {
   return (
     <div className={`flex space-x-3 ${className}`}>
       {movies.map((movie, index) => (
@@ -46,6 +47,7 @@ export default function RowMovieList({ movies, onMovieClick, className = '' }: R
           url={movie.posterUrl}
           onClick={() => onMovieClick(movie.id)}
           rank={index + 1}
+          hideRank={hideRank}
         />
       ))}
     </div>

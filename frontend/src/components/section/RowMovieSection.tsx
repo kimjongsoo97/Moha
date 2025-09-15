@@ -15,6 +15,7 @@ interface RowMovieSectionProps {
   movies: Movie[];
   onMovieClick: (movieId: string) => void;
   className?: string;
+  hideRank?: boolean; // Add hideRank prop
 }
 
 /**
@@ -42,7 +43,7 @@ interface RowMovieSectionProps {
  * @param {string} [className=''] - 추가 CSS 클래스명
  * @returns {JSX.Element} 가로 스크롤 영화 섹션 컴포넌트
  */
-export default function RowMovieSection({ title, movies, onMovieClick, className = '' }: RowMovieSectionProps) {
+export default function RowMovieSection({ title, movies, onMovieClick, className = '', hideRank }: RowMovieSectionProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollLeft = () => {
@@ -80,6 +81,7 @@ export default function RowMovieSection({ title, movies, onMovieClick, className
             movies={movies}
             onMovieClick={onMovieClick}
             className="w-max"
+            hideRank={hideRank}
           />
         </div>
 
