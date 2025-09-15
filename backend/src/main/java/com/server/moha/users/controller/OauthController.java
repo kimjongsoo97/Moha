@@ -136,10 +136,10 @@ public class OauthController {
             );
 
             // CookieUtil을 사용하여 쿠키 설정
-            response.addCookie(CookieUtil.createOAuthAccessTokenCookie(
+            response.addHeader(HttpHeaders.SET_COOKIE, CookieUtil.createOAuthAccessTokenCookie(
                     jwt,
                     jwtUtil.getAccessValiditySeconds()
-            ));
+            ).toString());
 
             // 응답 바디에는 사용자 정보만 포함
             Map<String, Object> body = new HashMap<>();

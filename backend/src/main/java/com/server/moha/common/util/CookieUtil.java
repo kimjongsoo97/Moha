@@ -1,6 +1,5 @@
 package com.server.moha.common.util;
 
-import jakarta.servlet.http.Cookie;
 import lombok.experimental.UtilityClass;
 import org.springframework.http.ResponseCookie;
 
@@ -22,23 +21,25 @@ public class CookieUtil {
     }
 
     // OAuth 전용 메서드 추가
-    public static Cookie createOAuthAccessTokenCookie(String token, long maxAgeSec) {
-        Cookie c = new Cookie(AT_COOKIE, token);
-        c.setHttpOnly(true);
-        c.setSecure(true);
-        c.setPath("/");
-        c.setMaxAge((int) maxAgeSec);
-        c.setAttribute("SameSite", "None"); // OAuth만 None
-        return c;
+    public ResponseCookie createOAuthAccessTokenCookie(String token, long maxAgeSec) {
+        ResponseCookie cookie = ResponseCookie.from(AT_COOKIE, token)
+                .httpOnly(true)
+                .secure(false)
+                .sameSite("None") // Oauth는 None
+                .path("/")
+                .maxAge(maxAgeSec)
+                .partitioned(true)
+                .build();
+        return cookie;
     }
 
-    public Cookie expireAccessTokenCookie() {
-        Cookie c = new Cookie(AT_COOKIE, "");
-        c.setHttpOnly(true);
-        c.setSecure(true);
-        c.setPath("/");
-        c.setMaxAge(0);
-        c.setAttribute("SameSite", "Lax");
-        return c;
+    public ResponseCookie expireAccessTokenCookie() {
+        return ResponseCookie.from(AT_COOKIE, "")
+                .httpOnly(true)
+                .secure(false)
+                .sameSite("None")
+                .path("/")
+                .maxAge(0)
+                .build();
     }
 }
