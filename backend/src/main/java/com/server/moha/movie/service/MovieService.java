@@ -210,7 +210,7 @@ public class MovieService {
     private MovieListDTO mapToSearchResultDTO(Object[] row) {
         try {
             return new MovieListDTO(
-                    ((Number) row[0]).longValue(),                    // tmdb_movie_id
+                    ((Number) row[0]).longValue(),                    // movieId
                     (String) row[1],                                  // title
                     (String) row[2],                                  // original_title
                     (Boolean) row[3],                                 // adult

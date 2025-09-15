@@ -1,6 +1,5 @@
 package com.server.moha.movie.dto;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -9,15 +8,15 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class SimilarMovieDto {
-    private Long tmdbMovieId;
+    private Long movieId;
     private String title;
     private String originalTitle;
     private String posterPath;
     private Double similarityScore;
 
-    public SimilarMovieDto(Long tmdbMovieId, String title, String originalTitle,
+    public SimilarMovieDto(Long movieId, String title, String originalTitle,
                            String posterPath, Double similarityScore) {
-        this.tmdbMovieId = tmdbMovieId;
+        this.movieId = movieId;
         this.title = title;
         this.originalTitle = originalTitle;
         this.posterPath = posterPath;

@@ -73,7 +73,7 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
     //상세보기 기준으로 가장 비슷한 벡터값의 아이디, 제목, 포스터 가져오기
     @Query(value = """
     SELECT 
-        m.tmdb_movie_id,
+        m.tmdb_movie_id as movie_id,
         m.title,
         m.original_title,
         m.poster_path,
