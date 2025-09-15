@@ -1,6 +1,7 @@
 package com.server.moha.wishlist.service;
 
 import com.server.moha.common.dto.CursorMetaDTO;
+import com.server.moha.common.service.ImageUrlService;
 import com.server.moha.wishlist.entity.Wishlist;
 import com.server.moha.wishlist.entity.WishlistId;
 import com.server.moha.wishlist.repository.WishlistRepository;
@@ -13,6 +14,7 @@ import com.server.moha.wishlist.dto.*;
 
 
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -20,7 +22,7 @@ import java.util.List;
 public class WishlistService {
 
     private final WishlistRepository wishlistRepository;
-
+    private final ImageUrlService imageUrlService;
     // 찜 추가
     @Transactional
     public boolean add(Long userId, Long movieId) {
@@ -67,13 +69,18 @@ public class WishlistService {
             var next = new CreatedAtIdCursor(last.getCreatedAt(), last.getMovieId());
             nextCursor = CursorUtil.encode(next);
         }
+
+
         List<WishlistItemDTO> content = rows.stream()
                 .map(r -> WishlistItemDTO.builder()
                         .movieId(r.getMovieId())
                         .title(r.getTitle())
-                        .posterPath(r.getPosterPath())
+                        .originalTitle(r.getOriginalTitle())
+                        .posterPath(imageUrlService.poster(r.getPosterPath()))
                         .isAdult(Boolean.TRUE.equals(r.getAdult()))
-                        // .myRating(r.getMyRating())
+                        .genres(r.getGenres() != null ? Arrays.asList(r.getGenres()) : List.of())
+                        .countries(r.getOriginCountry() != null ? Arrays.asList(r.getOriginCountry()) : List.of())
+                        .releaseDate(r.getReleaseDate())
                         .build())
                 .toList();
 
