@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ServiceDescriptionModal from '../../components/modal/ServiceDescriptionModal';
+import Button from '../../components/common/Button';
 
 export default function SignUpSuccessPage() {
   const navigate = useNavigate();
@@ -57,19 +58,19 @@ export default function SignUpSuccessPage() {
 
         {/* 액션 버튼들 */}
         <div className="w-full space-y-4">
-          <button
+          <Button
             onClick={handleServiceDescription}
-            className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-full text-lg transition-colors whitespace-nowrap cursor-pointer"
-          >
-            서비스 설명 보기
-          </button>
+            text="서비스 설명 보기"
+            variant="primary"
+            className="py-4 px-6 rounded-full text-lg"
+          />
           
-          <button
+          <Button
             onClick={handleMovieRating}
-            className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-full text-lg transition-colors whitespace-nowrap cursor-pointer"
-          >
-            영화 평가하러 가기
-          </button>
+            text="영화 평가하러 가기"
+            variant="primary"
+            className="py-4 px-6 rounded-full text-lg"
+          />
         </div>
 
         {/* 추가 안내 메시지 */}
