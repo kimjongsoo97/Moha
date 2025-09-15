@@ -32,8 +32,8 @@ export async function login(data: LoginPayload) {
  * 구글 OAuth 로그인 리다이렉트
  */
 export function redirectToGoogleLogin() {
-  const googleLoginURL = `${import.meta.env.VITE_API_URL}/v1/oauth/google/login`;
-  window.location.href = googleLoginURL;
+  const googleLoginURL = "/v1/oauth/google/login";
+  window.location.href = `${import.meta.env.VITE_API_URL}${googleLoginURL}`;
 }
 
 /**
