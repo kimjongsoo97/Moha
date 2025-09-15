@@ -33,12 +33,13 @@ interface RowMovieCardProps {
   url: string;
   onClick: () => void;
   className?: string;
-  rank?: number; // Add rank prop
+  rank?: number;
+  hideRank?: boolean; // Add hideRank prop
 }
 
 // ... (rest of the file is the same until the component)
 
-export default function RowMovieCard({ title, url, onClick, className = '', rank }: RowMovieCardProps) {
+export default function RowMovieCard({ title, url, onClick, className = '', rank, hideRank }: RowMovieCardProps) {
   return (
     <div 
       className={`flex-shrink-0 w-32 cursor-pointer ${className}`}
@@ -50,7 +51,7 @@ export default function RowMovieCard({ title, url, onClick, className = '', rank
           alt={title}
           className="w-full h-full object-cover"
         />
-        {rank && ( // Conditionally render the badge
+        {rank && !hideRank && ( // Conditionally render the badge
           <div className="absolute top-1 left-1 bg-black/75 text-white text-xs font-bold px-2 py-1 rounded-md ">
             {rank}위
           </div>
