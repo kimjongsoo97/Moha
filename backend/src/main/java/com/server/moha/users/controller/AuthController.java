@@ -9,10 +9,10 @@ import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -40,10 +40,10 @@ public class AuthController {
                                                  HttpServletResponse res) {
         SigninResultDTO result = authService.signin(req);
 
-        res.addCookie(CookieUtil.createAccessTokenCookie(
+        res.addHeader(HttpHeaders.SET_COOKIE, CookieUtil.createAccessTokenCookie(
                 result.getAccessToken(),
                 result.getExpiresInSec()
-        ));
+        ).toString());
 
         return ApiResponseDTO.success(result.getUserInfo());
     }
