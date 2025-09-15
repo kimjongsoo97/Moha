@@ -4,6 +4,7 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.service.ImageUrlService;
 import com.server.moha.movie.dto.*;
+import com.server.moha.movie.entity.Genre;
 import com.server.moha.movie.entity.Movie; // Movie 엔티티 import 필요
 import com.server.moha.movie.repository.GenreRepository;
 import com.server.moha.movie.repository.MovieRepository;
@@ -27,7 +28,7 @@ import java.util.stream.Collectors;
 public class MovieService {
 
     private final MovieRepository movieRepository;
-    private final GenreRepository genreRepository;
+//    private final GenreRepository genreRepository;
     private final ImageUrlService imageUrlService;
     //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 20개
     private static final int FIXED_PAGE_SIZE = 20;
@@ -109,10 +110,11 @@ public class MovieService {
         dto.setBackdropPath(imageUrlService.backdrop(movie.getBackdropPath()));
 
         // 장르 변환
-        List<GenreDTO> genreDTOs = movie.getGenres().stream()
-                .map(genre -> new GenreDTO(genre.getGenreId(), genre.getGenreName()))
-                .collect(Collectors.toList());
-        dto.setGenres(genreDTOs);
+        // 장르를 String 배열로 변환
+        String[] genres = movie.getGenres().stream()
+                .map(Genre::getGenreName)
+                .toArray(String[]::new);
+        dto.setGenres(genres);
 
         // similarMovies는 getMovieDetail에서 설정하므로 여기서는 제거
 
@@ -235,8 +237,8 @@ public class MovieService {
                     (Boolean) row[3],                // adult
                     releaseDate,                     // release_date
                     (String[]) row[5],               // countries (여기는 진짜 배열로 옴)
-                    imageUrlService.poster((String) row[6]), // ✅ prefix 붙인 poster_path
-                    genres                           // genres 배열 ✅
+                    imageUrlService.poster((String) row[6]), //  prefix 붙인 poster_path
+                    genres                           // genres 배열
             );
         } catch (CustomException e) {
             throw e;

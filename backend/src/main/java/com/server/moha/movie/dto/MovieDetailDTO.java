@@ -28,7 +28,7 @@ public class MovieDetailDTO {
     //스틸컷
     private String backdropPath;
     //장르들
-    private List<GenreDTO> genres;
+    private String[] genres;
     //키워드들
     private String[] keywords;
 
