@@ -49,7 +49,7 @@ export default function SignUpSuccessPage() {
         {/* 환영 메시지 */}
         <div className="text-center mb-16">
           <h1 className="text-3xl font-bold text-black mb-4">
-            OOO님 환영해요!
+            모하씨네마에 오신걸 환영합니다!
           </h1>
           <p className="text-lg text-gray-600">
             가입이 완료되었어요

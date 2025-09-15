@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
 import Input from '../common/Input';
-import { redirectToGoogleLogin } from '../../apis/user/auth';
+import { redirectToGoogleLogin } from '../../apis/authApi';
 
 export default function LoginForm() {
   const navigate = useNavigate();
