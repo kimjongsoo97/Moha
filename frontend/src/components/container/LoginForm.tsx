@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
 import Input from '../common/Input';
-import { redirectToGoogleLogin } from '../../apis/authApi';
-
+import { login, redirectToGoogleLogin } from '@/apis/authApi';
 export default function LoginForm() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -21,12 +20,21 @@ export default function LoginForm() {
 
     setIsLoading(true);
 
-    // 로그인 시뮬레이션
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const res = await login({
+        email,
+        password,
+      });
+
+      console.log('로그인 성공:', res.data);
       alert('로그인이 완료되었습니다!');
-      navigate('/');
-    }, 1500);
+      navigate('/'); // 메인 페이지로 이동
+    } catch (err: any) {
+      console.error('로그인 실패:', err);
+      alert('이메일 또는 비밀번호가 올바르지 않습니다.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleGoogleLogin = () => {
