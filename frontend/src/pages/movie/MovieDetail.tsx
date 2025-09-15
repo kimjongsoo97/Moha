@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import StarRating from "../../components/common/StarRating";
-import PageHeader from "../../components/common/PageHeader";
+import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import FilterButton from "@/components/common/FilterButton";
 import Button from "../../components/common/Button";
@@ -124,7 +124,7 @@ export default function MovieDetail() {
             ? "ri-bookmark-fill text-red-500"
             : "ri-bookmark-line text-gray-500"
         } text-2xl`}
-      ></i>
+      ></i> 
     </button>
   );
 

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import MovieListItem from '../../components/common/movieList/MovieListItem';
+import ColMovieListItem from '../../components/section/ColMovieListItem';
 import FilterBar from '../../components/section/FilterBar';
+import PageHeader from '../../components/layout/PageHeader';
+import SearchBar from '../../components/common/SearchBar';
 
 export default function Search() {
   const navigate = useNavigate();
@@ -108,45 +110,27 @@ export default function Search() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* 검색바 */}
-      <div className="sticky top-0 bg-white border-b border-gray-200 z-40">
-        <div className="max-w-4xl mx-auto px-4 py-3">
-          <div className="relative max-w-md mx-auto">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="영화 제목을 검색해보세요"
-              className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-full text-sm focus:outline-none focus:border-blue-500"
-            />
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center">
-              <i className="ri-search-line text-gray-400"></i>
-            </div>
-            {searchQuery && (
-              <button
-                onClick={clearSearch}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center cursor-pointer"
-              >
-                <i className="ri-close-line text-gray-400"></i>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen bg-white pt-16 ">
+      <PageHeader title="검색" />
+      <SearchBar 
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        clearSearch={clearSearch}
+      />
 
       {/* 장르 필터 */}
       <FilterBar 
         genres={genres}
         selectedGenres={selectedGenres}
         onGenreClick={handleGenreClick}
+        variant='scroll'
       />
 
       {/* 영화 리스트 */}
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-lg mx-auto">
         <div className="divide-y divide-gray-100">
           {filteredMovies.map((movie) => (
-            <MovieListItem
+            <ColMovieListItem
               key={movie.id}
               id={movie.id}
               title={movie.title}
