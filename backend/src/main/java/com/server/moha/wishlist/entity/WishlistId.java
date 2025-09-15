@@ -1,15 +1,18 @@
 package com.server.moha.wishlist.entity;
 
-import jakarta.persistence.Embeddable;
 import lombok.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 
-@Getter @Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
+@Getter
 @EqualsAndHashCode
 @Embeddable
 public class WishlistId implements Serializable {
+    @Column(name = "user_id", nullable = false)
     private Long userId;
-    private Long tmdbMovieId;
+
+    @Column(name = "tmdb_movie_id", nullable = false)
+    private Long movieId;
 }
