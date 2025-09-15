@@ -17,7 +17,7 @@ public class MovieListDTO {
     private String originalTitle;
     private Boolean adult;
     private LocalDate releaseDate;
-    private String[] originCountry;
+    private String[] countries;
     //포스터
     private String posterPath;
 }

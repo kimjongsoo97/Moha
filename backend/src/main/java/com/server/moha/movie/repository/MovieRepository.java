@@ -30,7 +30,7 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
                 m.originalTitle,
                 m.adult,
                 m.releaseDate,
-                m.originCountry,
+                m.countries,
                 m.posterPath
             )
             FROM Movie m 
@@ -49,26 +49,41 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
     Page<MovieListDTO> findTopMoviesByWishlistCount(Pageable pageable);
 
 
-    //검색(공백 해결)
-    @Query("""
-            SELECT m.movieId, m.title, m.originalTitle, m.adult, 
-                   m.releaseDate, m.originCountry, m.posterPath
-            FROM Movie m 
+// PostgreSQL용 네이티브 쿼리 (실제 테이블 구조에 맞게 수정)
+    @Query(value = """
+            SELECT m.tmdb_movie_id, m.title, m.original_title, m.adult, 
+                   m.release_date, m.origin_country, m.poster_path,
+                   STRING_AGG(g.genre_name, ', ' ORDER BY g.genre_name) as genres
+            FROM movies.movies m 
+            LEFT JOIN movies.movie_genres mg ON m.tmdb_movie_id = mg.tmdb_movie_id 
+            LEFT JOIN movies.genres g ON mg.tmdb_genre_id = g.tmdb_genre_id
             WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-               OR LOWER(m.originalTitle) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+               OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
                OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-               OR REPLACE(LOWER(m.originalTitle), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+               OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+            GROUP BY m.tmdb_movie_id, m.title, m.original_title, m.adult, 
+                     m.release_date, m.origin_country, m.poster_path
             ORDER BY 
                 CASE 
                     WHEN LOWER(m.title) = LOWER(:searchTerm) THEN 1
-                    WHEN LOWER(m.originalTitle) = LOWER(:searchTerm) THEN 2
+                    WHEN LOWER(m.original_title) = LOWER(:searchTerm) THEN 2
                     WHEN LOWER(m.title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 3
-                    WHEN LOWER(m.originalTitle) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 4
+                    WHEN LOWER(m.original_title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 4
                     ELSE 5
                 END,
                 m.title ASC
-            """)
-    Page<Object[]> searchMoviesSimple(@Param("searchTerm") String searchTerm, Pageable pageable);
+            """,
+                    countQuery = """
+            SELECT COUNT(DISTINCT m.tmdb_movie_id)
+            FROM movies.movies m 
+            WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+               OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+               OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+               OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+            """,
+            nativeQuery = true)
+    Page<Object[]> searchMoviesWithGenresNative(@Param("searchTerm") String searchTerm, Pageable pageable);
+
 
     //상세보기 기준으로 가장 비슷한 벡터값의 아이디, 제목, 포스터 가져오기
     @Query(value = """
@@ -90,6 +105,9 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
     LIMIT 10
     """, nativeQuery = true)
     List<Object[]> findTop10SimilarMoviesNative(@Param("movieId") Long movieId);
+
+
+
 
 
 }
