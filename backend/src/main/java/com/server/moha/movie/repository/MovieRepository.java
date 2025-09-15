@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -34,15 +35,15 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
             )
             FROM Movie m 
             WHERE m.movieId IN (
-                SELECT w.id.tmdbMovieId 
+                SELECT w.id.movieId 
                 FROM Wishlist w 
-                GROUP BY w.id.tmdbMovieId 
-                ORDER BY COUNT(w.id.tmdbMovieId) DESC
+                GROUP BY w.id.movieId 
+                ORDER BY COUNT(w.id.movieId) DESC
             )
             ORDER BY (
-                SELECT COUNT(w2.id.tmdbMovieId) 
+                SELECT COUNT(w2.id.movieId) 
                 FROM Wishlist w2 
-                WHERE w2.id.tmdbMovieId = m.movieId
+                WHERE w2.id.movieId = m.movieId
             ) DESC
             """)
     Page<MovieListDTO> findTopMoviesByWishlistCount(Pageable pageable);
@@ -69,6 +70,26 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
             """)
     Page<Object[]> searchMoviesSimple(@Param("searchTerm") String searchTerm, Pageable pageable);
 
+    //상세보기 기준으로 가장 비슷한 벡터값의 아이디, 제목, 포스터 가져오기
+    @Query(value = """
+    SELECT 
+        m.tmdb_movie_id,
+        m.title,
+        m.original_title,
+        m.poster_path,
+        (1.0 - (target.movie_vector <=> m.movie_vector)) as similarity_score
+    FROM movies.movies m
+    CROSS JOIN (
+        SELECT movie_vector 
+        FROM movies.movies 
+        WHERE tmdb_movie_id = :movieId
+    ) target
+    WHERE m.tmdb_movie_id != :movieId 
+    AND m.movie_vector IS NOT NULL
+    ORDER BY target.movie_vector <=> m.movie_vector
+    LIMIT 10
+    """, nativeQuery = true)
+    List<Object[]> findTop10SimilarMoviesNative(@Param("movieId") Long movieId);
 
 
 }

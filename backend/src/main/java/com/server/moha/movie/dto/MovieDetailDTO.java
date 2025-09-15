@@ -32,4 +32,7 @@ public class MovieDetailDTO {
     //키워드들
     private String[] keywords;
 
+    // 유사한 영화 목록
+    private List<SimilarMovieDto> similarMovies;
+
 }

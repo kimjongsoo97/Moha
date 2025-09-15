@@ -5,6 +5,7 @@ import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.movie.dto.GenreDTO;
 import com.server.moha.movie.dto.MovieDetailDTO;
 import com.server.moha.movie.dto.MovieListDTO;
+import com.server.moha.movie.dto.SimilarMovieDto;
 import com.server.moha.movie.entity.Movie; // Movie 엔티티 import 필요
 import com.server.moha.movie.repository.GenreRepository;
 import com.server.moha.movie.repository.MovieRepository;
@@ -19,10 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -60,16 +58,41 @@ public class MovieService {
     }
     //getAllMoviesWithUserInfo >> 사용자 정보(찜, 레이팅)합친 리스트
 
-
-
-    // 영화 상세 정보 조회 (장르 포함)
-    // 비회원 기준
+// 영화 상세 정보 조회 (장르 포함)
+// 비회원 기준
     @Transactional(readOnly = true)
     public MovieDetailDTO getMovieDetail(Long movieId) {
         Movie movie = movieRepository.findByMovieIdWithGenres(movieId)
                 .orElseThrow(() -> new CustomException(ErrorCode.MOVIE_NOT_FOUND));
 
-        return convertToDetailDTO(movie);
+        // 먼저 기본 DTO 생성
+        MovieDetailDTO dto = convertToDetailDTO(movie);
+
+        // 유사한 영화 추가 (상위 10개)
+        try {
+            List<Object[]> similarMoviesRaw =
+                    movieRepository.findTop10SimilarMoviesNative(movieId);
+
+            // Object[] 결과를 SimilarMovieDto로 변환
+            List<SimilarMovieDto> similarMovies = similarMoviesRaw.stream()
+                    .map(row -> new SimilarMovieDto(
+                            ((Number) row[0]).longValue(),     // tmdb_movie_id
+                            (String) row[1],                   // title
+                            (String) row[2],                   // original_title
+                            (String) row[3],                   // poster_path
+                            ((Number) row[4]).doubleValue()    // similarity_score
+                    ))
+                    .collect(Collectors.toList());
+
+            dto.setSimilarMovies(similarMovies);
+        } catch (Exception e) {
+            // 유사 영화 조회 실패시 빈 리스트로 설정
+            dto.setSimilarMovies(new ArrayList<>());
+            // 로그 기록
+            log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
+        }
+
+        return dto;
     }
 
     private MovieDetailDTO convertToDetailDTO(Movie movie) {
@@ -85,11 +108,14 @@ public class MovieService {
         dto.setRuntime(movie.getRuntime());
         dto.setPosterPath(movie.getPosterPath());
         dto.setBackdropPath(movie.getBackdropPath());
+
         // 장르 변환
         List<GenreDTO> genreDTOs = movie.getGenres().stream()
                 .map(genre -> new GenreDTO(genre.getGenreId(), genre.getGenreName()))
                 .collect(Collectors.toList());
         dto.setGenres(genreDTOs);
+
+        // similarMovies는 getMovieDetail에서 설정하므로 여기서는 제거
 
         return dto;
     }
