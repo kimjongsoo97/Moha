@@ -1,14 +1,18 @@
 # ai/app/services/user_services.py
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List
-import logging
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
-from app.schemas.movie_schemas import MovieSimple, MovieSimpleResponse
+from app.schemas.movie_schemas import MovieSimple, MovieRecommendResponse, MovieDetail
 from app.schemas.user_schemas import MatchingRequest, UserRating
+from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE
+from app.core.config import GMS_HEADER, GMS_API_URL
+from typing import List
+import logging
 import numpy as np
+import httpx
+import json
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +24,7 @@ class UserService:
         self.user_repo = UserRepository(db)
         self.movie_repo = MovieRepository(db)
 
-    async def get_matching_movies(self, request: MatchingRequest, top_k: int = 20) -> MovieSimpleResponse:
+    async def get_matching_movies(self, request: MatchingRequest, top_k: int = 20) -> MovieRecommendResponse:
         """
         두 사용자의 궁합을 바탕으로 추천 영화를 반환합니다.
         
@@ -41,11 +45,11 @@ class UserService:
             partner_ratings = await self.user_repo.get_user_ratings(partner_user_id)
             
             # 2. 각 사용자의 평점 데이터를 임베딩으로 변환
-            user_text = self._format_user_ratings(user_ratings)
-            partner_text = self._format_user_ratings(partner_ratings)
+            user_formatted_ratings = self._format_user_ratings(user_ratings)
+            partner_formatted_ratings = self._format_user_ratings(partner_ratings)
             
-            user_embedding = await self.processor.process_text_async(user_text)
-            partner_embedding = await self.processor.process_text_async(partner_text)
+            user_embedding = await self.processor.process_text_async(user_formatted_ratings)
+            partner_embedding = await self.processor.process_text_async(partner_formatted_ratings)
             
             # 3. 두 임베딩을 결합하여 공통 선호도 벡터 생성
             combined_embedding = self._combine_embeddings(user_embedding, partner_embedding)
@@ -53,7 +57,63 @@ class UserService:
             # 4. 임베딩 벡터로 유사한 영화 검색 (DUMMY DATA)
             similar_movies = await self.movie_repo.search_similar_movies(combined_embedding, top_k=top_k)
             
-            return MovieSimpleResponse(movie_list=similar_movies)
+            # 5. 유사한 영화의 상세정보를 텍스트로 포맷팅합니다.
+            formatted_movie_details = self._format_movie_details(similar_movies)
+          
+            user_prompt = MATCHING_COMMENT_PROMPT_TEMPLATE.format(
+                                          user_ratings=user_formatted_ratings,  
+                                          partner_ratings=partner_formatted_ratings,
+                                          formatted_movie_details=formatted_movie_details
+                                          )
+
+            # 6. GMS API를 활용하여 영화 추천 이유를 생성합니다.
+            url = GMS_API_URL
+            headers = GMS_HEADER
+            
+            data = {
+                "model": "gpt-4.1-mini",
+                "messages": [
+                    {"role": "system", "content": "당신은 전문적인 영화 추천 전문가입니다."},
+                    {"role": "user", "content": user_prompt}
+                ],
+                "response_format": {"type": "json_object"},
+            }
+            
+            async with httpx.AsyncClient() as client:
+                try:
+                    response = await client.post(url, headers=headers, json=data, timeout=30)
+                    response.raise_for_status() 
+                    response_data = response.json()
+                    llm_response_content = response_data.get("choices", [{}])[0].get("message", {}).get("content", "")
+
+                except httpx.HTTPStatusError as exc:
+                    logger.error(f"HTTP 에러: {exc.response.status_code} - {exc.response.text}")
+                    llm_response_content = json.dumps({"error": "LLM API 호출 실패"})
+
+                except (httpx.RequestError, json.JSONDecodeError) as exc:
+                    logger.error(f"요청/파싱 에러: {exc}")
+                    llm_response_content = json.dumps({"error": "요청 처리 중 오류 발생"})
+
+            # 7. 추천 영화의 상세정보와 추천 이유를 결합하여 반환합니다.
+            try:
+                # LLM 응답을 파싱하여 딕셔너리로 변환               
+                llm_data = json.loads(llm_response_content)
+            except json.JSONDecodeError:
+                logger.error(f"LLM 응답이 유효한 JSON이 아닐 경우")
+                llm_data = {}
+            
+            llm_comment = llm_data.get("comment","추천 이유를 불러올 수 없습니다")
+            
+            movie_list = []
+            for movie in similar_movies:
+                movie_list.append(MovieSimple(
+                    movie_id=movie.movie_id,
+                    movie_title=movie.movie_title,
+                    poster_path=movie.poster_path)
+                                  )
+
+            return MovieRecommendResponse(movie_list=movie_list,
+                                          comment=llm_comment)
 
         except Exception as e:
             logger.error(f"궁합 기반 영화 추천 생성 중 오류 발생: {e}", exc_info=True)
@@ -93,3 +153,13 @@ class UserService:
         두 임베딩을 결합하여 공통 선호도 벡터를 생성합니다.
         """
         return (embedding1 + embedding2) / 2
+      
+      # TODO : MovieDetail 스키마에 맞게 수정해야함
+    def _format_movie_details(self, movies_data: List[MovieDetail]) -> str:
+        """유사한 영화의 상세 정보를 텍스트로 포맷팅"""
+        formatted_movies = []
+        for movie in movies_data:
+            movie_id = movie.movie_id
+            movie_title = movie.movie_title
+            formatted_movies.append(f"영화 ID: {movie_id}, 영화 제목: {movie_title}")
+        return "유사한 영화의 상세 정보:\n" + "\n".join(formatted_movies)
