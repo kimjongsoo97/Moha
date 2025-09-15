@@ -9,7 +9,6 @@ CREATE TYPE genre_trait_type AS ENUM ('ACTION', 'THRILLER', 'ROMANCE', 'SF', 'DR
 
 ---
 -- 'movies' 스키마 테이블
----
 CREATE TABLE "movies"."movies"
 (
     "tmdb_movie_id"  bigint PRIMARY KEY NOT NULL,
@@ -24,6 +23,9 @@ CREATE TABLE "movies"."movies"
     "vote_count"     int                NOT NULL DEFAULT 0,
     "poster_path"    text,
     "backdrop_path"  text,
+    -- keywords 는 그냥 배열로 관리
+    "keywords"       text[]             DEFAULT '{}',
+
     "created_at"     timestamptz        NOT NULL,
     "updated_at"     timestamptz        NOT NULL,
 
@@ -50,22 +52,7 @@ CREATE TABLE "movies"."movie_genres"
     PRIMARY KEY ("tmdb_movie_id", "tmdb_genre_id")
 );
 
-CREATE TABLE "movies"."keywords"
-(
-    "tmdb_keyword_id" bigint NOT NULL,
-    "keyword_name"    text   NOT NULL,
-    "count"           bigint,
-    PRIMARY KEY ("tmdb_keyword_id")
-);
 
-COMMENT ON COLUMN "movies"."keywords"."count" IS '사용하지 않는다면 삭제할 수 있습니다.';
-
-CREATE TABLE "movies"."movie_keywords"
-(
-    "tmdb_keyword_id" bigint NOT NULL,
-    "tmdb_movie_id"   bigint NOT NULL,
-    PRIMARY KEY ("tmdb_keyword_id", "tmdb_movie_id")
-);
 
 ---
 -- 'app' 스키마 테이블
@@ -145,8 +132,6 @@ CREATE INDEX "idx_user_rating__movie_rating" ON "app"."user_rating" ("tmdb_movie
 COMMENT
 ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movie id';
 
-COMMENT
-ON COLUMN "movies"."keywords"."count" IS '사용하지 않는다면 지울 수 도 있음';
 
 COMMENT
 ON COLUMN "app"."user_account"."email" IS '소셜시 입력 이메일 oauth 시 받는 google 이메일';
@@ -169,11 +154,6 @@ ON COLUMN "app"."user_genre"."trait_code" IS 'enum: ACTION,THRILLER,ROMANCE,SF,D
 COMMENT
 ON COLUMN "app"."user_genre"."score" IS '0..1 (CHECK)';
 
-ALTER TABLE "movies"."movie_keywords"
-    ADD CONSTRAINT "FK_movies_TO_movie_keywords" FOREIGN KEY ("tmdb_movie_id") REFERENCES "movies"."movies" ("tmdb_movie_id");
-
-ALTER TABLE "movies"."movie_keywords"
-    ADD CONSTRAINT "FK_keywords_TO_movie_keywords" FOREIGN KEY ("tmdb_keyword_id") REFERENCES "movies"."keywords" ("tmdb_keyword_id");
 
 ALTER TABLE "movies"."movie_genres"
     ADD CONSTRAINT "FK_movies_TO_movie_genres" FOREIGN KEY ("tmdb_movie_id") REFERENCES "movies"."movies" ("tmdb_movie_id");
