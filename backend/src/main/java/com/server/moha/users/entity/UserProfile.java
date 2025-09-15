@@ -1,7 +1,6 @@
-package com.server.moha.onboarding.entity;
+package com.server.moha.users.entity;
 
 import com.server.moha.common.jpa.BaseTimeEntity;
-import com.server.moha.users.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -21,7 +20,7 @@ public class UserProfile extends BaseTimeEntity {
 
     @Id
     @Column(name = "user_id")
-    private Long id; // user_account.user_id와 동일 (PK = FK 패턴이면 @MapsId로 1:1 매핑도 가능)
+    private Long userId; // user_account.user_id와 동일 (PK = FK 패턴이면 @MapsId로 1:1 매핑도 가능)
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId
@@ -36,6 +35,16 @@ public class UserProfile extends BaseTimeEntity {
 
     @Column(name = "one_liner")
     private String oneLiner;
+
+    // 기본값: 0
+    @Builder.Default
+    @Column(name = "level")
+    private int level = 0;
+
+    // 기본값: false
+    @Builder.Default
+    @Column(name = "can_refresh")
+    private boolean canRefresh = false;
 
     // jsonb 매핑
     @JdbcTypeCode(SqlTypes.JSON)
