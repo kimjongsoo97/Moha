@@ -206,36 +206,7 @@ export default function Home() {
   const handlePreferenceTest = () => {
     navigate("/test/preview");
   };
-
-  const handleServiceDescription = () => {
-    setIsServiceModalOpen(true);
-  };
-
-  const MovieSection = ({
-    title,
-    movies,
-  }: {
-    title: string;
-    movies: any[];
-  }) => (
-    <div className="mb-8">
-      <h3 className="text-lg font-bold mb-4 text-center">{title}</h3>
-      <div className="hlist pb-2">
-        <div className="flex space-x-3 pl-4 pr-4 md:pl-[calc((100%-640px)/2)] md:pr-[calc((100%-640px)/2)] lg:pl-[calc((100%-800px)/2)] lg:pr-[calc((100%-800px)/2)]">
-          {movies.map((movie) => (
-            <MovieCard
-              key={movie.id}
-              id={movie.id}
-              title={movie.title}
-              posterUrl={movie.posterUrl}
-              onClick={() => handleMovieClick(movie.id)}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
+  
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section with Image */}

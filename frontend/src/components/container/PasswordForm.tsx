@@ -3,15 +3,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
+import Input from '../common/Input';
 
 export default function PasswordForm() {
   const navigate = useNavigate();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChangePassword = () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -43,66 +41,37 @@ export default function PasswordForm() {
           {/* 현재 비밀번호 */}
           <div className="space-y-2">
             <label className="block text-sm text-gray-600 font-medium">현재 비밀번호</label>
-            <div className="relative">
-              <input
-                type={showCurrentPassword ? 'text' : 'password'}
-                name="currentPassword"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full py-3 px-0 text-xl bg-transparent border-0 border-b-2 border-gray-200 focus:border-gray-400 focus:outline-none focus:ring-0 transition-colors"
-                placeholder="현재 비밀번호를 입력해주세요"
-              />
-              <button
-                type="button"
-                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                className="absolute right-0 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                <i className={`ri-eye-${showCurrentPassword ? 'line' : 'off-line'} text-xl`}></i>
-              </button>
-            </div>
+            <Input
+              type="password"
+              name="currentPassword"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="현재 비밀번호를 입력해주세요"
+            />
           </div>
 
           {/* 새 비밀번호 */}
           <div className="space-y-2">
             <label className="block text-sm text-gray-600 font-medium">새 비밀번호</label>
-            <div className="relative">
-              <input
-                type={newPassword ? 'password' : 'password'}
-                name="newPassword"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full py-3 px-0 text-xl bg-transparent border-0 border-b-2 border-gray-200 focus:border-gray-400 focus:outline-none focus:ring-0 transition-colors"
-                placeholder="새 비밀번호를 입력해주세요"
-              />
-              <button
-                type="button"
-                className="absolute right-0 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                <i className="ri-eye-off-line text-xl"></i>
-              </button>
-            </div>
+            <Input
+              type="password"
+              name="newPassword"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="새 비밀번호를 입력해주세요"
+            />
           </div>
 
           {/* 비밀번호 확인 */}
           <div className="space-y-2">
             <label className="block text-sm text-gray-600 font-medium">비밀번호 확인</label>
-            <div className="relative">
-              <input
-                type={showConfirmPassword ? 'text' : 'password'}
-                name="confirmPassword"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full py-3 px-0 text-xl bg-transparent border-0 border-b-2 border-gray-200 focus:border-gray-400 focus:outline-none focus:ring-0 transition-colors"
-                placeholder="비밀번호를 한 번 더 입력해주세요"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-0 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                <i className={`ri-eye-${showConfirmPassword ? 'line' : 'off-line'} text-xl`}></i>
-              </button>
-            </div>
+            <Input
+              type="password"
+              name="confirmPassword"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="비밀번호를 한 번 더 입력해주세요"
+            />
           </div>
         </div>
 
