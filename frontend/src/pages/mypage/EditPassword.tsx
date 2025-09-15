@@ -1,6 +1,6 @@
 // frontend/src/pages/mypage/EditPassword.tsx
 
-import PageHeader from '../../components/common/PageHeader';
+import PageHeader from '../../components/layout/PageHeader';
 import PasswordForm from '../../components/container/PasswordForm';
 
 
