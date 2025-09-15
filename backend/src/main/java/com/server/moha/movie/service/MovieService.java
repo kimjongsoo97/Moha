@@ -2,6 +2,7 @@ package com.server.moha.movie.service;
 
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
+import com.server.moha.common.service.ImageUrlService;
 import com.server.moha.movie.dto.*;
 import com.server.moha.movie.entity.Movie; // Movie 엔티티 import 필요
 import com.server.moha.movie.repository.GenreRepository;
@@ -27,6 +28,7 @@ public class MovieService {
 
     private final MovieRepository movieRepository;
     private final GenreRepository genreRepository;
+    private final ImageUrlService imageUrlService;
     //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 20개
     private static final int FIXED_PAGE_SIZE = 20;
     private static final int MIN_SEARCH_LENGTH = 2;
@@ -48,7 +50,7 @@ public class MovieService {
         dto.setMovieId(movie.getMovieId());
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
-        dto.setPosterPath(movie.getPosterPath());
+        dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setCountries(movie.getCountries());
         return dto;
@@ -76,7 +78,7 @@ public class MovieService {
                             ((Number) row[0]).longValue(),     // tmdb_movie_id
                             (String) row[1],                   // title
                             (String) row[2],                   // original_title
-                            (String) row[3],                   // poster_path
+                            imageUrlService.poster((String) row[3]), // poster_path
                             ((Number) row[4]).doubleValue()    // similarity_score
                     ))
                     .collect(Collectors.toList());
@@ -103,8 +105,8 @@ public class MovieService {
         dto.setCountries(movie.getCountries());
         dto.setKeywords(movie.getKeywords());
         dto.setRuntime(movie.getRuntime());
-        dto.setPosterPath(movie.getPosterPath());
-        dto.setBackdropPath(movie.getBackdropPath());
+        dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
+        dto.setBackdropPath(imageUrlService.backdrop(movie.getBackdropPath()));
 
         // 장르 변환
         List<GenreDTO> genreDTOs = movie.getGenres().stream()
@@ -233,7 +235,7 @@ public class MovieService {
                     (Boolean) row[3],                // adult
                     releaseDate,                     // release_date
                     (String[]) row[5],               // countries (여기는 진짜 배열로 옴)
-                    (String) row[6],                 // poster_path
+                    imageUrlService.poster((String) row[6]), // ✅ prefix 붙인 poster_path
                     genres                           // genres 배열 ✅
             );
         } catch (CustomException e) {
