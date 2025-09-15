@@ -48,6 +48,7 @@ public class SecurityConfig {
                     .requestMatchers(
                             "/v1/auth/signup",
                             "/v1/auth/login",
+                            "v1/auth/nickname",
                             "/v1/oauth/**",
                             "/v1/onboarding/download-url",
                             "/actuator/health",

@@ -3,10 +3,7 @@ package com.server.moha.users.controller;
 import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.common.security.AuthPrincipal;
 import com.server.moha.common.util.CookieUtil;
-import com.server.moha.users.dto.SigninRequest;
-import com.server.moha.users.dto.SigninResponse;
-import com.server.moha.users.dto.SigninResultDTO;
-import com.server.moha.users.dto.SignupDTO;
+import com.server.moha.users.dto.*;
 import com.server.moha.users.service.AuthService;
 import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -55,4 +53,12 @@ public class AuthController {
     public void logout(@AuthenticationPrincipal AuthPrincipal me, HttpServletResponse res) {
         res.addCookie(CookieUtil.expireAccessTokenCookie());
     }
+
+    @GetMapping("/nickname")
+    public ResponseEntity<ApiResponseDTO<NicknameAvailabilityResponse>> checkNickname(
+            @RequestParam("value") String value) {
+        boolean available = userService.isNicknameAvailable(value,null);
+        return ResponseEntity.ok(ApiResponseDTO.success(new NicknameAvailabilityResponse(available)));
+    }
+
 }
