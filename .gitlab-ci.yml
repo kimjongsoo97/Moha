@@ -98,6 +98,8 @@ deploy-ai-dev:
       -e DB_PORT="$DB_PORT"
       -e DB_DATABASE="$DB_DEV_DATABASE"
       -e EMBEDDING_MODEL_NAME="$EMBEDDING_MODEL_NAME"
+      -e GMS_API_URL="$GMS_API_URL"
+      -e GMS_API_KEY="$GMS_API_KEY"
       kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
     - docker image prune -f
   tags:
@@ -121,6 +123,8 @@ deploy-ai-prod:
       -e DB_PORT="$DB_PORT"
       -e DB_DATABASE="$DB_PROD_DATABASE"
       -e EMBEDDING_MODEL_NAME="$EMBEDDING_MODEL_NAME"
+      -e GMS_API_URL="$GMS_API_URL"
+      -e GMS_API_KEY="$GMS_API_KEY"
       kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
     - docker image prune -f
   tags:
