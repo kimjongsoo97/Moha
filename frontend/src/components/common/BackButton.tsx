@@ -58,7 +58,7 @@ export default function BackButton({
       className={`${position === 'fixed' ? baseClasses : positionClasses} ${textClasses} ${className}`}
       aria-label="뒤로가기"
     >
-      <span className={`${iconClasses}`}>&lang;</span>
+      <i className={`ri-arrow-left-s-line ${iconClasses}`}></i>
       {showText && <span>{text}</span>}
     </button>
   );

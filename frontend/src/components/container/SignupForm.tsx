@@ -111,7 +111,9 @@ export default function SignupForm() {
             type="submit"
             text={isLoading ? '가입 중...' : '가입하기'}
             disabled={isLoading}
-            className="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-6 px-8 rounded-full text-xl border-2 border-black transition-colors"
+            variant='primary'
+            className="py-4"
+            // className="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-6 px-8 rounded-full text-xl border-2 border-black transition-colors"
           />
         </div>
       </form>
@@ -120,13 +122,13 @@ export default function SignupForm() {
       <div className="text-center">
         <p className="text-gray-700 text-lg">
           이미 계정이 있으신가요?
-          <button 
+          </p>
+          <Button 
             onClick={() => navigate('/login')}
-            className="text-blue-600 hover:text-blue-800 ml-2 cursor-pointer font-medium underline"
-          >
-            로그인하기
-          </button>
-        </p>
+            text="로그인하기"
+            variant="ghost"
+            className="w-auto text-blue-600 hover:text-blue-800 ml-2 font-medium underline"
+          />
       </div>
     </div>
   );
