@@ -12,7 +12,7 @@ public class CookieUtil {
     public ResponseCookie createAccessTokenCookie(String token, int maxAgeSec) {
         ResponseCookie cookie = ResponseCookie.from(AT_COOKIE, token)
                         .httpOnly(true)
-                        .secure(true)
+                        .secure(false)
                         .sameSite("None")
                         .path("/")
                         .maxAge(maxAgeSec)
