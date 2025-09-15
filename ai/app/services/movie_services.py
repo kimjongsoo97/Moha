@@ -51,7 +51,7 @@ class MovieService:
             combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment, formatted_ratings=formatted_ratings)
             
             # 3. 결합된 텍스트를 임베딩 벡터로 변환합니다.
-            user_embedding = await self.processor.process_text_async(combined_text)
+            user_embedding = self.processor.embedding(combined_text)
             
             # 4. 임베딩 벡터를 사용하여 유사한 영화의 상세 정보를 검색합니다.
             similar_movies = await self.movie_repo.get_similar_movies_with_details(user_embedding, top_k)

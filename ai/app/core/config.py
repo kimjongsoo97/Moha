@@ -32,3 +32,6 @@ GMS_HEADER = {
   "Content-Type": "application/json",
   "Authorization": f"Bearer {GMS_KEY}"
               }
+
+# Embedding Model Name
+EMBEDDING_MODEL_NAME = os.getenv('EMBEDDING_MODEL_NAME')
