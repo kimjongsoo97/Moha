@@ -8,6 +8,7 @@ import com.server.moha.common.util.CookieUtil;
 import com.server.moha.users.dto.ChangePasswordRequest;
 import com.server.moha.users.dto.MyInfoPatchRequest;
 import com.server.moha.users.dto.MyInfoResponse;
+import com.server.moha.users.dto.NicknameAvailabilityResponse;
 import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -65,5 +66,17 @@ public class UserController {
         userService.changePassword(userId, req);
         return ResponseEntity.ok(ApiResponseDTO.successMessage("비밀번호가 변경되었습니다."));
     }
+
+    @GetMapping("/nickname")
+    public ResponseEntity<ApiResponseDTO<NicknameAvailabilityResponse>> checkNickname(
+            @RequestParam("value") String value,
+            @AuthenticationPrincipal(expression = "userId") Long userId) {
+        boolean available = userService.isNicknameAvailable(value,userId);
+        return ResponseEntity.ok(ApiResponseDTO.success(new NicknameAvailabilityResponse(available)));
+    }
+
+
+
+
 
 }

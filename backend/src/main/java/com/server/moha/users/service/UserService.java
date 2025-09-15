@@ -226,4 +226,19 @@ public class UserService {
         userRepository.save(user);
     }
 
+    public boolean isNicknameAvailable(String newNickname, Long userId) {
+        if (newNickname == null || newNickname.isBlank()) {
+            return false;
+        }
+        String normalized = newNickname.trim();
+
+        boolean exists;
+        if (userId == null) {
+            exists = userRepository.existsByNicknameAndIsActiveTrue(normalized);
+        } else {
+            exists = userRepository.existsByNicknameAndIsActiveTrueAndUserIdNot(normalized, userId);
+        }
+        return !exists;
+    }
+
 }
