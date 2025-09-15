@@ -17,19 +17,19 @@ export default function Button({
   disabled = false,
   variant = 'primary'
 }: ButtonProps) {
-  const baseClasses = "py-3 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseClasses = "w-full max-w-md mx-auto py-3 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
 
   const getVariantClasses = () => {
     switch (variant) {
       case 'secondary':
-        return 'w-full bg-custom-lightgray text-custom-darkgray hover:bg-custom-darkgray hover:bg-custom-lightgray';
+        return 'bg-custom-lightgray text-custom-darkgray hover:bg-custom-darkgray hover:bg-custom-lightgray';
       case 'danger':
-        return 'w-full bg-custom-red text-white hover:bg-custom-red-hover';
+        return 'bg-custom-red text-white hover:bg-custom-red-hover';
       case 'ghost':
-        return 'w-full bg-transparent text-gray-800 hover:bg-gray-100';
+        return 'bg-transparent text-gray-800 hover:bg-gray-100';
       case 'primary': 
       default: 
-        return 'w-full bg-custom-red text-white hover:bg-custom-redhover';
+        return 'bg-custom-red text-white hover:bg-custom-redhover';
     }
   };
 

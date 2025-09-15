@@ -39,12 +39,13 @@ interface RowMovieListProps {
 export default function RowMovieList({ movies, onMovieClick, className = '' }: RowMovieListProps) {
   return (
     <div className={`flex space-x-3 ${className}`}>
-      {movies.map((movie) => (
+      {movies.map((movie, index) => (
         <RowMovieCard
           key={movie.id}
           title={movie.title}
           url={movie.posterUrl}
           onClick={() => onMovieClick(movie.id)}
+          rank={index + 1}
         />
       ))}
     </div>
