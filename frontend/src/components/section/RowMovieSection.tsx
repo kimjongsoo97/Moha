@@ -65,7 +65,7 @@ export default function RowMovieSection({ title, movies, onMovieClick, className
 
   return (
     <div className={`mb-8 ${className}`}>
-      <h2 className="text-xl font-bold text-gray-900 mb-6 text-center">{title}</h2>
+      <h2 className="text-xl font-bold text-custom-black mb-4 px-2 ">{title}</h2>
       
       <div className="relative">
         {/* 좌측 스크롤 버튼 */}
@@ -75,7 +75,7 @@ export default function RowMovieSection({ title, movies, onMovieClick, className
         />
 
         {/* 영화 리스트 */}
-        <div ref={scrollContainerRef} className="overflow-x-auto scrollbar-hide px-12">
+        <div ref={scrollContainerRef} className="overflow-x-auto scrollbar-hide px-2">
           <RowMovieList 
             movies={movies}
             onMovieClick={onMovieClick}
