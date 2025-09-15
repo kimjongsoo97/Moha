@@ -2,8 +2,8 @@ package com.server.moha.users.service;
 
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
-import com.server.moha.onboarding.entity.UserProfile;
-import com.server.moha.onboarding.repository.UserProfileRepository;
+import com.server.moha.users.entity.UserProfile;
+import com.server.moha.users.repository.UserProfileRepository;
 import com.server.moha.users.dto.ChangePasswordRequest;
 import com.server.moha.users.dto.MyInfoPatchRequest;
 import com.server.moha.users.dto.MyInfoResponse;
@@ -74,6 +74,29 @@ public class UserService {
             log.error("DB 입력 에러: " + e.getMessage());
             throw new IllegalArgumentException("회원가입에 실패했습니다.");
         }
+
+        Map<String, Boolean> tags = toTrueMap(req.getHashtag());
+
+        UserProfile profile = UserProfile.builder()
+                .user(user) // @MapsId: PK=FK 자동 세팅
+                .onboardingType(req.getOnboardingType())       // null OK
+                .onboardingProfileUrl(req.getProfileUrl())     // null OK
+                .hashtags(tags)                                // null이면 빈 맵
+                .build();
+
+        userProfileRepository.save(profile);
+
+    }
+
+    private Map<String, Boolean> toTrueMap(List<String> list) {
+        Map<String, Boolean> map = new LinkedHashMap<>();
+        if (list == null) return map;
+        for (String k : list) {
+            if (k == null) continue;
+            String key = k.trim();
+            if (!key.isEmpty()) map.put(key, true);
+        }
+        return map;
     }
 
     // unique 닉네임 (임시 닉네임 발급)
@@ -172,7 +195,7 @@ public class UserService {
         if (req.getHashtags() != null) {
             UserProfile profile = userProfileRepository.findById(userId)
                     .orElseGet(() -> UserProfile.builder()
-                            .id(userId)
+                            .userId(userId)
                             .user(user)
                             .hashtags(new HashMap<>())
                             .build());

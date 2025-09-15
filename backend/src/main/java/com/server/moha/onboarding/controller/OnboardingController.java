@@ -3,7 +3,9 @@ package com.server.moha.onboarding.controller;
 import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
+import com.server.moha.common.security.AuthPrincipal;
 import com.server.moha.onboarding.dto.OnboardingCreateRequest;
+import com.server.moha.onboarding.dto.OnboardingEntryResponse;
 import com.server.moha.onboarding.dto.OnboardingUpdateRequest;
 import com.server.moha.onboarding.service.OnboardingService;
 import jakarta.validation.Valid;
@@ -22,6 +24,15 @@ import java.security.Principal;
 public class OnboardingController {
 
     private final OnboardingService onboardingService;
+
+    @GetMapping
+    public ResponseEntity<ApiResponseDTO<OnboardingEntryResponse>> entry(
+            @AuthenticationPrincipal(errorOnInvalidType = false) AuthPrincipal principal
+    ) {
+        Long userId = (principal != null) ? principal.getUserId() : null; // 비로그인 → null
+        OnboardingEntryResponse body = onboardingService.getEntryStatus(userId);
+        return ResponseEntity.ok(ApiResponseDTO.success(body));
+    }
 
     @PostMapping("/result/me")
     public ResponseEntity<ApiResponseDTO<Void>>createMyResult(
@@ -51,4 +62,7 @@ public class OnboardingController {
         onboardingService.updateMyResult(userId, req);
         return ResponseEntity.ok(ApiResponseDTO.successMessage("온보딩 결과 수정 완료"));
     }
+
+
+
 }
