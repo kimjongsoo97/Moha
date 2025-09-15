@@ -15,9 +15,9 @@ public class Wishlist extends BaseTimeEntity {
     @EmbeddedId
     private WishlistId id;
 
-    public static Wishlist of(Long userId, Long tmdbMovieId) {
+    public static Wishlist of(Long userId, Long movieId) {
         return Wishlist.builder()
-                .id(new WishlistId(userId, tmdbMovieId))
+                .id(new WishlistId(userId, movieId))
                 .build();
     }
 }
