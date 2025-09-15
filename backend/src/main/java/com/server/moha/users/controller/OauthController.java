@@ -150,7 +150,11 @@ public class OauthController {
             body.put("user", userBrief);
 
             // 응답 바디에다가 ApiResponseDTO 로 전부다 처리하고 싶지만, 구글 로그인의 경우 리다이렉트가 필수라 불가능
-            return ResponseEntity.ok(ApiResponseDTO.success(body));
+            // 로그인 성공 후 프론트엔드로 리다이렉트
+            URI frontendRedirect = URI.create("http://localhost:3000/v1/oauth/callback?success=true");
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(frontendRedirect)
+                    .build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponseDTO.fail("구글 로그인 중 오류가 발생했습니다: " + e.getMessage()));
