@@ -9,4 +9,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
     boolean existsByNickname(String nickname);
+    boolean existsByEmailAndIsActiveTrue(String email);
+    boolean existsByNicknameAndIsActiveTrue(String nickname);
+
+    // 닉네임 변경
+    boolean existsByNicknameAndIsActiveTrueAndUserIdNot(String nickname, Long userId);
 }

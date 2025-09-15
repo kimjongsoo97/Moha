@@ -24,9 +24,10 @@ public class SignupDTO {
     @NotBlank(message = "비밀번호 확인은 비워둘 수 없습니다.")
     private String confirmPassword;
 
-    @NotBlank
-    @Size(min = 4, max = 20, message = "닉네임은 4~20자 이내여야 합니다.")
-    @Pattern(regexp = "^[가-힣a-zA-Z0-9]+$", message = "닉네임은 한글, 영어, 숫자만 사용할 수 있습니다.")
+    @Pattern(
+            regexp = "^$|^[가-힣a-zA-Z0-9]{2,12}$",
+            message = "닉네임은 2~12자의 한글, 영어, 숫자만 사용할 수 있습니다."
+    )
     private String nickname;
 
     @AssertTrue(message = "비밀번호와 비밀번호 확인이 일치하지 않습니다.")

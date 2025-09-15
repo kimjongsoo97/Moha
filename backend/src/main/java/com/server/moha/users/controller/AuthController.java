@@ -2,13 +2,14 @@ package com.server.moha.users.controller;
 
 import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.common.security.AuthPrincipal;
-import com.server.moha.users.dto.SigninReqDTO;
-import com.server.moha.users.dto.SigninResDTO;
-import com.server.moha.users.dto.SignupDTO;
+import com.server.moha.common.util.CookieUtil;
+import com.server.moha.users.dto.*;
 import com.server.moha.users.service.AuthService;
 import com.server.moha.users.service.UserService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,6 +24,7 @@ public class AuthController {
     private final UserService userService;
     private final AuthService authService;
 
+
     @PostMapping("/signup")
     public ResponseEntity<ApiResponseDTO<Void>> signup(@RequestBody @Valid SignupDTO req) {
         userService.signup(req);
@@ -34,14 +36,29 @@ public class AuthController {
 
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
-    public ApiResponseDTO<SigninResDTO> signin(@RequestBody @Valid SigninReqDTO req) {
-        SigninResDTO res = authService.signin(req);
-        return ApiResponseDTO.success(res);
+    public ApiResponseDTO<SigninResponse> signin(@RequestBody @Valid SigninRequest req,
+                                                 HttpServletResponse res) {
+        SigninResultDTO result = authService.signin(req);
+
+        res.addHeader(HttpHeaders.SET_COOKIE, CookieUtil.createAccessTokenCookie(
+                result.getAccessToken(),
+                result.getExpiresInSec()
+        ).toString());
+
+        return ApiResponseDTO.success(result.getUserInfo());
     }
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(@AuthenticationPrincipal AuthPrincipal me) {
-        authService.signout(me);
+    public void logout(@AuthenticationPrincipal AuthPrincipal me, HttpServletResponse res) {
+        res.addCookie(CookieUtil.expireAccessTokenCookie());
     }
+
+    @GetMapping("/nickname")
+    public ResponseEntity<ApiResponseDTO<NicknameAvailabilityResponse>> checkNickname(
+            @RequestParam("value") String value) {
+        boolean available = userService.isNicknameAvailable(value,null);
+        return ResponseEntity.ok(ApiResponseDTO.success(new NicknameAvailabilityResponse(available)));
+    }
+
 }

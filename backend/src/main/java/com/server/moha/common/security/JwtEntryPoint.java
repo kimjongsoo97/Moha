@@ -15,7 +15,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class JwtEntryPoint implements AuthenticationEntryPoint {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
     @Override
     public void commence(HttpServletRequest req, HttpServletResponse res, AuthenticationException e) throws IOException {
@@ -36,8 +36,6 @@ public class JwtEntryPoint implements AuthenticationEntryPoint {
         }
 
         ApiResponseDTO<Void> body = ApiResponseDTO.fail(message);
-        String json = objectMapper.writeValueAsString(body);
-
-        res.getWriter().write(json);
+        res.getWriter().write(objectMapper.writeValueAsString(body));
     }
 }
