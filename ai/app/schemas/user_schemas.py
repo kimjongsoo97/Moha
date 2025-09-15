@@ -1,7 +1,7 @@
 # ai/app/schemas/user_schemas.py
 
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List
 
 class UserEmbeddingVector(BaseModel):
     """
@@ -14,7 +14,7 @@ class UserEmbeddingVector(BaseModel):
         
 class MatchingRequest(BaseModel):
     """
-    API: api/v1/user/chemistry
+    API: api/v1/user/chemystry
     사용자 궁합 요청 스키마
     """
     user_id: str = Field(..., alias="userId")

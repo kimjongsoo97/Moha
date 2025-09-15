@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
-from app.schemas.movie_schemas import MovieRecommendResponse, MovieDetail, MovieCommmented
+from app.schemas.movie_schemas import MovieRecommendResponse, MovieDetail, MovieSimple
 from app.schemas.user_schemas import UserRecommendMovieRequest, UserRating
 from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE, COMBINED_TEXT_TEMPLATE
 from app.core.config import GMS_HEADER, GMS_API_URL
@@ -51,7 +51,7 @@ class MovieService:
             combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment, formatted_ratings=formatted_ratings)
             
             # 3. 결합된 텍스트를 임베딩 벡터로 변환합니다.
-            user_embedding = await self.processor.process_text_async(combined_text)
+            user_embedding = self.processor.embedding(combined_text)
             
             # 4. 임베딩 벡터를 사용하여 유사한 영화의 상세 정보를 검색합니다.
             similar_movies = await self.movie_repo.get_similar_movies_with_details(user_embedding, top_k)
@@ -93,23 +93,24 @@ class MovieService:
 
             # 7. 추천 영화의 상세정보와 추천 이유를 결합하여 반환합니다.
             try:
-                # LLM 응답을 파싱하여 딕셔너리로 변환
+                # LLM 응답을 파싱하여 딕셔너리로 변환               
                 llm_data = json.loads(llm_response_content)
-                reasons_map = {str(item['movie_id']): item['recommendations'] for item in llm_data.get('recommendations', [])}
             except json.JSONDecodeError:
                 logger.error(f"LLM 응답이 유효한 JSON이 아닐 경우")
-                reasons_map = {}
-
-            movie_commented_list = []
+                llm_data = {}
+            
+            llm_comment = llm_data.get("comment","추천 이유를 불러올 수 없습니다")
+            
+            movie_list = []
             for movie in similar_movies:
-                comment = reasons_map.get(movie.movie_id, "추천 이유를 생성할 수 없습니다.")
-                movie_commented_list.append(MovieCommmented(
+                movie_list.append(MovieSimple(
                     movie_id=movie.movie_id,
                     movie_title=movie.movie_title,
-                    poster_path=movie.poster_path,
-                    comment=comment))
+                    poster_path=movie.poster_path)
+                                  )
 
-            return MovieRecommendResponse(movie_commented_list=movie_commented_list)
+            return MovieRecommendResponse(movie_list=movie_list,
+                                          comment=llm_comment)
 
         except Exception as e:
             logger.error(f"영화 추천 생성 중 오류 발생: {e}", exc_info=True)
