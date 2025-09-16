@@ -4,6 +4,7 @@ import com.server.moha.common.dto.CursorMetaDTO;
 import com.server.moha.common.service.ImageUrlService;
 import com.server.moha.wishlist.entity.Wishlist;
 import com.server.moha.wishlist.entity.WishlistId;
+import com.server.moha.wishlist.repository.WishlistPageRow;
 import com.server.moha.wishlist.repository.WishlistRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -13,8 +14,9 @@ import com.server.moha.common.util.CursorUtil;
 import com.server.moha.wishlist.dto.*;
 
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.util.Arrays;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @Service
@@ -47,29 +49,37 @@ public class WishlistService {
     }
 
     // 위시리스트
-
     @Transactional(readOnly = true)
     public WishlistCursorResponse getMyWishlistCursor(Long userId, int size, String cursor) {
 
-        // decode → 커서 해석
-        var cur = CursorUtil.decode(cursor, CreatedAtIdCursor.class);
-        OffsetDateTime cAt = cur == null ? null : cur.createdAt();
-        Long cId = cur == null ? null : cur.id();
+        int pageSize = (size <= 0 || size > 100) ? 20 : size;
 
+        // 커서 디코드 (Instant)
+        CreatedAtIdCursor cur = CursorUtil.decode(cursor, CreatedAtIdCursor.class);
+        Instant createdAtInstant = (cur == null) ? null : cur.createdAt();
+        Long cursorMovieId = (cur == null) ? null : cur.id();
 
-        int pageSize = Math.min(Math.max(size, 1), 100);
-        var rows = wishlistRepository.fetchPage(userId, cAt, cId, pageSize + 1);
+        // 레포는 timestamptz를 받으니 레포 호출 직전에만 OffsetDateTime(UTC)로 변환
+        OffsetDateTime cursorCreatedAt = (createdAtInstant == null)
+                ? null
+                : OffsetDateTime.ofInstant(createdAtInstant, ZoneOffset.UTC);
 
-        boolean hasNext = rows.size() == pageSize + 1;
-        if (hasNext) rows = rows.subList(0, pageSize);
+        List<WishlistPageRow> fetched = wishlistRepository.fetchPage(
+                userId,
+                cursorCreatedAt,
+                cursorMovieId,
+                pageSize + 1
+        );
+
+        boolean hasNext = fetched.size() > pageSize;
+        List<WishlistPageRow> rows = hasNext ? fetched.subList(0, pageSize) : fetched;
 
         String nextCursor = null;
         if (hasNext && !rows.isEmpty()) {
-            var last = rows.get(rows.size() - 1);
-            var next = new CreatedAtIdCursor(last.getCreatedAt(), last.getMovieId());
-            nextCursor = CursorUtil.encode(next);
+            WishlistPageRow last = rows.get(rows.size() - 1);
+            // 프로젝션의 getCreatedAt()도 Instant이므로 그대로 커서에 담기
+            nextCursor = CursorUtil.encode(new CreatedAtIdCursor(last.getCreatedAt(), last.getMovieId()));
         }
-
 
         List<WishlistItemDTO> content = rows.stream()
                 .map(r -> WishlistItemDTO.builder()
@@ -78,21 +88,24 @@ public class WishlistService {
                         .originalTitle(r.getOriginalTitle())
                         .posterPath(imageUrlService.poster(r.getPosterPath()))
                         .isAdult(Boolean.TRUE.equals(r.getAdult()))
-                        .genres(r.getGenres() != null ? Arrays.asList(r.getGenres()) : List.of())
-                        .countries(r.getCountries() != null ? Arrays.asList(r.getCountries()) : List.of())
+                        .genres(r.getGenres() != null ? java.util.Arrays.asList(r.getGenres()) : java.util.List.of())
+                        .countries(r.getCountries() != null ? java.util.Arrays.asList(r.getCountries()) : java.util.List.of())
                         .releaseDate(r.getReleaseDate())
                         .myRating(r.getMyRating())
                         .build())
                 .toList();
 
+        CursorMetaDTO meta = CursorMetaDTO.builder()
+                .size(pageSize)
+                .nextCursor(nextCursor)
+                .hasNext(hasNext)
+                .build();
+
         return WishlistCursorResponse.builder()
                 .content(content)
-                .meta(CursorMetaDTO.builder()
-                        .size(pageSize)
-                        .nextCursor(nextCursor)
-                        .hasNext(hasNext)
-                        .build())
+                .meta(meta)
                 .build();
     }
+
 
 }
