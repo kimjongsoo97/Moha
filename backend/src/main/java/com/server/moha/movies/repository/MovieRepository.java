@@ -27,9 +27,28 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
     @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId IN :movieIds")
     List<Movie> findMoviesWithGenresByIds(@Param("movieIds") List<Long> movieIds);
 
+    //로그인 시에는 ID를 FETCH 해올시, 해당 USERID 가 RATING 한 이력이 없는지 확인 후, 없는 경우에만 랜덤으로 리스트를 가져옴
+    // 1단계: 유저가 평가하지 않은 랜덤 영화 ID
+    @Query("""
+            SELECT m.movieId
+            FROM Movie m
+            WHERE m.overview IS NOT NULL
+              AND m.movieId NOT IN (
+                SELECT r.userRatingId.movieId
+                FROM UserRating r
+                WHERE r.userRatingId.userId = :userId
+              )
+            ORDER BY RANDOM()
+        """)
+    Page<Long> findRandomUnratedMovieIds(@Param("userId") Long userId, Pageable pageable);
+
+
+
     // 장르와 함께 영화 조회 (성능 최적화)
+    // 상세보기 에서 사용
     @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId = :movieId")
     Optional<Movie> findByMovieIdWithGenres(@Param("movieId") Long movieId);
+
 
     //일일 기준 찜 많은 순으로 보기
     //기간 추가 시, 조건 추가하면 됨, wishlist애서 movieId로 수정 시 그 부분 변경필요

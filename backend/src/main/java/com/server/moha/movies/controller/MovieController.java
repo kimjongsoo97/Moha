@@ -1,6 +1,7 @@
 package com.server.moha.movies.controller;
 
 import com.server.moha.common.dto.ApiResponseDTO;
+import com.server.moha.common.security.AuthPrincipal;
 import com.server.moha.movies.dto.MovieDetailDTO;
 import com.server.moha.movies.dto.MovieListDTO;
 import com.server.moha.movies.dto.SearchResultDTO;
@@ -21,21 +22,17 @@ public class MovieController {
 
     private final MovieService movieService;
 
-
+    //전체 리스트(레이팅용)
     @GetMapping
     public ApiResponseDTO<Page<MovieListDTO>> getAllMovies(
             @RequestParam(defaultValue = "0") int page,
-            @AuthenticationPrincipal Long userId) {
+            @AuthenticationPrincipal AuthPrincipal me) {
 
-        Page<MovieListDTO> moviePage;
+        Long userId = (me != null) ? me.getUserId() : null;
 
-  //      if (userId != null) {
-            // 로그인한 사용자: 개인화된 정보 포함
-//           moviePage = movieService.getAllMoviesWithUserInfo(page, userId);
-    //    } else {
-            // 비로그인 사용자: 기본 영화 리스트만
-            moviePage = movieService.getAllMovies(page);
-      //  }
+        Page<MovieListDTO> moviePage = (userId != null)
+                ? movieService.getAllMoviesForUser(userId, page)
+                : movieService.getAllMovies(page);
 
         return ApiResponseDTO.success(moviePage);
     }
@@ -88,8 +85,5 @@ public class MovieController {
 
         return ApiResponseDTO.success(results);
     }
-
-
-
 
 }

@@ -34,15 +34,13 @@ public class MovieService {
     //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 20개
     private static final int FIXED_PAGE_SIZE = 20;
     private static final int MIN_SEARCH_LENGTH = 2;
-    
+
     //랜덤하게 뿌려주는 리스트 (랜덤하게 뿌려줌)
     //비로그인 기준
-    //랜덤하게 뿌려주는 리스트 (랜덤하게 뿌려줌)
-//비로그인 기준
     @Transactional(readOnly = true)
     public Page<MovieListDTO> getAllMovies(int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
-
+//        System.out.println(("로그인 안한 유저 기준 진입 완료"));
         // 1단계: 랜덤 영화 ID만 가져오기
         Page<Long> randomMovieIds = movieRepository.findRandomMovieIds(pageable);
 
@@ -89,9 +87,44 @@ public class MovieService {
 
         return dto;
     }
-    //getAllMoviesWithUserInfo >> 사용자 정보(찜, 레이팅)합친 리스트
 
-// 영화 상세 정보 조회 (장르 포함)
+
+    //로그인 기준 리스트
+    @Transactional(readOnly = true)
+    public Page<MovieListDTO> getAllMoviesForUser(Long userId, int page) {
+        Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
+
+        // 1단계: 유저가 평가하지 않은 랜덤 영화 ID만 가져오기
+        Page<Long> randomMovieIds = movieRepository.findRandomUnratedMovieIds(userId, pageable);
+//        System.out.println("로그인 한 유저 기준 출력");
+        if (randomMovieIds.isEmpty()) {
+            return Page.empty();
+        }
+
+        // 2단계: 해당 ID들의 영화+장르 정보 가져오기
+        List<Movie> movies = movieRepository.findMoviesWithGenresByIds(randomMovieIds.getContent());
+
+        // ID 순서 유지 (랜덤 순서 보존)
+        Map<Long, Movie> movieMap = movies.stream()
+                .collect(Collectors.toMap(Movie::getMovieId, Function.identity()));
+
+        List<Movie> orderedMovies = randomMovieIds.getContent().stream()
+                .map(movieMap::get)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        // DTO 변환 (비로그인 버전과 동일)
+        List<MovieListDTO> movieDTOs = orderedMovies.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+
+        return new PageImpl<>(movieDTOs, pageable, randomMovieIds.getTotalElements());
+    }
+
+
+
+
+    // 영화 상세 정보 조회 (장르 포함)
 // 비회원 기준
     @Transactional(readOnly = true)
     public MovieDetailDTO getMovieDetail(Long movieId) {
