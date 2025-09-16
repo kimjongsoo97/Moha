@@ -41,7 +41,6 @@ class UserRatingAgg(BaseModel):
     """
     genre_name: str = Field(..., alias="genreName")
     avg_rating: float = Field(..., alias="avgRating")
-    rating_count: int = Field(..., alias="ratingCount")
     
     class Config:
         populate_by_name = True
@@ -63,7 +62,7 @@ class UserProfileResponse(BaseModel):
     """
     one_liner: str = Field(..., alias="oneLiner")
     hashtags: Dict[str, bool] = Field(..., alias="hashtags")
-    user_genre: Dict[str, float] = Field(..., alias="userGenre")
+    genre_scores: Dict[str, float] = Field(..., alias="genreScores")
     
     class Config:
         populate_by_name = True

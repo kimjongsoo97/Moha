@@ -158,8 +158,7 @@ class UserService:
         for agg_info in ratings_agg_data:
             genre_name = agg_info.genre_name
             avg_rating = agg_info.avg_rating
-            rating_count = agg_info.rating_count
-            formatted_aggs.append(f"장르: {genre_name}, 평균 평점: {avg_rating:.1f}, 평점 개수: {rating_count}")
+            formatted_aggs.append(f"장르: {genre_name}, 평균 평점: {avg_rating:.1f}")
             
         return "사용자 장르별 평점 통계:\n" + "\n".join(formatted_aggs)
       
@@ -208,19 +207,19 @@ class UserService:
         user_ratings_formatted = self._format_user_ratings(user_ratings)
             
         # 3. 사용자 장르 별 선호도 정보를 조회합니다.
-        user_ratings_agg = await self.user_repo.get_user_ratings_by_genre(user_id)
-        user_ratings_agg_formatted = self._format_user_rating_aggs(user_ratings_agg)
+        user_rating_genre_aggs = await self.user_repo.get_user_ratings_by_genre(user_id)
+        user_rating_genre_aggs_formatted = self._format_user_rating_aggs(user_rating_genre_aggs)
         
         # 4. 사용자 레이팅 분포 정보를 조회합니다.
-        user_ratings_distribution = await self.user_repo.get_user_ratings_distribution(user_id)
-        user_ratings_distribution_formatted = self._format_user_ratings_distribution(user_ratings_distribution)
+        user_rating_distributions = await self.user_repo.get_user_ratings_distribution(user_id)
+        user_rating_distributions_formatted = self._format_user_ratings_distribution(user_rating_distributions)
         
         # 5. GMS API를 활용하여 사용자 프로필 정보를 생성합니다.
         user_prompt = PROFILE_COMMENT_PROMPT_TEMPLATE.format(
-            user_profile=user_profile_formatted,
+            user_profile=user_profile_formatted,  
             user_ratings=user_ratings_formatted,
-            user_ratings_agg=user_ratings_agg_formatted,
-            user_ratings_distribution=user_ratings_distribution_formatted)
+            user_rating_genre_aggs=user_rating_genre_aggs_formatted,
+            user_rating_distributions=user_rating_distributions_formatted)
         
         url = GMS_API_URL
         headers = GMS_HEADER
@@ -254,12 +253,14 @@ class UserService:
             llm_data = {}
             
         one_liner = llm_data.get("one_liner", "")
-        hashtags = llm_data.get("hashtags", [])
-        
+        raw_hashtags = llm_data.get("hashtags", [])
+        hashtags_dict = {tag: True for tag in raw_hashtags}
+        genre_scores = {rating.genre_name: rating.avg_rating for rating in user_rating_genre_aggs}                         
+            
         return UserProfileResponse(
             one_liner=one_liner,
-            hashtags=hashtags,
-            user_genre=user_ratings_agg_formatted
+            hashtags=hashtags_dict,
+            genre_scores=genre_scores
         )
         
     # ================================ #

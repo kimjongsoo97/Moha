@@ -68,8 +68,8 @@ PROFILE_COMMENT_PROMPT_TEMPLATE = """
 ### 사용자 정보
 - 사용자 프로필 정보: {user_profile}
 - 사용자 레이팅 정보: {user_ratings}
-- 사용자 장르 별 선호도 정보: {user_ratings_agg}
-- 사용자 레이팅 분포 정보: {user_ratings_distribution}
+- 사용자 장르 별 선호도 정보: {user_rating_genre_aggs}
+- 사용자 레이팅 분포 정보: {user_rating_distributions}
 
 ### 지시사항
 1. 모든 출력은 반드시 한국어로 작성합니다.

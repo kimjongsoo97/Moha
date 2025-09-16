@@ -66,8 +66,7 @@ class UserRepository:
         query = text("""
             SELECT 
                 mg.genre_name,
-                AVG(ur.rating) as avg_rating,
-                COUNT(ur.rating) as rating_count
+                AVG(ur.rating) as avg_rating
             FROM
                 app.user_rating ur
             JOIN
@@ -91,7 +90,6 @@ class UserRepository:
                 UserRatingAgg(
                     genre_name=row.genre_name,
                     avg_rating=float(row.avg_rating),
-                    rating_count=row.rating_count
                 )
                 for row in rows
             ]
