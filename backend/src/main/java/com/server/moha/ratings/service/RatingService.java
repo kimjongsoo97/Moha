@@ -7,6 +7,8 @@ import com.server.moha.ratings.dto.RatingAction;
 import com.server.moha.ratings.entity.UserRating;
 import com.server.moha.ratings.entity.UserRatingId;
 import com.server.moha.ratings.repository.UserRatingRepository;
+import com.server.moha.users.service.UserProfileService;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,8 @@ import java.util.Optional;
 public class RatingService {
     private final UserRatingRepository userRatingRepository;
     private final MovieRepository movieRepository;
+    private final UserProfileService userProfileService;
+    private final EntityManager em;
 
     /**
      * @param rating 0.5 ~ 5.0
@@ -33,19 +37,31 @@ public class RatingService {
         UserRatingId id = new UserRatingId(userId, movieId);
         Optional<UserRating> existing = userRatingRepository.findById(id);
 
+        RatingAction action;
+        UserRating target = null;
+
         if(existing.isPresent()) {
             UserRating userRating = existing.get();
             if(userRating.getRating() != null && userRating.getRating() == units) {
                 userRatingRepository.delete(userRating);
-                return new RateResult(RatingAction.DELETED, null);
+                action = RatingAction.DELETED;
             } else {
                 userRating.changeRating(units);
-                return new RateResult(RatingAction.UPDATED, toDisplay(userRating.getRating()));
+                action = RatingAction.UPDATED;
+                target = userRating;
             }
         } else {
-            UserRating created = userRatingRepository.save(UserRating.of(userId, movieId, units));
-            return new RateResult(RatingAction.CREATED, toDisplay(created.getRating()));
+            action = RatingAction.CREATED;
+            target = userRatingRepository.save(UserRating.of(userId, movieId, units));
         }
+
+        em.flush();
+        userProfileService.onRatingChanged(userId);
+
+        Double currentRating = (action == RatingAction.DELETED)
+                ? null
+                : toDisplay(target != null ? target.getRating() : null);
+        return new RateResult(action, currentRating);
     }
 
     private short toUnits(double rating) {
