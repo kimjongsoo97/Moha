@@ -6,6 +6,7 @@ interface PageHeaderProps {
   onBackClick?: () => void;
   className?: string;
   rightContent?: React.ReactNode;
+  showBackButton?: boolean;
 }
 
 /**
@@ -24,19 +25,22 @@ export default function PageHeader({
   title, 
   onBackClick, 
   className = '',
-  rightContent
+  rightContent,
+  showBackButton = true
 }: PageHeaderProps) {
   return (
     <header className={`fixed top-0 left-0 right-0 h-[60px] bg-white border-b border-gray-200 z-50 ${className}`}>
       <div className="max-w-2xl mx-auto px-4 h-full flex items-center justify-between relative">
         {/* 좌측 백버튼 */}
-        <div className="flex items-center w-10">
-          <BackButton 
-            onClick={onBackClick}
-            position="inline"
-            className="w-8 h-8 rounded-full hover:bg-gray-100 transition-colors flex items-center justify-center"
-          />
-        </div>
+        {showBackButton && (
+          <div className="flex items-center w-10">
+            <BackButton 
+              onClick={onBackClick}
+              position="inline"
+              className="w-8 h-8 rounded-full hover:bg-gray-100 transition-colors flex items-center justify-center"
+            />
+          </div>
+        )}
         
         {/* 중앙 타이틀 */}
         <div className="absolute left-1/2 transform -translate-x-1/2 w-full px-12">
