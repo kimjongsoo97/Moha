@@ -1,5 +1,6 @@
 // frontend/src/components/common/FriendSimpleProfile.tsx
 import Button from "../common/Button";
+import { useNavigate } from 'react-router-dom';
 
 interface UserProfile {
   nickname: string;
@@ -38,12 +39,17 @@ interface FriendSimpleProfileProps {
 
 export default function FriendSimpleProfile({
   user,
-  onClick,
   className = "",
 }: FriendSimpleProfileProps) {
+  const navigate = useNavigate();
+
+  const handleButtonClick = () => {
+    navigate(`/matching/profile?user=${encodeURIComponent(user.email)}`);
+  };
+
   return (
     <div
-      className={`bg-white border border-gray-200 rounded-xl p-6 cursor-pointer hover:shadow-lg transition-shadow ${className}`}
+      className={`bg-white border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow ${className}`}
     >
       {/* 이미지 + 닉네임/이메일 */}
       <div className="flex items-center mb-5">
@@ -77,7 +83,7 @@ export default function FriendSimpleProfile({
 
       {/* 버튼 */}
       <Button
-        onClick={onClick}
+        onClick={handleButtonClick}
         text="프로필 확인하기"
         className="w-full bg-red-500 text-white hover:bg-red-600 py-3 text-base"
       />

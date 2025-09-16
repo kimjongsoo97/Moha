@@ -27,6 +27,7 @@ import PreferenceTestPreview from "../pages/test/PreferenceTestPreview";
 import PreferenceTest from "../pages/test/PreferenceTest";
 import TestResult from "../pages/test/TestResult";
 import NotFound from "../pages/NotFoundPage";
+import MatchingInputPage from "../pages/matching/MatchingInputPage";
 
 const routes: RouteObject[] = [
   // 1. Main Layout (Footer and BottomNavigation are included)
@@ -63,6 +64,7 @@ const routes: RouteObject[] = [
         path: "matching",
         children: [
           { index: true, element: <Matching /> },
+          { path: "input/:userEmail", element: <MatchingInputPage /> },
           { path: "profile", element: <MatchingProfile /> },
           { path: "result", element: <MatchingResult /> },
         ],
