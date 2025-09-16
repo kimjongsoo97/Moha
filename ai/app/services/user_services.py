@@ -56,9 +56,6 @@ class UserService:
             user_text = f"{user_formatted_ratings}\n{user_formatted_ratings_agg}"
             partner_text = f"{partner_formatted_ratings}\n{partner_formatted_ratings_agg}"
             
-            print(user_text)
-            print(partner_text)
-            
             user_embedding = self.processor.embedding(user_text)
             partner_embedding = self.processor.embedding(partner_text)
             

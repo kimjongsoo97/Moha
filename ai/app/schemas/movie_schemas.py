@@ -1,7 +1,7 @@
 # ai/app/schemas/movie_schemas.py
 
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 
 class MovieSimple(BaseModel):
     """
@@ -9,7 +9,7 @@ class MovieSimple(BaseModel):
     """
     movie_id: str = Field(..., alias="movieId")
     movie_title: str = Field(..., alias="movieTitle")
-    poster_path: str = Field(..., alias="posterPath")
+    poster_path: Optional[str] = Field(..., alias="posterPath")
 
     class Config:
         populate_by_name = True
@@ -31,7 +31,7 @@ class MovieDetail(BaseModel):
     """
     movie_id: str = Field(..., alias="movieId")
     movie_title: str = Field(..., alias="movieTitle")
-    poster_path: str = Field(..., alias="posterPath")
+    poster_path: Optional[str] = Field(..., alias="posterPath")
 
     class Config:
         populate_by_name = True

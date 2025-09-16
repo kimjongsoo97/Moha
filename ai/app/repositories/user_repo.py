@@ -2,10 +2,9 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from typing import List
 from app.models.user_models import AppUserRating
-from app.models.movie_models import MoviesMovies
 from app.schemas.user_schemas import UserRating, UserRatingAgg
+from typing import List
 
 class UserRepository:
     """
@@ -15,34 +14,26 @@ class UserRepository:
         self.db = db
 
     # TODO : 최근 데이터만 가져오도록 limit 추가
-    async def get_user_ratings(self, user_id: int) -> List[UserRating]:
+    async def get_user_ratings(self, user_id: int, limit: int = 20) -> List[UserRating]:
         """
         사용자 ID를 기반으로 평점 데이터와 영화 정보를 함께 조회합니다.
 
         Args:
             user_id (int): 조회할 사용자의 ID
-
+            limit (int): 조회할 평점 개수
         Returns:
             List[UserRating]: 평점 및 영화 정보 리스트
         """ 
-
-        # TODO : 더미데이터 실제 데이터로 교체하기 (영화 상세정보 조인해서 바꾸는 방식으로 해야할듯?)
+        query = select(AppUserRating).where(AppUserRating.user_id == user_id).order_by(AppUserRating.created_at.desc()).limit(limit)
+        result = await self.db.execute(query)
+        rows = result.fetchall()
         return [
             UserRating(
-                user_id=str(user_id),
-                tmdb_movie_id=278,
-                rating=5,
-            ),
-            UserRating(
-                user_id=str(user_id),
-                tmdb_movie_id=550,
-                rating=4,
-            ),
-            UserRating(
-                user_id=str(user_id),
-                tmdb_movie_id=680,
-                rating=5,
-            ),
+                user_id=str(row.user_id),
+                tmdb_movie_id=row.tmdb_movie_id,
+                rating=row.rating
+            )
+            for row in rows
         ]
     
     async def get_user_ratings_by_genre(self, user_id: int) -> List[UserRatingAgg]:

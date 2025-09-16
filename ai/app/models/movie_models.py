@@ -7,7 +7,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import JSONB
-from pgvector.sqlalchemy import VECTOR  # VECTOR 타입 추가
+from pgvector.sqlalchemy import VECTOR
 from app.core.database import Base
 
 class MoviesMovies(Base):
@@ -28,7 +28,6 @@ class MoviesMovies(Base):
     poster_path = Column(String)
     backdrop_path = Column(String)
     
-    # 벡터 컬럼 추가 (pgvector 익스텐션 필요)
     movie_vector = Column(VECTOR(128))
     
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
