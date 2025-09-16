@@ -12,7 +12,7 @@ public class CookieUtil {
         ResponseCookie cookie = ResponseCookie.from(AT_COOKIE, token)
                         .httpOnly(true)
                         .secure(false)
-                        .sameSite("None")
+                        .sameSite("Lax")
                         .path("/")
                         .maxAge(maxAgeSec)
                         .partitioned(true)
@@ -37,7 +37,7 @@ public class CookieUtil {
         return ResponseCookie.from(AT_COOKIE, "")
                 .httpOnly(true)
                 .secure(false)
-                .sameSite("None")
+                .sameSite("Lax")
                 .path("/")
                 .maxAge(0)
                 .build();
