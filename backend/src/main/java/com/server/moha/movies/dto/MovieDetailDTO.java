@@ -1,6 +1,5 @@
-package com.server.moha.movie.dto;
+package com.server.moha.movies.dto;
 
-import com.server.moha.movie.entity.Movie;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +20,7 @@ public class MovieDetailDTO {
     private Boolean adult;
     private LocalDate releaseDate;
     private String[] countries;
-    private int runtime;
+    private Integer runtime;
     private String director;
     //포스터
     private String posterPath;
