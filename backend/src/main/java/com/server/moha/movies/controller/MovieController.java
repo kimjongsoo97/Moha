@@ -1,21 +1,16 @@
-package com.server.moha.movie.controller;
+package com.server.moha.movies.controller;
 
 import com.server.moha.common.dto.ApiResponseDTO;
-import com.server.moha.common.exception.CustomException;
-import com.server.moha.common.exception.ErrorCode;
-import com.server.moha.movie.dto.MovieDetailDTO;
-import com.server.moha.movie.dto.MovieListDTO;
-import com.server.moha.movie.dto.SearchResultDTO;
-import com.server.moha.movie.service.MovieService;
+import com.server.moha.movies.dto.MovieDetailDTO;
+import com.server.moha.movies.dto.MovieListDTO;
+import com.server.moha.movies.dto.SearchResultDTO;
+import com.server.moha.movies.dto.TopRatedDTO;
+import com.server.moha.movies.service.MovieService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/v1/movies")
@@ -46,19 +41,23 @@ public class MovieController {
     }
 
     //detail 페이지
-    @GetMapping("/detail")
-    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@RequestParam Long movieId) {
+    @GetMapping("/detail/{movieId}")
+    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@PathVariable Long movieId) {
         MovieDetailDTO detail =  movieService.getMovieDetail(movieId);
         return ApiResponseDTO.success(detail);
     }
 
     //레이팅 많은 순
-
+    @GetMapping("/trending/rating")
+    public ApiResponseDTO<Page<TopRatedDTO>> getTopRatedMovies(@RequestParam(defaultValue = "0") int page) {
+        Page<TopRatedDTO> topRatedPage = movieService.getTopRatedMovies(page);
+        return ApiResponseDTO.success(topRatedPage);
+    }
 
     //찜 많은 순 목록 가져오기
-    @GetMapping("/trending/wishilist")
-    public ApiResponseDTO<Page<MovieListDTO>> getMovieByMostWishlisted(@RequestParam(defaultValue = "0") int page){
-        Page<MovieListDTO> list = movieService.getTopWishlistMovies(page);
+    @GetMapping("/trending/wishlist")
+    public ApiResponseDTO<Page<TopRatedDTO>> getMovieByMostWishlisted(@RequestParam(defaultValue = "0") int page){
+        Page<TopRatedDTO> list = movieService.getTopWishlistMoviesLastTwoWeeks(page);
         return ApiResponseDTO.success(list);
     }
 

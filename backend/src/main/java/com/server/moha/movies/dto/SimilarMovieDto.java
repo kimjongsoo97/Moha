@@ -1,4 +1,4 @@
-package com.server.moha.movie.dto;
+package com.server.moha.movies.dto;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

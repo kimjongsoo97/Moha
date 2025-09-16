@@ -29,7 +29,7 @@ public enum ErrorCode {
     SAME_AS_OLD_PASSWORD(HttpStatus.BAD_REQUEST, "기존 비밀번호와 동일합니다."),
 
 
-    // movie
+    // movies
     MOVIE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 영화를 찾을 수 없습니다."),
     GENRE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 장르를 찾을 수 없습니다."),
     SEARCH_NOT_FOUND(HttpStatus.NO_CONTENT , "해당 검색어에 해당하는 영화가 없습니다"),

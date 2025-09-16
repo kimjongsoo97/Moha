@@ -1,4 +1,4 @@
-package com.server.moha.movie.dto;
+package com.server.moha.movies.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class MovieListDTO {
+public class TopRatedDTO {
     private long movieId;
     private String title;
     private String originalTitle;

@@ -1,7 +1,8 @@
-package com.server.moha.movie.repository;
+package com.server.moha.movies.repository;
 
-import com.server.moha.movie.dto.MovieListDTO;
-import com.server.moha.movie.entity.Movie;
+import com.server.moha.movies.dto.MovieListDTO;
+import com.server.moha.movies.dto.TopRatedDTO;
+import com.server.moha.movies.entity.Movie;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,13 +10,22 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface MovieRepository extends JpaRepository<Movie,Long> {
-    @Query("SELECT m FROM Movie m ORDER BY RANDOM()")
-    Page<Movie> findAllRandomly(Pageable pageable);
+
+    // 랜덤하게 뿌리기 (장르 포함)
+    // 두단계 조회
+    // 1단계: 랜덤 영화 ID만 가져오기 (빠름)
+    @Query("SELECT m.movieId FROM Movie m WHERE m.overview IS NOT NULL ORDER BY RANDOM()")
+    Page<Long> findRandomMovieIds(Pageable pageable);
+
+    // 2단계: 해당 ID들의 영화+장르 정보 가져오기
+    @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId IN :movieIds")
+    List<Movie> findMoviesWithGenresByIds(@Param("movieIds") List<Long> movieIds);
 
     // 장르와 함께 영화 조회 (성능 최적화)
     @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId = :movieId")
@@ -23,30 +33,37 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
 
     //일일 기준 찜 많은 순으로 보기
     //기간 추가 시, 조건 추가하면 됨, wishlist애서 movieId로 수정 시 그 부분 변경필요
+    // Repository
     @Query("""
-            SELECT new com.server.moha.movie.dto.MovieListDTO(
-                m.movieId,
-                m.title,
-                m.originalTitle,
-                m.adult,
-                m.releaseDate,
-                m.countries,
-                m.posterPath
-            )
-            FROM Movie m 
-            WHERE m.movieId IN (
-                SELECT w.id.movieId 
-                FROM Wishlist w 
-                GROUP BY w.id.movieId 
-                ORDER BY COUNT(w.id.movieId) DESC
-            )
-            ORDER BY (
-                SELECT COUNT(w2.id.movieId) 
-                FROM Wishlist w2 
-                WHERE w2.id.movieId = m.movieId
-            ) DESC
-            """)
-    Page<MovieListDTO> findTopMoviesByWishlistCount(Pageable pageable);
+           SELECT m
+           FROM Movie m
+           JOIN Wishlist w ON w.id.movieId = m.movieId
+           WHERE w.createdAt >= :startDate
+           GROUP BY m
+           ORDER BY COUNT(w.id.movieId) DESC
+        """)
+    Page<Movie> findTopMoviesByWishlistCountWithinPeriod(
+            @Param("startDate") OffsetDateTime startDate,
+            Pageable pageable
+    );
+
+
+
+//레이팅 많은 순 조회
+@Query("""
+           SELECT m
+           FROM Movie m
+           JOIN UserRating ur ON ur.userRatingId.movieId = m.movieId
+           WHERE ur.createdAt >= :startDate
+           GROUP BY m
+           ORDER BY COUNT(ur.userRatingId.movieId) DESC
+        """)
+Page<Movie> findTopMoviesByRatingCountWithinPeriod(
+        @Param("startDate") OffsetDateTime startDate,
+        Pageable pageable
+);
+
+
 
 
 // PostgreSQL용 네이티브 쿼리 (실제 테이블 구조에 맞게 수정)
