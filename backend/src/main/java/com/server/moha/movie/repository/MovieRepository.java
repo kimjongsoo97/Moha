@@ -14,8 +14,16 @@ import java.util.Optional;
 
 @Repository
 public interface MovieRepository extends JpaRepository<Movie,Long> {
-    @Query("SELECT m FROM Movie m ORDER BY RANDOM()")
-    Page<Movie> findAllRandomly(Pageable pageable);
+
+    //랜덤하게 뿌리기 (장르 포함)
+    // 방법 1: 두 단계 조회 (가장 권장)
+    // 1단계: 랜덤 영화 ID만 가져오기 (빠름)
+    @Query("SELECT m.movieId FROM Movie m WHERE m.overview IS NOT NULL ORDER BY RANDOM()")
+    Page<Long> findRandomMovieIds(Pageable pageable);
+
+    // 2단계: 해당 ID들의 영화+장르 정보 가져오기
+    @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId IN :movieIds")
+    List<Movie> findMoviesWithGenresByIds(@Param("movieIds") List<Long> movieIds);
 
     // 장르와 함께 영화 조회 (성능 최적화)
     @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId = :movieId")
@@ -24,7 +32,7 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
     //일일 기준 찜 많은 순으로 보기
     //기간 추가 시, 조건 추가하면 됨, wishlist애서 movieId로 수정 시 그 부분 변경필요
     @Query("""
-            SELECT new com.server.moha.movie.dto.MovieListDTO(
+            SELECT (
                 m.movieId,
                 m.title,
                 m.originalTitle,

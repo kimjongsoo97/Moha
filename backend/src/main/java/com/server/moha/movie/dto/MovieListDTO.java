@@ -20,4 +20,6 @@ public class MovieListDTO {
     private String[] countries;
     //포스터
     private String posterPath;
+    //장르
+    private String[] genres;
 }
