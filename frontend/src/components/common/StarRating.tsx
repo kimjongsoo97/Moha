@@ -22,41 +22,51 @@ export default function StarRating({
     "3xl": "text-6xl",
   };
 
-  const handleStarClick = (index: number) => {
+  const handleStarClick = (index: number, half: boolean) => {
     if (readonly || !onRatingChange) return;
-    const newRating = index + 0.5;
+    const newRating = half ? index + 0.5 : index + 1;
     onRatingChange(rating === newRating ? 0 : newRating);
   };
 
   const renderStar = (index: number) => {
     const starValue = index + 1;
-    const isHalf = rating >= index + 0.5 && rating < starValue;
     const isFull = rating >= starValue;
+    const isHalf = rating >= index + 0.5 && rating < starValue;
 
     return (
-      <button
-        key={index}
-        onClick={() => handleStarClick(index)}
-        disabled={readonly}
-        className={`relative ${sizeClasses[size]} ${
-          readonly ? "" : "cursor-pointer hover:text-red-500"
-        } flex items-center justify-center`}
-      >
-        {/* 회색 기본 별 */}
+      <div key={index} className={`relative flex ${sizeClasses[size]}`}>
+        {/* 회색 별 배경 */}
         <i className="ri-star-fill text-custom-lightgray"></i>
 
-        {/* 빨간 전체 별 */}
-        {isFull && (
-          <i className="ri-star-fill text-custom-red absolute inset-0"></i>
+        {/* 빨간 별 */}
+        {(isFull || isHalf) && (
+          <div
+            className={`absolute top-0 left-0 h-full ${
+              isHalf ? "w-1/2 overflow-hidden" : "w-full"
+            }`}
+          >
+            <i className="ri-star-fill text-red-500"></i>
+          </div>
         )}
 
-        {/* 빨간 반쪽 별 */}
-        {isHalf && (
-          <span className="absolute inset-0 w-1/2 overflow-hidden">
-            <i className="ri-star-fill text-red-500"></i>
-          </span>
+        {/* 클릭 영역 */}
+        {!readonly && onRatingChange && (
+          <>
+            {/* 왼쪽 반 영역 클릭 */}
+            <button
+              type="button"
+              onClick={() => handleStarClick(index, true)}
+              className="absolute top-0 left-0 w-1/2 h-full opacity-0 cursor-pointer"
+            />
+            {/* 오른쪽 반 영역 클릭 */}
+            <button
+              type="button"
+              onClick={() => handleStarClick(index, false)}
+              className="absolute top-0 right-0 w-1/2 h-full opacity-0 cursor-pointer"
+            />
+          </>
         )}
-      </button>
+      </div>
     );
   };
 
