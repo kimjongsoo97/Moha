@@ -1,6 +1,7 @@
-package com.server.moha.users.entity;
+package com.server.moha.profiles.entity;
 
 import com.server.moha.common.jpa.BaseTimeEntity;
+import com.server.moha.users.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;

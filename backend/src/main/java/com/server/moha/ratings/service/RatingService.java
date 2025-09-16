@@ -14,7 +14,7 @@ import com.server.moha.ratings.entity.UserRating;
 import com.server.moha.ratings.entity.UserRatingId;
 import com.server.moha.ratings.repository.RatingPageRow;
 import com.server.moha.ratings.repository.UserRatingRepository;
-import com.server.moha.users.service.UserProfileService;
+import com.server.moha.profiles.service.ProfileService;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,7 @@ import java.util.Optional;
 public class RatingService {
     private final UserRatingRepository userRatingRepository;
     private final MovieRepository movieRepository;
-    private final UserProfileService userProfileService;
+    private final ProfileService profileService;
     private final EntityManager em;
     private final ImageUrlService imageUrlService;
 
@@ -123,7 +123,7 @@ public class RatingService {
         }
 
         em.flush();
-        userProfileService.onRatingChanged(userId);
+        profileService.onRatingChanged(userId);
 
         Double currentRating = (action == RatingAction.DELETED)
                 ? null
