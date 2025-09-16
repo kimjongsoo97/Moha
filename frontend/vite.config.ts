@@ -78,6 +78,13 @@ export default defineConfig({
   server: {
     port: 3000,
     host: '0.0.0.0',
+    //여기도 주석
+    proxy:{
+      '/codes':{
+        target:'https://j13a105.p.ssafy.io/api-dev',
+        changeOrigin:true,
+      }
+    }
   },
   
 })
