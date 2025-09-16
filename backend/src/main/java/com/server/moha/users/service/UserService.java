@@ -2,9 +2,12 @@ package com.server.moha.users.service;
 
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
-import com.server.moha.users.dto.*;
-import com.server.moha.users.entity.UserProfile;
-import com.server.moha.users.repository.UserProfileRepository;
+import com.server.moha.profiles.entity.UserProfile;
+import com.server.moha.profiles.repository.UserProfileRepository;
+import com.server.moha.users.dto.ChangePasswordRequest;
+import com.server.moha.users.dto.MyInfoPatchRequest;
+import com.server.moha.users.dto.MyInfoResponse;
+import com.server.moha.users.dto.SignupDTO;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;

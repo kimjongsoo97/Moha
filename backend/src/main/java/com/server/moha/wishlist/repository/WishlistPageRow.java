@@ -1,7 +1,7 @@
 package com.server.moha.wishlist.repository;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 
 public interface WishlistPageRow {
     Long getMovieId();
@@ -9,7 +9,7 @@ public interface WishlistPageRow {
     String getOriginalTitle();
     String getPosterPath();
     Boolean getAdult();
-    OffsetDateTime getCreatedAt();
+    Instant getCreatedAt();
     String[] getGenres();
     String[] getCountries();// m.origin_country (text[])
     LocalDate getReleaseDate(); // m.release_date
