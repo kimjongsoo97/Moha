@@ -218,11 +218,31 @@ public class MovieService {
         // 유저 Rating 조회
         UserRatingId ratingId = new UserRatingId(userId, movieId);
         userRatingRepository.findByUserRatingId(ratingId)
-                .ifPresent(r -> dto.setUserRating(r.getRating().intValue()));
+                .ifPresent(r -> dto.setUserRating(r.getRating() / 2.0));
 
         // 유저 Wishlist 여부
         boolean wishlisted = wishlistRepository.existsById(new WishlistId(userId, movieId));
         dto.setWishlisted(wishlisted);
+        // 유사 영화 추가 (상위 10개)
+        try {
+            List<Object[]> similarMoviesRaw =
+                    movieRepository.findTop10SimilarMoviesNative(movieId);
+
+            List<SimilarMovieDto> similarMovies = similarMoviesRaw.stream()
+                    .map(row -> new SimilarMovieDto(
+                            ((Number) row[0]).longValue(),     // tmdb_movie_id
+                            (String) row[1],                   // title
+                            (String) row[2],                   // original_title
+                            imageUrlService.poster((String) row[3]), // poster_path
+                            ((Number) row[4]).doubleValue()    // similarity_score
+                    ))
+                    .collect(Collectors.toList());
+
+            dto.setSimilarMovies(similarMovies);
+        } catch (Exception e) {
+            dto.setSimilarMovies(new ArrayList<>());
+            log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
+        }
 
         return dto;
     }

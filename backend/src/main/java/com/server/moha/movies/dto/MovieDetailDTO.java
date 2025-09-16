@@ -35,7 +35,7 @@ public class MovieDetailDTO {
     private List<SimilarMovieDto> similarMovies;
 
     // 로그인 유저 관련 필드 (nullable)
-    private Integer userRating;
+    private Double userRating;
     private boolean wishlisted;
 
 }
