@@ -50,11 +50,7 @@ async def update_user_profile(
         HTTPException: 프로필 업데이트 중 오류 발생
     """
     try:
-        success = await user_service.update_user_profile(request)
-        
-        if not success:
-            raise HTTPException(status_code=500, detail="프로필 업데이트에 실패했습니다.")
-            
-        return {"message": "사용자 프로필이 업데이트되었습니다."}
+        new_profile = await user_service.update_user_profile(request)
+        return new_profile
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"프로필 업데이트 중 오류 발생: {str(e)}")

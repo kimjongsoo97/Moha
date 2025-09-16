@@ -5,8 +5,9 @@ from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
 from app.schemas.movie_schemas import MovieSimple, MovieRecommendResponse, MovieDetail
-from app.schemas.user_schemas import MatchingRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile
+from app.schemas.user_schemas import MatchingRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile, UserRatingDistribution
 from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
+from app.constants.genres import GENRES_MAP
 from app.core.config import GMS_HEADER, GMS_API_URL
 from typing import List
 import logging
@@ -200,27 +201,25 @@ class UserService:
         # 1. 사용자 프로필 정보를 조회합니다.
         user_id = int(request.user_id)
         user_profile = await self.user_repo.get_user_profile(user_id)
-
-        # 2. 사용자 프로필 포매팅
         user_profile_formatted = self._format_user_profile(user_profile)
-        
-        # 3. 장르 별 선호도 정보를 조회합니다.
-        user_genre = await self.user_repo.get_user_genre(user_id)
-        user_genre_formatted = self._format_user_genre(user_genre)
-        
-        # 4. 사용자 레이팅 정보를 조회합니다. -> 장르 19개중에 7개로 매핑하는 테이블 필요? -> 스파이더 차트로
+
+        # 2. 사용자 레이팅 정보를 조회합니다.
         user_ratings = await self.user_repo.get_user_ratings(user_id)
         user_ratings_formatted = self._format_user_ratings(user_ratings)
+            
+        # 3. 사용자 장르 별 선호도 정보를 조회합니다.
+        user_ratings_agg = await self.user_repo.get_user_ratings_by_genre(user_id)
+        user_ratings_agg_formatted = self._format_user_rating_aggs(user_ratings_agg)
         
-        # 5. 사용자 레이팅 분포 조회 -> cnt, avg, std? (여차하면 히스토그램으로)
+        # 4. 사용자 레이팅 분포 정보를 조회합니다.
         user_ratings_distribution = await self.user_repo.get_user_ratings_distribution(user_id)
         user_ratings_distribution_formatted = self._format_user_ratings_distribution(user_ratings_distribution)
         
-        # 6. GMS API를 활용하여 사용자 프로필 정보를 생성합니다.
+        # 5. GMS API를 활용하여 사용자 프로필 정보를 생성합니다.
         user_prompt = PROFILE_COMMENT_PROMPT_TEMPLATE.format(
             user_profile=user_profile_formatted,
-            user_genre=user_genre_formatted,
             user_ratings=user_ratings_formatted,
+            user_ratings_agg=user_ratings_agg_formatted,
             user_ratings_distribution=user_ratings_distribution_formatted)
         
         url = GMS_API_URL
@@ -234,13 +233,33 @@ class UserService:
             ],
             "response_format": {"type": "json_object"},
         }
+        
+        async with httpx.AsyncClient() as client:
+            try:
+                response = await client.post(url, headers=headers, json=data, timeout=30)
+                response.raise_for_status() 
+                response_data = response.json()
+                llm_response_content = response_data.get("choices", [{}])[0].get("message", {}).get("content", "")
+            except httpx.HTTPStatusError as exc:
+                logger.error(f"HTTP 에러: {exc.response.status_code} - {exc.response.text}")
+                llm_response_content = json.dumps({"error": "LLM API 호출 실패"})
+            except (httpx.RequestError, json.JSONDecodeError) as exc:
+                logger.error(f"요청/파싱 에러: {exc}")
+                llm_response_content = json.dumps({"error": "요청 처리 중 오류 발생"})
+                
+        try:
+            llm_data = json.loads(llm_response_content)
+        except json.JSONDecodeError:
+            logger.error(f"LLM 응답이 유효한 JSON이 아닐 경우")
+            llm_data = {}
             
+        one_liner = llm_data.get("one_liner", "")
+        hashtags = llm_data.get("hashtags", [])
+        
         return UserProfileResponse(
-            user_id=request.user_id,
-            one_liner=request.one_liner,
-            hashtags=request.hashtags,
-            user_genre=request.user_genre,
-            user_ratings_distribution=user_ratings_distribution_formatted
+            one_liner=one_liner,
+            hashtags=hashtags,
+            user_genre=user_ratings_agg_formatted
         )
         
     # ================================ #
@@ -250,4 +269,22 @@ class UserService:
         """
         사용자 프로필 정보를 텍스트로 포맷팅합니다.
         """
-        return f"사용자 프로필 정보:\n{user_profile}"
+        user_profile_formatted = []
+        user_profile_formatted.append(f"온보딩 타입: {user_profile.onboarding_type}\n")
+        user_profile_formatted.append(f"한줄 소개: {user_profile.one_liner}\n")
+        hashtags_json = json.dumps(user_profile.hashtags or {}, ensure_ascii=False, sort_keys=True)
+        user_profile_formatted.append(f"해시태그(JSON): {hashtags_json}\n")
+        user_profile_formatted = "\n".join(user_profile_formatted)
+        return f"사용자 프로필 정보:\n{user_profile_formatted}"
+      
+    def _format_user_ratings_distribution(self, rating_distribution: UserRatingDistribution) -> str:
+        """
+        사용자 레이팅 분포를 텍스트로 포맷팅합니다.
+        """
+        rating_distribution_formatted = []
+        for rating_info in rating_distribution:
+            rating = rating_info.rating
+            count = rating_info.count
+            rating_distribution_formatted.append(f"레이팅: {rating}, 개수: {count}")
+        rating_distribution_formatted = "\n".join(rating_distribution_formatted)
+        return f"사용자 레이팅 분포:\n{rating_distribution_formatted}"
