@@ -106,8 +106,5 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
     """, nativeQuery = true)
     List<Object[]> findTop10SimilarMoviesNative(@Param("movieId") Long movieId);
 
-
-
-
-
+    boolean existsByMovieId(Long movieId);
 }
