@@ -38,6 +38,12 @@ app:
         poster: "/static/images/poster-default.jpg"
         backdrop: "/static/images/backdrop-default.jpg"
 
+level:
+  start: 12
+  linear: 6.5
+  quad: 1.5
+  max-level: 30
+
 management:
   endpoints:
     web:
