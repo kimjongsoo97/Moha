@@ -66,7 +66,7 @@ const routes: RouteObject[] = [
           { index: true, element: <Matching /> },
           { path: "input/:userEmail", element: <MatchingInputPage /> },
           { path: "profile", element: <MatchingProfile /> },
-          { path: "result", element: <MatchingResult /> },
+          { path: "result", element: <MatchingResult /> }, 
         ],
       },
 

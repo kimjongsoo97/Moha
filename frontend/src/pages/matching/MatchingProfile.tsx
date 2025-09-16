@@ -5,6 +5,8 @@ import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
+import BottomNavigation from '../../components/layout/BottomNavigation';
+import Footer from '../../components/layout/Footer';
 
 interface UserProfile {
   nickname: string;
@@ -249,7 +251,7 @@ export default function MatchingProfile() {
 
         {/* 궁합 보기 버튼을 리스트 위쪽에 sticky */}
         {/* 궁합 보기 버튼 */}
-        <div className="sticky bottom-20 z-40 py-4 flex justify-center">
+        <div className="sticky bottom-20 z-40 px-4 py-4 flex justify-center">
           <Button
             onClick={() =>
               userEmail && navigate(`/matching/input/${userEmail}`)

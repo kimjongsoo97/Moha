@@ -13,7 +13,7 @@ export default function MatchingInputPage() {
   const handleCompatibilityCheck = () => {
     if (userEmail) {
       // Navigate to MatchingProfile, passing friend's email and input value
-      navigate(`/matching/profile?user=${encodeURIComponent(userEmail)}&info=${encodeURIComponent(inputValue)}`);
+      navigate(`/matching/result?user=${encodeURIComponent(userEmail)}&info=${encodeURIComponent(inputValue)}`);
     }
   };
 

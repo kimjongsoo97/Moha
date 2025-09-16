@@ -23,12 +23,12 @@ export default function GenreSection({ bestGenres, worstGenres, className = '' }
   return (
     <div className={`grid grid-cols-2 gap-4 ${className}`}>
       <GenreCard
-        title="Best 장르"
+        title="Best"
         genres={bestGenres}
         type="best"
       />
       <GenreCard
-        title="Worst 장르"
+        title="Worst"
         genres={worstGenres}
         type="worst"
       />
