@@ -7,6 +7,10 @@ import com.server.moha.movies.dto.*;
 import com.server.moha.movies.entity.Genre;
 import com.server.moha.movies.entity.Movie; // Movie 엔티티 import 필요
 import com.server.moha.movies.repository.MovieRepository;
+import com.server.moha.ratings.entity.UserRatingId;
+import com.server.moha.ratings.repository.UserRatingRepository;
+import com.server.moha.wishlist.entity.WishlistId;
+import com.server.moha.wishlist.repository.WishlistRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -31,6 +35,8 @@ public class MovieService {
     private final MovieRepository movieRepository;
 //    private final GenreRepository genreRepository;
     private final ImageUrlService imageUrlService;
+    private final UserRatingRepository userRatingRepository;
+    private final WishlistRepository wishlistRepository;
     //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 20개
     private static final int FIXED_PAGE_SIZE = 20;
     private static final int MIN_SEARCH_LENGTH = 2;
@@ -125,7 +131,7 @@ public class MovieService {
 
 
     // 영화 상세 정보 조회 (장르 포함)
-// 비회원 기준
+    // 비회원 기준
     @Transactional(readOnly = true)
     public MovieDetailDTO getMovieDetail(Long movieId) {
         Movie movie = movieRepository.findByMovieIdWithGenres(movieId)
@@ -187,10 +193,41 @@ public class MovieService {
         return dto;
     }
 
+    //상세보기 로그인 한 유저기준
+    @Transactional(readOnly = true)
+    public MovieDetailDTO getMovieDetailWithUserInfo(Long userId, Long movieId) {
+        // 영화 + 장르
+        Movie movie = movieRepository.findByMovieIdWithGenres(movieId)
+                .orElseThrow(() -> new CustomException(ErrorCode.MOVIE_NOT_FOUND));
 
-    //회원기준은 레이팅과 위시리스트가 모두 구현된 이후 추가 예정
+        MovieDetailDTO dto = new MovieDetailDTO();
+        dto.setMovieId(movie.getMovieId());
+        dto.setTitle(movie.getTitle());
+        dto.setOriginalTitle(movie.getOriginalTitle());
+        dto.setAdult(movie.getAdult());
+        dto.setReleaseDate(movie.getReleaseDate());
+        dto.setCountries(movie.getCountries());
+        dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
+        dto.setBackdropPath(imageUrlService.backdrop(movie.getBackdropPath()));
+        dto.setGenres(
+                movie.getGenres().stream()
+                        .map(Genre::getGenreName)
+                        .toArray(String[]::new)
+        );
 
-    
+        // 유저 Rating 조회
+        UserRatingId ratingId = new UserRatingId(userId, movieId);
+        userRatingRepository.findByUserRatingId(ratingId)
+                .ifPresent(r -> dto.setUserRating(r.getRating().intValue()));
+
+        // 유저 Wishlist 여부
+        boolean wishlisted = wishlistRepository.existsById(new WishlistId(userId, movieId));
+        dto.setWishlisted(wishlisted);
+
+        return dto;
+    }
+
+
     //레이팅 많은 순
     public Page<TopRatedDTO> getTopRatedMovies(int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);

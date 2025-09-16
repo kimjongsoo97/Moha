@@ -39,8 +39,12 @@ public class MovieController {
 
     //detail 페이지
     @GetMapping("/detail/{movieId}")
-    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@PathVariable Long movieId) {
-        MovieDetailDTO detail =  movieService.getMovieDetail(movieId);
+    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@PathVariable Long movieId,@AuthenticationPrincipal AuthPrincipal me) {
+        Long userId = (me != null) ? me.getUserId() : null;
+
+        MovieDetailDTO detail =  (userId != null)
+                ?movieService.getMovieDetailWithUserInfo(userId, movieId)
+                :movieService.getMovieDetail(movieId);
         return ApiResponseDTO.success(detail);
     }
 
