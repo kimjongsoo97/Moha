@@ -95,11 +95,17 @@ const filteredMovies = movies.filter(movie => {
   return (
     <div className="min-h-screen bg-white pt-16">
       <PageHeader title="검색" />
-      <SearchBar
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        clearSearch={clearSearch}
-      />
+      <div className="bg-white z-40 mt-4">
+        <div className="max-w-lg mx-auto px-4 py-3">
+          <SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onSearch={() => {}}
+            onClear={clearSearch}
+            placeholder="영화 제목을 검색해보세요"
+          />
+        </div>
+      </div>
 
       {/* 장르 필터 */}
       <FilterBar

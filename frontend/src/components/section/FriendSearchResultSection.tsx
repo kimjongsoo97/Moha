@@ -43,7 +43,7 @@ export default function FriendSearchResultSection({
   className = ''
 }: FriendSearchResultSectionProps) {
   return (
-    <div className={`mb-8 ${className}`}>
+    <div className={`my-8 ${className}`}>
       {searchResult && (
         <FriendSimpleProfile
           user={searchResult}
