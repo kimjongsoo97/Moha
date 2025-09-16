@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -143,4 +144,6 @@ Page<Movie> findTopMoviesByRatingCountWithinPeriod(
     List<Object[]> findTop10SimilarMoviesNative(@Param("movieId") Long movieId);
 
     boolean existsByMovieId(Long movieId);
+
+    List<Movie> findAllByMovieIdIn(Collection<Long> movieId);
 }
