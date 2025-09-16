@@ -206,28 +206,30 @@ export default function Home() {
   const handlePreferenceTest = () => {
     navigate("/test/preview");
   };
-  
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section with Image */}
       <div className="flex justify-center py-2 px-4">
-        <div className="relative w-full max-w-md bg-custom-sky rounded-lg  flex justify-center aspect-[8/7] items-center">
+        <div className="relative w-full max-w-md min-w-[260px] bg-custom-sky rounded-lg  flex justify-center aspect-[8/7] items-center">
           <img
-      src={mohaMainImage}
-      alt="Moha Main"
-      className="w-full h-full object-cover rounded-lg"
-    />
+            src={mohaMainImage}
+            alt="Moha Main"
+            className="w-full h-full object-cover rounded-lg"
+          />
           <div className="absolute bottom-2 left-2 text-white text-sm px-3 py-1">
             취향과 상황을 분석해
             <br />
-            <span className="font-bold">나에게 딱 맞는 <br/> 영화 추천</span> 받기
+            <span className="font-bold">
+              나에게 딱 맞는 <br /> 영화 추천
+            </span>{" "}
+            받기
           </div>
         </div>
       </div>
 
       {/* 메인 콘텐츠 */}
       <div className="max-w-4xl mx-auto px-4 py-8">
-
         {/* 취향 검사 버튼 */}
         <div className="text-center mb-12">
           <Button
@@ -239,9 +241,21 @@ export default function Home() {
         </div>
 
         {/* 영화 리스트 섹션들 */}
-        <RowMovieSection title="인기 급상승 영화" movies={weeklyRankingMovies} onMovieClick={handleMovieClick} />
-        <RowMovieSection title="찜 순위 " movies={upcomingMovies} onMovieClick={handleMovieClick} />
-        <RowMovieSection title="현재 상영중" movies={nowShowingMovies} onMovieClick={handleMovieClick} />
+        <RowMovieSection
+          title="인기 급상승 영화"
+          movies={weeklyRankingMovies}
+          onMovieClick={handleMovieClick}
+        />
+        <RowMovieSection
+          title="찜 순위 "
+          movies={upcomingMovies}
+          onMovieClick={handleMovieClick}
+        />
+        <RowMovieSection
+          title="현재 상영중"
+          movies={nowShowingMovies}
+          onMovieClick={handleMovieClick}
+        />
       </div>
 
       {/* Service Description Modal */}
