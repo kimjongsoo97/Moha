@@ -35,6 +35,7 @@ public class SignupDTO {
     private String onboardingType;
     private String profileUrl;
     private List<String> hashtag;
+    private String oneLiner;
 
     @AssertTrue(message = "비밀번호와 비밀번호 확인이 일치하지 않습니다.")
     public boolean isPasswordConfirmed() {

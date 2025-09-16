@@ -79,9 +79,10 @@ public class UserService {
 
         UserProfile profile = UserProfile.builder()
                 .user(user) // @MapsId: PK=FK 자동 세팅
-                .onboardingType(req.getOnboardingType())       // null OK
-                .onboardingProfileUrl(req.getProfileUrl())     // null OK
-                .hashtags(tags)                                // null이면 빈 맵
+                .onboardingType(req.getOnboardingType())
+                .onboardingProfileUrl(req.getProfileUrl())
+                .oneLiner(req.getOneLiner())
+                .hashtags(tags)
                 .build();
 
         userProfileRepository.save(profile);
