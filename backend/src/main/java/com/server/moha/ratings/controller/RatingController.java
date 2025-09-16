@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class RatingController {
     private final RatingService ratingService;
 
-    @PostMapping("/{tmdbMovieId}")
+    @PostMapping("/{movieId}")
     public ResponseEntity<ApiResponseDTO<RatingResponse>> rate(
             @PathVariable Long movieId,
             @AuthenticationPrincipal(expression = "userId") Long userId,
