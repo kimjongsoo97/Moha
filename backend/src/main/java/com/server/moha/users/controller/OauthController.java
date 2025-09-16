@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.common.security.JwtUtil;
 import com.server.moha.common.util.CookieUtil; // 추가
+import com.server.moha.users.dto.OauthSignUpDTO;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
 import com.server.moha.users.service.UserService;
@@ -19,10 +20,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -51,6 +49,8 @@ public class OauthController {
 
     @GetMapping("/google/login")
     public ResponseEntity<?> googleLogin(@RequestParam(value = "code", required = false) String code,
+                                         @RequestParam(value = "redirect", required = false) String redirectParam,
+                                         @RequestBody(required = false) OauthSignUpDTO req, // ⭐ 추가
                                          HttpServletRequest request,
                                          HttpServletResponse response) { // HttpServletResponse 추가
         try {
@@ -112,16 +112,9 @@ public class OauthController {
                     : userInfo.path("sub").asText();
 
             // 4) DB upsert (name/profile 미저장) + 닉네임 유니크 생성
-            User user = userRepository.findByEmail(email).orElseGet(() -> {
-                String uniqueNickname = userService.generateUniqueNickname();
-                User u = User.builder()
-                        .email(email)
-                        .nickname(uniqueNickname)
-                        .oauthProvider("GOOGLE")
-                        .providerUid(providerUid)
-                        .build();
-                return userRepository.save(u);
-            });
+            User user = userRepository.findByEmail(email).orElseGet(() ->
+                    userService.createOauthUserWithProfile(email, "GOOGLE", providerUid, req)
+            );
 
             if (user.getProviderUid() == null) {
                 user.setProviderUid(providerUid);
@@ -141,20 +134,27 @@ public class OauthController {
                     jwtUtil.getAccessValiditySeconds()
             ).toString());
 
-            // 응답 바디에는 사용자 정보만 포함
-            Map<String, Object> body = new HashMap<>();
-            Map<String, Object> userBrief = new HashMap<>();
-            userBrief.put("userId", user.getUserId());
-            userBrief.put("email", user.getEmail());
-            userBrief.put("nickname", user.getNickname());
-            body.put("user", userBrief);
+            // 모드 결정: redirect 파라미터가 "false"면 Auth처럼 JSON 응답, 그 외엔 리다이렉트
+            boolean doRedirect = redirectParam == null || !"false".equalsIgnoreCase(redirectParam);
 
-            // 응답 바디에다가 ApiResponseDTO 로 전부다 처리하고 싶지만, 구글 로그인의 경우 리다이렉트가 필수라 불가능
-            // 로그인 성공 후 프론트엔드로 리다이렉트
+            if (!doRedirect) {
+                Map<String, Object> body = new HashMap<>();
+                Map<String, Object> userInfoMap = new HashMap<>();
+                userInfoMap.put("userId", user.getUserId());
+                userInfoMap.put("email", user.getEmail());
+                userInfoMap.put("nickname", user.getNickname());
+
+                // AuthController처럼 token + expiresIn + userInfo로 반환
+                body.put("token", jwt);
+                body.put("expiresIn", jwtUtil.getAccessValiditySeconds());
+                body.put("userInfo", userInfoMap);
+
+                return ResponseEntity.ok(ApiResponseDTO.success(body));
+            }
+
+            // 기본은 프론트로 리다이렉트
             URI frontendRedirect = URI.create("http://localhost:3000/v1/oauth/callback?success=true");
-            return ResponseEntity.status(HttpStatus.FOUND)
-                    .location(frontendRedirect)
-                    .build();
+            return ResponseEntity.status(HttpStatus.FOUND).location(frontendRedirect).build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponseDTO.fail("구글 로그인 중 오류가 발생했습니다: " + e.getMessage()));
