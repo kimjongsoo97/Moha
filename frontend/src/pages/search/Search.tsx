@@ -5,7 +5,7 @@ import FilterBar from '../../components/section/FilterBar';
 import PageHeader from '../../components/layout/PageHeader';
 import SearchBar from '../../components/common/SearchBar';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { getMovieList } from '@/apis/movieApi'; // API 함수 import
+import { getMovieList,getSearch} from '@/apis/movieApi'; // 
 
 export default function Search() {
   const navigate = useNavigate();
@@ -21,34 +21,40 @@ export default function Search() {
     '전체', '로맨스', '추리', '액션', '코미디',
     '드라마', '스릴러', 'SF', '판타지', '애니메이션'
   ];
-
-  // 서버에서 영화 리스트 가져오기
-  useEffect(() => {
+useEffect(() => {
+  const delayDebounce = setTimeout(() => {
     async function fetchMovies() {
       setLoading(true);
       try {
-        const res = await getMovieList();
+        let res;
+        if (searchQuery.trim()) {
+          res = await getSearch(searchQuery, 0);
+        } else {
+          res = await getMovieList();
+        }
+
         if (res.data.success) {
-          setMovies(res.data.data.content);
+          setMovies(res.data.data.content || []);
         }
       } catch (e) {
-        console.error('영화 리스트 불러오기 실패:', e);
+        console.error("영화 리스트 불러오기 실패:", e);
       } finally {
         setLoading(false);
       }
     }
+
     fetchMovies();
-  }, []);
+  }, 500); 
 
-  // 검색 + 장르 필터
-  const filteredMovies = movies.filter(movie => {
-    const matchTitle = movie.title.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchGenre =
-      selectedGenres.includes('전체') ||
-      selectedGenres.some(g => (movie.genres || []).includes(g));
-    return matchTitle && matchGenre;
-  });
+  return () => clearTimeout(delayDebounce); 
+}, [searchQuery]);
 
+const filteredMovies = movies.filter(movie => {
+  return (
+    selectedGenres.includes("전체") ||
+    selectedGenres.some(g => (movie.genres || []).includes(g))
+  );
+});
   const handleGenreClick = (genre: string) => {
     if (genre === '전체') {
       setSelectedGenres(['전체']);
