@@ -50,7 +50,7 @@ public class SecurityConfig {
                             "/v1/auth/login",
                             "/v1/auth/nickname",
                             "/v1/oauth/**",
-                            "/v1/onboarding/download-url",
+                            "/v1/onboarding",
                             "/actuator/health",
                             "/error",
                             "/favicon.ico",

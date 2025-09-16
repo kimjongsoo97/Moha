@@ -51,7 +51,7 @@ public class AuthController {
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@AuthenticationPrincipal AuthPrincipal me, HttpServletResponse res) {
-        res.addCookie(CookieUtil.expireAccessTokenCookie());
+        res.addHeader(HttpHeaders.SET_COOKIE, CookieUtil.expireAccessTokenCookie().toString());
     }
 
     @GetMapping("/nickname")

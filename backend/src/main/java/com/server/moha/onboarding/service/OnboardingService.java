@@ -3,12 +3,13 @@ package com.server.moha.onboarding.service;
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.onboarding.dto.OnboardingCreateRequest;
+import com.server.moha.onboarding.dto.OnboardingEntryResponse;
 import com.server.moha.onboarding.dto.OnboardingUpdateRequest;
-import com.server.moha.onboarding.entity.UserProfile;
-import com.server.moha.onboarding.repository.UserProfileRepository;
+import com.server.moha.users.entity.UserProfile;
+import com.server.moha.users.repository.UserProfileRepository;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -23,26 +24,39 @@ public class OnboardingService {
     private final UserProfileRepository userProfileRepository;
 
 
+    @Transactional(readOnly = true)
+    public OnboardingEntryResponse getEntryStatus(Long userId) {
+        if (userId == null) {
+            return OnboardingEntryResponse.builder().status("GUEST").build();
+        }
+
+        return userProfileRepository.findById(userId)
+                .filter(p -> p.getHashtags() != null && !p.getHashtags().isEmpty())
+                .map(p -> OnboardingEntryResponse.builder().status("UPDATE").build())
+                .orElseGet(() -> OnboardingEntryResponse.builder().status("CREATE").build());
+    }
+
+
+
     @Transactional
     public void createMyResult(Long userId, OnboardingCreateRequest req) {
         // 유저 확인
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // 중복 방지
-        if (userProfileRepository.existsById(userId)) {
-            throw new CustomException(ErrorCode.ONBOARDING_ALREADY_EXISTS);
+        // 존재 여부로 막지 말고, 있으면 불러와서 채우는 upsert 형태
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseGet(() -> UserProfile.builder().user(user).build());
+
+
+        if (req.getType() != null) profile.setOnboardingType(req.getType());
+        if (req.getProfileUrl() != null) profile.setOnboardingProfileUrl(req.getProfileUrl());
+        if (req.getOneLiner() != null) profile.setOneLiner(req.getOneLiner());
+
+        boolean empty = profile.getHashtags() == null || profile.getHashtags().isEmpty();
+        if (empty && req.getHashtag() != null && !req.getHashtag().isEmpty()) {
+            profile.setHashtags(toTrueMap(req.getHashtag()));
         }
-
-        // hashtag[] -> {"키": true}
-        Map<String, Boolean> tags = toTrueMap(req.getHashtag());
-
-        UserProfile profile = UserProfile.builder()
-                .user(user) // @MapsId: PK=FK 자동 세팅
-                .onboardingType(req.getType())
-                .onboardingProfileUrl(req.getProfileUrl())
-                .hashtags(tags)
-                .build();
 
         userProfileRepository.save(profile);
     }

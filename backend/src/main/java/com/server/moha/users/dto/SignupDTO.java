@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -29,6 +31,11 @@ public class SignupDTO {
             message = "닉네임은 2~12자의 한글, 영어, 숫자만 사용할 수 있습니다."
     )
     private String nickname;
+
+    private String onboardingType;
+    private String profileUrl;
+    private List<String> hashtag;
+    private String oneLiner;
 
     @AssertTrue(message = "비밀번호와 비밀번호 확인이 일치하지 않습니다.")
     public boolean isPasswordConfirmed() {
