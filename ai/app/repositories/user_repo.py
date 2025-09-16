@@ -5,7 +5,7 @@ from sqlalchemy import select
 from typing import List
 from app.models.user_models import AppUserRating
 from app.models.movie_models import MoviesMovies
-from app.schemas.user_schemas import UserRating
+from app.schemas.user_schemas import UserRating, UserRatingAgg
 
 class UserRepository:
     """
@@ -44,35 +44,43 @@ class UserRepository:
                 rating=5,
             ),
         ]
-        
-        stmt = (
-            select(
-                AppUserRating.user_id,
-                AppUserRating.tmdb_movie_id,
-                AppUserRating.rating,
-                MoviesMovies.title,
-                MoviesMovies.poster_path
-            )
-            .join(
-                MoviesMovies,
-                AppUserRating.tmdb_movie_id == MoviesMovies.tmdb_movie_id
-            )
-            .where(AppUserRating.user_id == user_id)
-        )
-        
-        result = await self.db.execute(stmt)
-        rows = result.fetchall()
+    
+    async def get_user_ratings_by_genre(self, user_id: int) -> List[UserRatingAgg]:
+        """
+        사용자의 장르별 평점 통계를 조회합니다.
 
-        # 결과를 UserRating 스키마 리스트로 변환
-        ratings_and_movies = [
-            UserRating(
-                user_id=row.user_id,
-                tmdb_movie_id=row.tmdb_movie_id,
-                rating=row.rating,
-                title=row.title, # 스키마에 없는 필드지만, 다음 로직에서 사용될 수 있어 임시로 포함
-                poster_path=row.poster_path # 스키마에 없는 필드지만, 다음 로직에서 사용될 수 있어 임시로 포함
+        Args:
+            user_id (int): 조회할 사용자의 ID
+
+        Returns:
+            List[UserRatingAgg]: 장르별 평균 평점과 평점 개수 리스트
+        """
+        from sqlalchemy import text
+        
+        
+        query = text("""
+            SELECT 
+                mg.tmdb_genre_id,
+                mg.genre_name,
+                AVG(ur.rating) as avg_rating,
+                COUNT(ur.rating) as rating_count
+            FROM app.user_rating ur
+            JOIN movies.movie_genres mmg ON ur.tmdb_movie_id = mmg.tmdb_movie_id
+            JOIN movies.genres mg ON mmg.tmdb_genre_id = mg.tmdb_genre_id
+            WHERE ur.user_id = :user_id
+            GROUP BY mg.tmdb_genre_id, mg.genre_name
+            ORDER BY AVG(ur.rating) DESC
+        """)
+        
+        result = await self.db.execute(query, {"user_id": user_id})
+        rows = result.fetchall()
+        
+        return [
+            UserRatingAgg(
+                genre_id=row.tmdb_genre_id,
+                genre_name=row.genre_name,
+                avg_rating=float(row.avg_rating),
+                rating_count=row.rating_count
             )
             for row in rows
         ]
-
-        return ratings_and_movies
