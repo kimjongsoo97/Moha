@@ -1,6 +1,6 @@
-package com.server.moha.movie.repository;
+package com.server.moha.movies.repository;
 
-import com.server.moha.movie.entity.Genre;
+import com.server.moha.movies.entity.Genre;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

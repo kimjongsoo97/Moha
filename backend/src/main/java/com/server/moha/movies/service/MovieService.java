@@ -1,13 +1,12 @@
-package com.server.moha.movie.service;
+package com.server.moha.movies.service;
 
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.service.ImageUrlService;
-import com.server.moha.movie.dto.*;
-import com.server.moha.movie.entity.Genre;
-import com.server.moha.movie.entity.Movie; // Movie 엔티티 import 필요
-import com.server.moha.movie.repository.GenreRepository;
-import com.server.moha.movie.repository.MovieRepository;
+import com.server.moha.movies.dto.*;
+import com.server.moha.movies.entity.Genre;
+import com.server.moha.movies.entity.Movie; // Movie 엔티티 import 필요
+import com.server.moha.movies.repository.MovieRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -17,8 +16,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Date;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -159,14 +159,46 @@ public class MovieService {
 
     
     //레이팅 많은 순
+    public Page<TopRatedDTO> getTopRatedMovies(int page) {
+        Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
+        OffsetDateTime twoWeeksAgo = OffsetDateTime.now().minusWeeks(2);
+        Page<Movie> movies = movieRepository.findTopMoviesByRatingCountWithinPeriod(twoWeeksAgo, pageable);
 
+        return movies.map(movie -> {
+            TopRatedDTO dto = new TopRatedDTO();
+            dto.setMovieId(movie.getMovieId());
+            dto.setTitle(movie.getTitle());
+            dto.setOriginalTitle(movie.getOriginalTitle());
+            dto.setAdult(movie.getAdult());
+            dto.setReleaseDate(movie.getReleaseDate());
+            dto.setCountries(movie.getCountries());
+            dto.setPosterPath(imageUrlService.poster(movie.getPosterPath())); // 여기서 prefix 붙이기
+            return dto;
+        });
+    }
 
 
     //찜 많은순
-    public Page<MovieListDTO> getTopWishlistMovies(int page) {
+    // Service
+    public Page<TopRatedDTO> getTopWishlistMoviesLastTwoWeeks(int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
-        return movieRepository.findTopMoviesByWishlistCount(pageable);
+        OffsetDateTime twoWeeksAgo = OffsetDateTime.now().minusWeeks(2);
+
+        Page<Movie> movies = movieRepository.findTopMoviesByWishlistCountWithinPeriod(twoWeeksAgo, pageable);
+
+        return movies.map(movie -> {
+            TopRatedDTO dto = new TopRatedDTO();
+            dto.setMovieId(movie.getMovieId());
+            dto.setTitle(movie.getTitle());
+            dto.setOriginalTitle(movie.getOriginalTitle());
+            dto.setAdult(movie.getAdult());
+            dto.setReleaseDate(movie.getReleaseDate());
+            dto.setCountries(movie.getCountries());
+            dto.setPosterPath(imageUrlService.poster(movie.getPosterPath())); // 여기서 prefix 붙이기
+            return dto;
+        });
     }
+
 
     //검색 기능
     /**

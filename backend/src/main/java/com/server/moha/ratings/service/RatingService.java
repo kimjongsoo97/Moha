@@ -2,7 +2,7 @@ package com.server.moha.ratings.service;
 
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
-import com.server.moha.movie.repository.MovieRepository;
+import com.server.moha.movies.repository.MovieRepository;
 import com.server.moha.ratings.dto.RatingAction;
 import com.server.moha.ratings.entity.UserRating;
 import com.server.moha.ratings.entity.UserRatingId;
