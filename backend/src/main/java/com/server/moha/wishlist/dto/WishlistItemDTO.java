@@ -19,5 +19,5 @@ public class WishlistItemDTO {
 
     // null이면 JSON에서 생략됨
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    private Integer myRating;
+    private Double myRating;
 }

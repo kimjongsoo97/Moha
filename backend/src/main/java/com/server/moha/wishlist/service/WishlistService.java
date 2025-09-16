@@ -79,8 +79,9 @@ public class WishlistService {
                         .posterPath(imageUrlService.poster(r.getPosterPath()))
                         .isAdult(Boolean.TRUE.equals(r.getAdult()))
                         .genres(r.getGenres() != null ? Arrays.asList(r.getGenres()) : List.of())
-                        .countries(r.getOriginCountry() != null ? Arrays.asList(r.getOriginCountry()) : List.of())
+                        .countries(r.getCountries() != null ? Arrays.asList(r.getCountries()) : List.of())
                         .releaseDate(r.getReleaseDate())
+                        .myRating(r.getMyRating())
                         .build())
                 .toList();
 
