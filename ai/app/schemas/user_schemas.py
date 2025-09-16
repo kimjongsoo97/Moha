@@ -1,7 +1,7 @@
 # ai/app/schemas/user_schemas.py
 
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Dict
 
 class UserEmbeddingVector(BaseModel):
     """
@@ -53,6 +53,40 @@ class UserRatingAgg(BaseModel):
     genre_name: str = Field(..., alias="genreName")
     avg_rating: float = Field(..., alias="avgRating")
     rating_count: int = Field(..., alias="ratingCount")
+    
+    class Config:
+        populate_by_name = True
+        
+class UserProfileRequest(BaseModel):
+    """
+    API: api/v1/user/info
+    사용자 프로필 요청 스키마
+    """
+    user_id: str = Field(..., alias="userId")
+    
+    class Config:
+        populate_by_name = True
+
+class UserProfileResponse(BaseModel):
+    """
+    API: api/v1/user/info
+    사용자 프로필 응답 스키마
+    """
+    one_liner: str = Field(..., alias="oneLiner")
+    hashtags: List[str] = Field(..., alias="hashtags")
+    user_genre: Dict[str, float] = Field(..., alias="userGenre")
+    comment: str = Field(..., alias="comment")
+    
+    class Config:
+        populate_by_name = True
+
+class UserProfile(BaseModel):
+    """
+    사용자 프로필 정보 스키마
+    """
+    onboarding_type: str = Field(..., alias="onboardingType")
+    one_liner: str = Field(..., alias="oneLiner")
+    hashtags: List[str] = Field(..., alias="hashtags")
     
     class Config:
         populate_by_name = True

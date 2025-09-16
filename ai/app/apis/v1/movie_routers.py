@@ -12,7 +12,7 @@ router = APIRouter()
 async def get_recommend_movies(
     request: UserRecommendMovieRequest,
     movie_service: MovieService = Depends(get_movie_service)
-):
+) -> MovieRecommendResponse:
     """
     검색 코멘트를 기반으로 추천 영화 리스트를 반환합니다.
     

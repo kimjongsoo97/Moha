@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 from app.core.dependencies import get_user_service
 from app.services.user_services import UserService
-from app.schemas.user_schemas import MatchingRequest, UserProfileRequest
+from app.schemas.user_schemas import MatchingRequest, UserProfileRequest, UserProfileResponse
 from app.schemas.movie_schemas import MovieRecommendResponse
 
 router = APIRouter()
@@ -12,7 +12,7 @@ router = APIRouter()
 async def get_user_matching(
     request: MatchingRequest,
     user_service: UserService = Depends(get_user_service)
-):
+) -> MovieRecommendResponse:
     """
     두 사용자 간의 궁합을 바탕으로 추천 영화 리스트를 반환합니다.
     
@@ -32,11 +32,11 @@ async def get_user_matching(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"궁합 분석 중 오류 발생: {str(e)}")
 
-@router.post("/info")
+@router.post("/info", response_model=UserProfileResponse)
 async def update_user_profile(
     request: UserProfileRequest,
     user_service: UserService = Depends(get_user_service)
-):
+) -> UserProfileResponse:
     """
     사용자의 프로필 정보를 업데이트합니다.
     
@@ -45,7 +45,7 @@ async def update_user_profile(
         user_service (UserService): 사용자 관련 서비스 객체
         
     ## Returns:
-        
+        UserProfileResponse: 사용자 프로필 응답 스키마
     ## Raises:
         HTTPException: 프로필 업데이트 중 오류 발생
     """
