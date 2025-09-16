@@ -10,3 +10,18 @@ export async function getMovieList(page: number = 0, size: number = 20) {
 export async function getMovieDetail(movieId: number) {
   return api.get(`${BASE_URL}/detail/${movieId}`);
 }
+export async function getFavoriteMovieList(page: number = 0, size: number = 20){
+    return api.get(`${BASE_URL}/trending/wishlist`,{
+    params: { page, size },
+  });
+}
+export async function getRatingList(page: number = 0, size: number = 20){
+    return api.get(`${BASE_URL}/trending/rating`,{
+    params: { page, size },
+  });
+}
+export async function getSearch(keyword:string,page:number){
+    return api.get(`${BASE_URL}/search`,{
+        params:{keyword,page}
+    });
+}

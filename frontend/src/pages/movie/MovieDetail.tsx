@@ -5,6 +5,7 @@ import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import Button from "../../components/common/Button";
 import { getMovieDetail } from "@/apis/movieApi";
+import { postRatings } from "@/apis/ratingsApi";
 
 export default function MovieDetail() {
   const navigate = useNavigate();
@@ -59,7 +60,15 @@ export default function MovieDetail() {
     movieData.overview && movieData.overview.length > 150
       ? movieData.overview.substring(0, 150) + "..."
       : movieData.overview;
-
+const handleRatingChange = async (newRating: number) => {
+  setRating(newRating);
+  try {
+    await postRatings(Number(id), newRating);
+    console.log("평점 저장 성공:", newRating);
+  } catch (e) {
+    console.error("평점 저장 실패:", e);
+  }
+};
   // Header button
   const favoriteButtonForHeader = (
     <button
@@ -163,12 +172,13 @@ export default function MovieDetail() {
         <div className="mb-6 text-center">
           <h3 className="text-lg font-bold mb-3">평점을 남겨보세요</h3>
           <div className="flex justify-center">
-            <StarRating
-              rating={rating}
-              onRatingChange={setRating}
-              size="3xl"
-              showScore={false}
-            />
+         <StarRating
+            rating={rating}
+            onRatingChange={handleRatingChange}
+            size="3xl"
+            showScore={false}
+          />
+
           </div>
           <p className="text-gray-700 mt-2">{currentComment}</p>
         </div>
