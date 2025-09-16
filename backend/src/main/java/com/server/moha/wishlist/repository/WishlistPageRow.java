@@ -11,7 +11,7 @@ public interface WishlistPageRow {
     Boolean getAdult();
     OffsetDateTime getCreatedAt();
     String[] getGenres();
-    String[] getOriginCountry();// m.origin_country (text[])
+    String[] getCountries();// m.origin_country (text[])
     LocalDate getReleaseDate(); // m.release_date
-    //Integer getMyRating();
+    Double getMyRating();
 }
