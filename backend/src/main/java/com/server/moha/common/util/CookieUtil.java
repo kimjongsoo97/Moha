@@ -15,7 +15,7 @@ public class CookieUtil {
                         .sameSite("Lax")
                         .path("/")
                         .maxAge(maxAgeSec)
-                        .partitioned(true)
+                        .partitioned(false)
                         .build();
         return cookie;
     }
