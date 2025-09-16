@@ -20,4 +20,7 @@ public class OnboardingCreateRequest {
 
     private List<String> hashtag; // ["액션","스릴러", ...]  // null/빈 배열 허용
 
+    @NotBlank
+    private String oneLiner;
+
 }

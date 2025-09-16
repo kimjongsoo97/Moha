@@ -48,9 +48,10 @@ public class OnboardingService {
         UserProfile profile = userProfileRepository.findById(userId)
                 .orElseGet(() -> UserProfile.builder().user(user).build());
 
-        // type/profileUrl 은 항상 반영
+
         if (req.getType() != null) profile.setOnboardingType(req.getType());
         if (req.getProfileUrl() != null) profile.setOnboardingProfileUrl(req.getProfileUrl());
+        if (req.getOneLiner() != null) profile.setOneLiner(req.getOneLiner());
 
         boolean empty = profile.getHashtags() == null || profile.getHashtags().isEmpty();
         if (empty && req.getHashtag() != null && !req.getHashtag().isEmpty()) {
