@@ -23,14 +23,14 @@ public class RatingService {
     /**
      * @param rating 0.5 ~ 5.0
      * */
-    public RateResult rate(long userId, long tmdbMovieId, double rating) {
-        if(!movieRepository.existsByMovieId(tmdbMovieId)) {
+    public RateResult rate(long userId, long movieId, double rating) {
+        if(!movieRepository.existsByMovieId(movieId)) {
             throw new CustomException(ErrorCode.MOVIE_NOT_FOUND);
         }
 
         short units = toUnits(rating);
 
-        UserRatingId id = new UserRatingId(userId, tmdbMovieId);
+        UserRatingId id = new UserRatingId(userId, movieId);
         Optional<UserRating> existing = userRatingRepository.findById(id);
 
         if(existing.isPresent()) {
@@ -43,7 +43,7 @@ public class RatingService {
                 return new RateResult(RatingAction.UPDATED, toDisplay(userRating.getRating()));
             }
         } else {
-            UserRating created = userRatingRepository.save(UserRating.of(userId, tmdbMovieId, units));
+            UserRating created = userRatingRepository.save(UserRating.of(userId, movieId, units));
             return new RateResult(RatingAction.CREATED, toDisplay(created.getRating()));
         }
     }

@@ -7,6 +7,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public class RatingResponse {
     private RatingAction action;
-    private Long tmdbMovieId;
+    private Long movieId;
     private Double rating;
 }

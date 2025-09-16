@@ -19,5 +19,5 @@ public class UserRatingId implements Serializable {
     private Long userId;
 
     @Column(name = "tmdb_movie_id", nullable = false)
-    private Long tmdbMovieId;
+    private Long movieId;
 }

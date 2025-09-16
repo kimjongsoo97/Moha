@@ -23,9 +23,9 @@ public class UserRating extends BaseTimeEntity {
         this.rating = newRating;
     }
 
-    public static UserRating of(long userId, long tmdbMovieId, short rating) {
+    public static UserRating of(long userId, long movieId, short rating) {
         return UserRating.builder()
-                .userRatingId(new UserRatingId(userId, tmdbMovieId))
+                .userRatingId(new UserRatingId(userId, movieId))
                 .rating(rating)
                 .build();
     }

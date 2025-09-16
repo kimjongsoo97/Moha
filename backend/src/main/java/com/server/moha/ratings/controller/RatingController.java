@@ -20,13 +20,13 @@ public class RatingController {
 
     @PostMapping("/{tmdbMovieId}")
     public ResponseEntity<ApiResponseDTO<RatingResponse>> rate(
-            @PathVariable Long tmdbMovieId,
+            @PathVariable Long movieId,
             @AuthenticationPrincipal(expression = "userId") Long userId,
             @RequestBody @Valid RatingRequest req
     ) {
-        RatingService.RateResult result = ratingService.rate(userId, tmdbMovieId, req.getRating());
+        RatingService.RateResult result = ratingService.rate(userId, movieId, req.getRating());
 
-        RatingResponse res = new RatingResponse(result.action(), tmdbMovieId, result.currentRating());
+        RatingResponse res = new RatingResponse(result.action(), movieId, result.currentRating());
 
         ApiResponseDTO<RatingResponse> body = ApiResponseDTO.success(res);
 
