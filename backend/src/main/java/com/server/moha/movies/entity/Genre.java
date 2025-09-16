@@ -1,4 +1,4 @@
-package com.server.moha.movie.entity;
+package com.server.moha.movies.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

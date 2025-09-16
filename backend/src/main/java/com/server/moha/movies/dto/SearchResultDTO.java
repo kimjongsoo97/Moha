@@ -1,14 +1,10 @@
-package com.server.moha.movie.dto;
+package com.server.moha.movies.dto;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
 @Getter
 @Setter
