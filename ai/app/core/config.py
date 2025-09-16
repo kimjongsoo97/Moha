@@ -2,6 +2,7 @@
 
 import os
 from dotenv import load_dotenv
+import urllib.parse
 
 load_dotenv()
 
@@ -15,7 +16,7 @@ DB_CONFIG = {
 }
 
 # Database URL 생성
-DATABASE_URL = f"postgresql+asyncpg://{DB_CONFIG['user']}:{DB_CONFIG['password']}@{DB_CONFIG['host']}:{DB_CONFIG['port']}/{DB_CONFIG['database']}"
+DATABASE_URL = f"postgresql+asyncpg://{DB_CONFIG['user']}:{urllib.parse.quote_plus(DB_CONFIG['password'])}@{DB_CONFIG['host']}:{DB_CONFIG['port']}/{DB_CONFIG['database']}"
 
 # API Configuration
 API_V1_STR = os.getenv('API_V1_STR', '/v1')

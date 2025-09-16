@@ -1,7 +1,7 @@
 # ai/app/schemas/movie_schemas.py
 
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 
 class MovieSimple(BaseModel):
     """
@@ -9,7 +9,7 @@ class MovieSimple(BaseModel):
     """
     movie_id: str = Field(..., alias="movieId")
     movie_title: str = Field(..., alias="movieTitle")
-    poster_path: str = Field(..., alias="posterPath")
+    poster_path: Optional[str] = Field(..., alias="posterPath")
 
     class Config:
         populate_by_name = True
@@ -31,22 +31,10 @@ class MovieDetail(BaseModel):
     """
     movie_id: str = Field(..., alias="movieId")
     movie_title: str = Field(..., alias="movieTitle")
-    poster_path: str = Field(..., alias="posterPath")
+    poster_path: Optional[str] = Field(..., alias="posterPath")
 
     class Config:
         populate_by_name = True
-        
-# class MovieCommmented(BaseModel):
-#     """
-#     추천 영화의 상세정보와 추천 이유를 반환하는 응답 스키마입니다.
-#     """
-#     movie_id: str = Field(..., alias="movieId")
-#     movie_title: str = Field(..., alias="movieTitle")
-#     poster_path: str = Field(..., alias="posterPath")
-#     comment: str = Field(..., alias="comment")
-    
-#     class Config:
-#         populate_by_name = True
 
 class MovieRecommendResponse(BaseModel):
     """
@@ -56,4 +44,4 @@ class MovieRecommendResponse(BaseModel):
     comment: str = Field(..., alias="comment")
     
     class Config:
-        populate_by_name = True 
+        populate_by_name = True

@@ -5,11 +5,11 @@ from typing import List, Dict, Any
 from app.core.dependencies import get_user_service
 from app.services.user_services import UserService
 from app.schemas.user_schemas import MatchingRequest
-from app.schemas.movie_schemas import MovieRecommendResponse
+from app.schemas.movie_schemas import MovieSimpleResponse
 
 router = APIRouter()
 
-@router.post("/chemistry", response_model=MovieRecommendResponse)
+@router.post("/chemistry", response_model=MovieSimpleResponse)
 async def get_user_matching(
     request: MatchingRequest,
     user_service: UserService = Depends(get_user_service)
@@ -22,7 +22,7 @@ async def get_user_matching(
         user_service (UserService): 사용자 관련 서비스 객체
 
     ## Returns:
-        movie_list (List[MovieRecommendResponse]): 추천 영화 리스트
+        movie_list (List[MovieSimple]): 추천 영화 리스트
         
     ## Raises:
         HTTPException: 궁합 분석 중 오류 발생

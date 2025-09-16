@@ -8,10 +8,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import JSONB
 from app.core.database import Base
+from app.models.movie_models import MoviesGenres, MoviesMovies  # ✅ 추가
 
 class AppUserAccount(Base):
     """사용자 계정 정보"""
-    __tablename__ = 'app_user_account'
+    __tablename__ = 'user_account'
+    __table_args__ = {'schema': 'app'}
 
     user_id = Column(Integer, primary_key=True)
     email = Column(String(120), unique=True, nullable=False)
@@ -33,9 +35,10 @@ class AppUserAccount(Base):
 
 class AppUserProfile(Base):
     """사용자 프로필 정보"""
-    __tablename__ = 'app_user_profile'
+    __tablename__ = 'user_profile'
+    __table_args__ = {'schema': 'app'}
 
-    user_id = Column(Integer, ForeignKey('app_user_account.user_id'), primary_key=True)
+    user_id = Column(Integer, ForeignKey('app.user_account.user_id'), primary_key=True)
     onboarding_type = Column(String)
     onboarding_profile_url = Column(String)
     one_liner = Column(String)
@@ -48,10 +51,11 @@ class AppUserProfile(Base):
 
 class AppUserGenre(Base):
     """사용자 선호 장르"""
-    __tablename__ = 'app_user_genre'
+    __tablename__ = 'user_genre'
+    __table_args__ = {'schema': 'app'}
 
-    user_id = Column(Integer, ForeignKey('app_user_account.user_id'), primary_key=True)
-    tmdb_genre_id = Column(Integer, ForeignKey('movies_genres.tmdb_genre_id'), primary_key=True)
+    user_id = Column(Integer, ForeignKey('app.user_account.user_id'), primary_key=True)
+    tmdb_genre_id = Column(Integer, ForeignKey('movies.genres.tmdb_genre_id'), primary_key=True)
     trait_code = Column(String) # public.genre_trait_type
     score = Column(Numeric(4, 3))
     
@@ -61,11 +65,14 @@ class AppUserGenre(Base):
 
 class AppUserRating(Base):
     """사용자 평점"""
-    __tablename__ = 'app_user_rating'
+    __tablename__ = 'user_rating'
+    __table_args__ = {'schema': 'app'}
 
-    user_id = Column(Integer, ForeignKey('app_user_account.user_id'), primary_key=True)
-    tmdb_movie_id = Column(Integer, ForeignKey('movies_movies.tmdb_movie_id'), primary_key=True)
+    user_id = Column(Integer, ForeignKey('app.user_account.user_id'), primary_key=True)
+    tmdb_movie_id = Column(Integer, ForeignKey('movies.movies.tmdb_movie_id'), primary_key=True)
     rating = Column(Integer) # smallint
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     # Relationship
     user = relationship("AppUserAccount", back_populates="ratings")
@@ -73,10 +80,11 @@ class AppUserRating(Base):
 
 class AppWishlist(Base):
     """사용자 찜 목록"""
-    __tablename__ = 'app_wishlist'
+    __tablename__ = 'wishlist'
+    __table_args__ = {'schema': 'app'}
     
-    user_id = Column(Integer, ForeignKey('app_user_account.user_id'), primary_key=True)
-    tmdb_movie_id = Column(Integer, ForeignKey('movies_movies.tmdb_movie_id'), primary_key=True)
+    user_id = Column(Integer, ForeignKey('app.user_account.user_id'), primary_key=True)
+    tmdb_movie_id = Column(Integer, ForeignKey('movies.movies.tmdb_movie_id'), primary_key=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     
     # Relationship

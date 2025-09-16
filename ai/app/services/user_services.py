@@ -5,7 +5,7 @@ from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
 from app.schemas.movie_schemas import MovieSimple, MovieRecommendResponse, MovieDetail
-from app.schemas.user_schemas import MatchingRequest, UserRating
+from app.schemas.user_schemas import MatchingRequest, UserRating, UserRatingAgg
 from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE
 from app.core.config import GMS_HEADER, GMS_API_URL
 from typing import List
@@ -37,19 +37,27 @@ class UserService:
         """
         try:
             # 1. 두 사용자의 평점 데이터 조회
-            user_id = request.user_id
-            partner_user_id = request.partner_user_id
+            user_id = int(request.user_id)
+            partner_user_id = int(request.partner_user_id)
             
-            # get_user_ratings는 async 함수이므로 await 필요
             user_ratings = await self.user_repo.get_user_ratings(user_id)
             partner_ratings = await self.user_repo.get_user_ratings(partner_user_id)
+            
+            user_ratings_agg = await self.user_repo.get_user_ratings_by_genre(user_id)
+            partner_ratings_agg = await self.user_repo.get_user_ratings_by_genre(partner_user_id)
             
             # 2. 각 사용자의 평점 데이터를 임베딩으로 변환
             user_formatted_ratings = self._format_user_ratings(user_ratings)
             partner_formatted_ratings = self._format_user_ratings(partner_ratings)
             
-            user_embedding = self.processor.embedding(user_formatted_ratings)
-            partner_embedding = self.processor.embedding(partner_formatted_ratings)
+            user_formatted_ratings_agg = self._format_user_rating_aggs(user_ratings_agg)
+            partner_formatted_ratings_agg = self._format_user_rating_aggs(partner_ratings_agg)
+            
+            user_text = f"{user_formatted_ratings}\n{user_formatted_ratings_agg}"
+            partner_text = f"{partner_formatted_ratings}\n{partner_formatted_ratings_agg}"
+            
+            user_embedding = self.processor.embedding(user_text)
+            partner_embedding = self.processor.embedding(partner_text)
             
             # 3. 두 임베딩을 결합하여 공통 선호도 벡터 생성
             combined_embedding = self._combine_embeddings(user_embedding, partner_embedding)
@@ -61,8 +69,8 @@ class UserService:
             formatted_movie_details = self._format_movie_details(similar_movies)
           
             user_prompt = MATCHING_COMMENT_PROMPT_TEMPLATE.format(
-                                          user_ratings=user_formatted_ratings,  
-                                          partner_ratings=partner_formatted_ratings,
+                                          user_text=user_text,  
+                                          partner_text=partner_text,
                                           formatted_movie_details=formatted_movie_details
                                           )
 
@@ -130,6 +138,18 @@ class UserService:
             formatted_ratings.append(f"영화 ID: {movie_id}, 평점: {rating_score}")
             
         return "사용자 평점 데이터:\n" + "\n".join(formatted_ratings)
+    
+    def _format_user_rating_aggs(self, ratings_agg_data: List[UserRatingAgg]) -> str:
+        """사용자 장르별 평점 통계 데이터를 텍스트로 포매팅합니다."""
+        
+        formatted_aggs = []
+        for agg_info in ratings_agg_data:
+            genre_name = agg_info.genre_name
+            avg_rating = agg_info.avg_rating
+            rating_count = agg_info.rating_count
+            formatted_aggs.append(f"장르: {genre_name}, 평균 평점: {avg_rating:.1f}, 평점 개수: {rating_count}")
+            
+        return "사용자 장르별 평점 통계:\n" + "\n".join(formatted_aggs)
       
     def _combine_embeddings(self, embedding1: np.ndarray, embedding2: np.ndarray) -> np.ndarray:
         """

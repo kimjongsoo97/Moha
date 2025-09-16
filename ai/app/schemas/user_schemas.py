@@ -44,3 +44,15 @@ class UserRating(BaseModel):
 
     class Config:
         populate_by_name = True
+
+class UserRatingAgg(BaseModel):
+    """
+    사용자의 장르 별 평점 정보 스키마
+    """
+    genre_id: int = Field(..., alias="genreId")
+    genre_name: str = Field(..., alias="genreName")
+    avg_rating: float = Field(..., alias="avgRating")
+    rating_count: int = Field(..., alias="ratingCount")
+    
+    class Config:
+        populate_by_name = True
