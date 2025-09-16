@@ -2,6 +2,7 @@ package com.server.moha.ratings.controller;
 
 import com.server.moha.common.dto.ApiResponseDTO;
 import com.server.moha.ratings.dto.RatingAction;
+import com.server.moha.ratings.dto.RatingListCursorResponse;
 import com.server.moha.ratings.dto.RatingRequest;
 import com.server.moha.ratings.dto.RatingResponse;
 import com.server.moha.ratings.service.RatingService;
@@ -34,5 +35,15 @@ public class RatingController {
             return ResponseEntity.status(HttpStatus.CREATED).body(body);
         }
         return ResponseEntity.ok(body);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponseDTO<RatingListCursorResponse>> myRatingListCursor(
+            @AuthenticationPrincipal(expression = "userId") Long userId,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String cursor
+    ) {
+        var res = ratingService.getMyRatings(userId, size, cursor);
+        return ResponseEntity.ok(ApiResponseDTO.success(res));
     }
 }
