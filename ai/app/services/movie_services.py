@@ -54,7 +54,7 @@ class MovieService:
             user_embedding = self.processor.embedding(combined_text)
             
             # 4. 임베딩 벡터를 사용하여 유사한 영화의 상세 정보를 검색합니다.
-            similar_movies = await self.movie_repo.get_similar_movies_with_details(user_embedding, top_k)
+            similar_movies = await self.movie_repo.search_similar_movies(user_embedding, top_k)
             
             # 5. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
             formatted_movie_details = self._format_movie_details(similar_movies)
