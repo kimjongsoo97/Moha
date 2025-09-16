@@ -1,13 +1,24 @@
-// frontend/src/pages/test/PreferenceTestPreview.tsx
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import PreferenceIntro from "../../components/section/PreferenceIntro";
+import { getOnboardingStatus } from "@/apis/testApi";
 
-import { useNavigate } from 'react-router-dom';
-import PreferenceIntro from '../../components/section/PreferenceIntro';
-
-export default function PreferenceTestPage() {
+export default function PreferenceTestPreview() {
   const navigate = useNavigate();
+  const [status, setStatus] = useState<"GUEST" | "CREATE" | "UPDATE" | null>(null);
+
+  useEffect(() => {
+    getOnboardingStatus().then((res) => {
+      setStatus(res.data.data.status);
+      console.log("@@@@@@@@@@@@@@@@@@@@@@@@")
+      console.log(res.data.data.status)
+      console.log("@@@@@@@@@@@@@@@@")
+    });
+  }, []);
 
   const handleStartTest = () => {
-    navigate('/test/question');
+    
+    navigate("/test/question", { state: { status } }); // status 전달
   };
 
   return (
