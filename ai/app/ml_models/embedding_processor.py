@@ -1,6 +1,5 @@
 # ai/app/ml_models/embedding_processor.py
 
-from dataclasses import dataclass, field
 from transformers import AutoTokenizer, AutoModel
 from app.core.config import EMBEDDING_MODEL_NAME
 from typing import Optional, Any
@@ -12,22 +11,23 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-@dataclass
+
 class EmbeddingProcessor:
-    model_name: str = EMBEDDING_MODEL_NAME
-    device: torch.device = field(default_factory=lambda: torch.device("cpu"))
-    tokenizer: Optional[AutoTokenizer] = None
-    model: Optional[AutoModel] = None
-    pca: Optional[Any] = None
-    scaler: Optional[Any] = None
-    max_norm: Optional[float] = None
-    is_initialized: bool = False
-    models_dir: str = "app/ml_models/saved"
+    def __init__(self, model_name: str = EMBEDDING_MODEL_NAME, models_dir: str = "app/ml_models/saved"):
+        self.model_name: str = model_name
+        self.device: torch.device = torch.device("cpu")
+        self.tokenizer: Optional[AutoTokenizer] = None
+        self.model: Optional[AutoModel] = None
+        self.pca: Optional[Any] = None
+        self.scaler: Optional[Any] = None
+        self.max_norm: Optional[float] = None
+        self.is_initialized: bool = False
+        self.models_dir: str = models_dir
 
     def initialize(self):
         """모델 초기화 및 저장된 PCA/Scaler/MaxNorm 로딩"""
         if self.is_initialized:
-            logger.info("모델이 이미 초기화되었습니다.")
+            logger.info("Model already initialized.")
             return
 
         self._initialize_model()
@@ -37,12 +37,12 @@ class EmbeddingProcessor:
     def _initialize_model(self):
         """임베딩 모델 로딩"""
         try:
-            logger.info("임베딩 모델 로딩 중...")
+            logger.info("Loading embedding model...")
             self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
             self.model = AutoModel.from_pretrained(self.model_name).to(self.device)
-            logger.info("임베딩 모델 로딩 완료")
+            logger.info("Embedding model loaded successfully.")
         except Exception as e:
-            logger.error(f"임베딩 모델 로딩 실패: {e}")
+            logger.error(f"Failed to load embedding model: {e}")
             raise RuntimeError(f"임베딩 모델 로딩 중 오류 발생: {e}")
 
     def _load_saved_models(self):
@@ -54,15 +54,15 @@ class EmbeddingProcessor:
 
             if os.path.exists(pca_path):
                 self.pca = joblib.load(pca_path)
-                logger.info("PCA 로딩 완료")
+                logger.info("PCA loaded successfully.")
             if os.path.exists(scaler_path):
                 self.scaler = joblib.load(scaler_path)
-                logger.info("Scaler 로딩 완료")
+                logger.info("Scaler loaded successfully.")
             if os.path.exists(max_norm_path):
                 self.max_norm = joblib.load(max_norm_path)
-                logger.info(f"Max Norm 로딩 완료")
+                logger.info("Max Norm loaded successfully.")
         except Exception as e:
-            logger.error(f"저장된 모델 로딩 실패: {e}")
+            logger.error(f"Failed to load saved models: {e}")
             raise RuntimeError(f"저장된 모델 로딩 중 오류 발생: {e}")
 
     def _get_raw_embedding(self, text: str) -> np.ndarray:
@@ -82,7 +82,7 @@ class EmbeddingProcessor:
     def _apply_pca_and_scaler(self, embedding: np.ndarray) -> np.ndarray:
         """PCA + StandardScaler 적용"""
         if self.pca is None or self.scaler is None:
-            logger.warning("PCA 또는 Scaler가 로딩되지 않음. 원본 임베딩 반환")
+            logger.warning("PCA or Scaler not loaded. Returning raw embedding.")
             return embedding.reshape(1, -1)
         transformed = self.pca.transform(embedding.reshape(1, -1))
         scaled = self.scaler.transform(transformed)
@@ -91,7 +91,7 @@ class EmbeddingProcessor:
     def _apply_max_norm(self, embedding: np.ndarray) -> np.ndarray:
         """Max Norm으로 크기 스케일링"""
         if self.max_norm is None or self.max_norm == 0:
-            logger.warning("Max Norm이 정의되지 않음. 원본 임베딩 반환")
+            logger.warning("Max Norm is not defined. Returning raw embedding.")
             return embedding
         return embedding / self.max_norm
 
@@ -101,6 +101,7 @@ class EmbeddingProcessor:
         scaled = self._apply_pca_and_scaler(raw)
         unit_scaled = self._apply_max_norm(scaled)
         return unit_scaled
+
 
 # 전역 객체
 embedding_processor = EmbeddingProcessor()
