@@ -36,7 +36,7 @@ CREATE TABLE "movies"."movies"
 
 );
 
-COMMENT ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movie id';
+COMMENT ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movies id';
 
 CREATE TABLE "movies"."genres"
 (
@@ -98,6 +98,8 @@ CREATE TABLE "app"."user_rating"
     "user_id"       bigint   NOT NULL,
     "tmdb_movie_id" bigint   NOT NULL,
     "rating"        smallint NOT NULL,
+    "created_at"    timestamptz NOT NULL DEFAULT (now()),
+    "updated_at"    timestamptz  NOT NULL DETAULT (now()),
     PRIMARY KEY ("user_id", "tmdb_movie_id"),
     CONSTRAINT "user_rating_rating_check" CHECK (rating >= 0 AND rating <= 5)
 );
@@ -109,7 +111,8 @@ CREATE TABLE "app"."wishlist"
     "user_id"       bigint      NOT NULL,
     "tmdb_movie_id" bigint      NOT NULL,
     "created_at"    timestamptz NOT NULL DEFAULT (now()),
-    PRIMARY KEY ("user_id", "tmdb_movie_id")
+    "updated_at"    timestamptz  NOT NULL DETAULT (now()),
+        PRIMARY KEY ("user_id", "tmdb_movie_id")
 );
 
 CREATE TABLE "app"."user_genre"
@@ -130,7 +133,7 @@ COMMENT ON COLUMN "app"."user_genre"."score" IS '0..1 (CHECK)';
 CREATE INDEX "idx_user_rating__movie_rating" ON "app"."user_rating" ("tmdb_movie_id", "rating");
 
 COMMENT
-ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movie id';
+ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movies id';
 
 
 COMMENT
