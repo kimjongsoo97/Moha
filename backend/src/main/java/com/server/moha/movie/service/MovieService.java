@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,14 +37,37 @@ public class MovieService {
     
     //랜덤하게 뿌려주는 리스트 (랜덤하게 뿌려줌)
     //비로그인 기준
+    //랜덤하게 뿌려주는 리스트 (랜덤하게 뿌려줌)
+//비로그인 기준
     @Transactional(readOnly = true)
     public Page<MovieListDTO> getAllMovies(int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
 
-        // 랜덤 정렬로 조회
-        Page<Movie> moviePage = movieRepository.findAllRandomly(pageable);
+        // 1단계: 랜덤 영화 ID만 가져오기
+        Page<Long> randomMovieIds = movieRepository.findRandomMovieIds(pageable);
 
-        return moviePage.map(this::convertToDTO);
+        if (randomMovieIds.isEmpty()) {
+            return Page.empty();
+        }
+
+        // 2단계: 해당 ID들의 영화+장르 정보 가져오기
+        List<Movie> movies = movieRepository.findMoviesWithGenresByIds(randomMovieIds.getContent());
+
+        // ID 순서 유지 (랜덤 순서 보존)
+        Map<Long, Movie> movieMap = movies.stream()
+                .collect(Collectors.toMap(Movie::getMovieId, Function.identity()));
+
+        List<Movie> orderedMovies = randomMovieIds.getContent().stream()
+                .map(movieMap::get)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        // DTO 변환
+        List<MovieListDTO> movieDTOs = orderedMovies.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+
+        return new PageImpl<>(movieDTOs, pageable, randomMovieIds.getTotalElements());
     }
 
     private MovieListDTO convertToDTO(Movie movie) {
@@ -54,6 +78,15 @@ public class MovieService {
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setCountries(movie.getCountries());
+
+        // 장르 변환 - null 체크 추가
+        String[] genres = movie.getGenres() != null
+                ? movie.getGenres().stream()
+                .map(Genre::getGenreName)
+                .toArray(String[]::new)
+                : new String[0];
+        dto.setGenres(genres);
+
         return dto;
     }
     //getAllMoviesWithUserInfo >> 사용자 정보(찜, 레이팅)합친 리스트
