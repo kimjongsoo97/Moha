@@ -7,6 +7,10 @@ import com.server.moha.movies.dto.*;
 import com.server.moha.movies.entity.Genre;
 import com.server.moha.movies.entity.Movie; // Movie 엔티티 import 필요
 import com.server.moha.movies.repository.MovieRepository;
+import com.server.moha.ratings.entity.UserRatingId;
+import com.server.moha.ratings.repository.UserRatingRepository;
+import com.server.moha.wishlist.entity.WishlistId;
+import com.server.moha.wishlist.repository.WishlistRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -31,18 +35,18 @@ public class MovieService {
     private final MovieRepository movieRepository;
 //    private final GenreRepository genreRepository;
     private final ImageUrlService imageUrlService;
+    private final UserRatingRepository userRatingRepository;
+    private final WishlistRepository wishlistRepository;
     //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 20개
     private static final int FIXED_PAGE_SIZE = 20;
     private static final int MIN_SEARCH_LENGTH = 2;
-    
+
     //랜덤하게 뿌려주는 리스트 (랜덤하게 뿌려줌)
     //비로그인 기준
-    //랜덤하게 뿌려주는 리스트 (랜덤하게 뿌려줌)
-//비로그인 기준
     @Transactional(readOnly = true)
     public Page<MovieListDTO> getAllMovies(int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
-
+//        System.out.println(("로그인 안한 유저 기준 진입 완료"));
         // 1단계: 랜덤 영화 ID만 가져오기
         Page<Long> randomMovieIds = movieRepository.findRandomMovieIds(pageable);
 
@@ -89,10 +93,45 @@ public class MovieService {
 
         return dto;
     }
-    //getAllMoviesWithUserInfo >> 사용자 정보(찜, 레이팅)합친 리스트
 
-// 영화 상세 정보 조회 (장르 포함)
-// 비회원 기준
+
+    //로그인 기준 리스트
+    @Transactional(readOnly = true)
+    public Page<MovieListDTO> getAllMoviesForUser(Long userId, int page) {
+        Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
+
+        // 1단계: 유저가 평가하지 않은 랜덤 영화 ID만 가져오기
+        Page<Long> randomMovieIds = movieRepository.findRandomUnratedMovieIds(userId, pageable);
+//        System.out.println("로그인 한 유저 기준 출력");
+        if (randomMovieIds.isEmpty()) {
+            return Page.empty();
+        }
+
+        // 2단계: 해당 ID들의 영화+장르 정보 가져오기
+        List<Movie> movies = movieRepository.findMoviesWithGenresByIds(randomMovieIds.getContent());
+
+        // ID 순서 유지 (랜덤 순서 보존)
+        Map<Long, Movie> movieMap = movies.stream()
+                .collect(Collectors.toMap(Movie::getMovieId, Function.identity()));
+
+        List<Movie> orderedMovies = randomMovieIds.getContent().stream()
+                .map(movieMap::get)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        // DTO 변환 (비로그인 버전과 동일)
+        List<MovieListDTO> movieDTOs = orderedMovies.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+
+        return new PageImpl<>(movieDTOs, pageable, randomMovieIds.getTotalElements());
+    }
+
+
+
+
+    // 영화 상세 정보 조회 (장르 포함)
+    // 비회원 기준
     @Transactional(readOnly = true)
     public MovieDetailDTO getMovieDetail(Long movieId) {
         Movie movie = movieRepository.findByMovieIdWithGenres(movieId)
@@ -154,10 +193,61 @@ public class MovieService {
         return dto;
     }
 
+    //상세보기 로그인 한 유저기준
+    @Transactional(readOnly = true)
+    public MovieDetailDTO getMovieDetailWithUserInfo(Long userId, Long movieId) {
+        // 영화 + 장르
+        Movie movie = movieRepository.findByMovieIdWithGenres(movieId)
+                .orElseThrow(() -> new CustomException(ErrorCode.MOVIE_NOT_FOUND));
 
-    //회원기준은 레이팅과 위시리스트가 모두 구현된 이후 추가 예정
+        MovieDetailDTO dto = new MovieDetailDTO();
+        dto.setMovieId(movie.getMovieId());
+        dto.setTitle(movie.getTitle());
+        dto.setOriginalTitle(movie.getOriginalTitle());
+        dto.setAdult(movie.getAdult());
+        dto.setReleaseDate(movie.getReleaseDate());
+        dto.setCountries(movie.getCountries());
+        dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
+        dto.setBackdropPath(imageUrlService.backdrop(movie.getBackdropPath()));
+        dto.setGenres(
+                movie.getGenres().stream()
+                        .map(Genre::getGenreName)
+                        .toArray(String[]::new)
+        );
 
-    
+        // 유저 Rating 조회
+        UserRatingId ratingId = new UserRatingId(userId, movieId);
+        userRatingRepository.findByUserRatingId(ratingId)
+                .ifPresent(r -> dto.setUserRating(r.getRating() / 2.0));
+
+        // 유저 Wishlist 여부
+        boolean wishlisted = wishlistRepository.existsById(new WishlistId(userId, movieId));
+        dto.setWishlisted(wishlisted);
+        // 유사 영화 추가 (상위 10개)
+        try {
+            List<Object[]> similarMoviesRaw =
+                    movieRepository.findTop10SimilarMoviesNative(movieId);
+
+            List<SimilarMovieDto> similarMovies = similarMoviesRaw.stream()
+                    .map(row -> new SimilarMovieDto(
+                            ((Number) row[0]).longValue(),     // tmdb_movie_id
+                            (String) row[1],                   // title
+                            (String) row[2],                   // original_title
+                            imageUrlService.poster((String) row[3]), // poster_path
+                            ((Number) row[4]).doubleValue()    // similarity_score
+                    ))
+                    .collect(Collectors.toList());
+
+            dto.setSimilarMovies(similarMovies);
+        } catch (Exception e) {
+            dto.setSimilarMovies(new ArrayList<>());
+            log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
+        }
+
+        return dto;
+    }
+
+
     //레이팅 많은 순
     public Page<TopRatedDTO> getTopRatedMovies(int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
