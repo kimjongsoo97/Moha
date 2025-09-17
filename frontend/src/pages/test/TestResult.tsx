@@ -1,3 +1,5 @@
+import Button from '../../components/common/Button';
+
 // src/pages/test/TestResult.tsx
 import { useState, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -136,9 +138,11 @@ export default function PreferenceTestResultPage() {
         <MyPreferenceResult result={result} />
 
         <RowMovieSection
-          title="나에게 맞는 추천 영화"
+          title='나에게 맞는 추천 영화'
           movies={recommendedMovies}
           onMovieClick={handleMovieClick}
+          titleClassName="w-fit mx-auto mb-4 text-lg font-semibold text-gray-800 bg-[linear-gradient(to_top,theme(colors.question)_50%,transparent_50%)]"
+          hideRank={true}
         />
 
         <PreferenceChemySection result={result} />
@@ -150,13 +154,13 @@ export default function PreferenceTestResultPage() {
         />
 
         {/* 저장 테스트용 버튼 */}
-        <div className="mt-6 text-center">
-          <button
+        <div className="mt-6 text-center px-4">
+          <p> 추후에 로그인 따라 보이고/안보이고 메서드 추가할게요</p>
+          <Button
             onClick={handleSaveResult}
-            className="px-6 py-3 bg-green-600 text-white rounded-lg font-bold hover:bg-green-700 transition-colors"
-          >
-            저장 테스트
-          </button>
+            text="저장 테스트"
+            variant='primary'
+          />
         </div>
       </div>
 

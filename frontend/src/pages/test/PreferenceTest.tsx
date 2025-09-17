@@ -52,8 +52,15 @@ export default function PreferenceTestPage() {
       <div className="min-h-screen bg-white">
         <div className="max-w-md mx-auto px-6 py-8">
 
-          {/* 질문 개수 표시 */}
-          <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} />
+          <div className="relative mb-16">
+            {/* 뒤로가기 버튼 */}
+            <div className="absolute -top-3 -left-2 z-10">
+              <BackButton onClick={handleGoBack} position="inline" showText={true} className="bg-transparent -mx-3"/>
+            </div>
+
+            {/* 질문 개수 표시 */}
+            <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} />
+          </div>
 
           {/* Question */}
           <div className="mb-8">
@@ -68,9 +75,6 @@ export default function PreferenceTestPage() {
               onAnswerA={() => handleAnswer('A')}
               onAnswerB={() => handleAnswer('B')}
             />
-
-            {/* 뒤로가기 버튼 */}
-            <BackButton onClick={handleGoBack} showText={true} position="inline"/>
           </div>
         </div>
       </div>

@@ -30,11 +30,9 @@ export default function AnswerButton({ text, onClick, className = '' }: AnswerBu
   return (
     <button
       onClick={onClick}
-      className={`w-full bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 text-gray-900 py-6 px-6 rounded-lg text-left transition-colors cursor-pointer ${className}`}
+      className={`w-full max-w-lg h-12 text-mg rounded-lg mx-auto bg-gray-50 text-gray-700 border-2 border-gray-200 hover:bg-red-100 hover:border-red-600 hover:text-red-500 px-6 transition-colors cursor-pointer flex items-center justify-center ${className}`}
     >
-      <div className="font-medium">
-        {text}
-      </div>
+      {text}
     </button>
   );
 }
