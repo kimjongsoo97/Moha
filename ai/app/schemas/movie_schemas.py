@@ -42,6 +42,16 @@ class MovieRecommendResponse(BaseModel):
     """
     movie_list: List[MovieSimple] = Field(..., alias="movieSimple")
     comment: str = Field(..., alias="comment")
+    
+    class Config:
+        populate_by_name = True
+    
+class MovieChemistryResponse(BaseModel):
+    """
+    추천 영화의 상세정보와 추천 이유, 거리를 반환하는 응답 스키마입니다.
+    """
+    movie_list: List[MovieSimple] = Field(..., alias="movieSimple")
+    comment: str = Field(..., alias="comment")
     distance: float = Field(..., alias="distance")
     
     class Config:

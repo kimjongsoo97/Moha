@@ -4,8 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
-from app.schemas.movie_schemas import MovieSimple, MovieRecommendResponse, MovieDetail
-from app.schemas.user_schemas import MatchingRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile, UserRatingDistribution
+from app.schemas.movie_schemas import MovieSimple, MovieDetail, MovieChemistryResponse
+from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile, UserRatingDistribution
 from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
 from app.constants.genres import GENRES_MAP
 from app.core.config import GMS_HEADER, GMS_API_URL
@@ -28,12 +28,12 @@ class UserService:
     # ================================ #
     #  API: /api/v1/user/chemistry    #
     # ================================ #
-    async def get_matching_movies(self, request: MatchingRequest, top_k: int = 20) -> MovieRecommendResponse:
+    async def get_matching_movies(self, request: UserChemistryRequest, top_k: int = 20) -> MovieChemistryResponse:
         """
         두 사용자의 궁합을 바탕으로 추천 영화를 반환합니다.
         
         ## Args:
-            request (MatchingRequest): 사용자 궁합 요청 스키마
+            request (UserChemistryRequest): 사용자 궁합 요청 스키마
             top_k (int): 반환할 추천 영화 개수
             
         ## Returns:
@@ -63,10 +63,9 @@ class UserService:
             user_embedding = self.processor.embedding(user_text)
             partner_embedding = self.processor.embedding(partner_text)
             
-            # 거리
             # distance = 1 - np.linalg.norm(user_embedding - partner_embedding)
             distance = np.dot(user_embedding, partner_embedding) / (np.linalg.norm(user_embedding) * np.linalg.norm(partner_embedding))
-            
+
             # 3. 두 임베딩을 결합하여 공통 선호도 벡터 생성
             combined_embedding = self._combine_embeddings(user_embedding, partner_embedding)
             
@@ -128,7 +127,7 @@ class UserService:
                     poster_path=movie.poster_path)
                                   )
 
-            return MovieRecommendResponse(movie_list=movie_list,
+            return MovieChemistryResponse(movie_list=movie_list,
                                           comment=llm_comment,
                                           distance=distance)
 

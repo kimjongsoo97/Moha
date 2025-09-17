@@ -2,9 +2,10 @@
 
 from pydantic import BaseModel, Field
 from typing import List, Dict
-class MatchingRequest(BaseModel):
+
+class UserChemistryRequest(BaseModel):
     """
-    API: api/v1/user/chemystry
+    API: api/v1/user/chemistry
     사용자 궁합 요청 스키마
     """
     user_id: str = Field(..., alias="userId")
