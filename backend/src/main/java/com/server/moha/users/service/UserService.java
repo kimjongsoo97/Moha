@@ -4,10 +4,7 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.profiles.entity.UserProfile;
 import com.server.moha.profiles.repository.UserProfileRepository;
-import com.server.moha.users.dto.ChangePasswordRequest;
-import com.server.moha.users.dto.MyInfoPatchRequest;
-import com.server.moha.users.dto.MyInfoResponse;
-import com.server.moha.users.dto.SignupDTO;
+import com.server.moha.users.dto.*;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -263,6 +260,50 @@ public class UserService {
             exists = userRepository.existsByNicknameAndIsActiveTrueAndUserIdNot(normalized, userId);
         }
         return !exists;
+    }
+
+
+    //oauth용 유저생성
+    @Transactional
+    public User createOauthUserWithProfile(String email,
+                                           String provider,
+                                           String providerUid,
+                                           OauthSignUpDTO req) {
+        log.info("▶️ OAuth 회원가입 요청: email={}, provider={}, providerUid={}", email, provider, providerUid);
+
+        if (req != null) {
+            log.info("▶️ OnboardingType={}, profileUrl={}, oneLiner={}, hashtags={}",
+                    req.getOnboardingType(), req.getProfileUrl(), req.getOneLiner(), req.getHashtag());
+        } else {
+            log.info("▶️ Onboarding 정보 없음 (req=null)");
+        }
+
+        String uniqueNickname = generateUniqueNickname();
+
+        User user = User.builder()
+                .email(email)
+                .nickname(uniqueNickname)
+                .oauthProvider(provider)
+                .providerUid(providerUid)
+                .build();
+
+        User savedUser = userRepository.save(user);
+
+        Map<String, Boolean> tags = toTrueMap(req != null ? req.getHashtag() : null);
+
+        UserProfile profile = UserProfile.builder()
+                .user(savedUser)
+                .onboardingType(req != null ? req.getOnboardingType() : null)
+                .onboardingProfileUrl(req != null ? req.getProfileUrl() : null)
+                .oneLiner(req != null ? req.getOneLiner() : null)
+                .hashtags(tags)
+                .build();
+
+        userProfileRepository.save(profile);
+
+        log.info("✅ UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
+
+        return savedUser;
     }
 
 }
