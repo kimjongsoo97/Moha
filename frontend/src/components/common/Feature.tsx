@@ -25,7 +25,7 @@ interface FeatureProps {
  */
 export default function Feature({ text, className = '' }: FeatureProps) {
   return (
-    <div className={`bg-blue-50 text-blue-800 px-3 py-2 rounded-lg text-sm text-center ${className}`}>
+    <div className={`px-1.5 py-0.5 rounded-full bg-red-100 text-xs text-red-600 whitespace-nowrap cursor-pointer ${className}`}>
       {text}
     </div>
   );

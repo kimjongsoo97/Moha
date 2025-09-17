@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PreferenceIntro from "../../components/section/PreferenceIntro";
 import { getOnboardingStatus } from "@/apis/testApi";
+import Button from "../../components/common/Button";
 
 export default function PreferenceTestPreview() {
   const navigate = useNavigate();
@@ -23,15 +24,14 @@ export default function PreferenceTestPreview() {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-md mx-auto px-6 py-12">
+      <div className="max-w-md mx-auto px-6 py-20">
         <div className="text-center">
           <PreferenceIntro />
-          <button
+          <Button
             onClick={handleStartTest}
-            className="w-full bg-blue-600 text-white py-4 rounded-lg font-bold text-lg whitespace-nowrap cursor-pointer hover:bg-blue-700 transition-colors"
-          >
-            테스트 시작하기
-          </button>
+            text="테스트 시작하기"
+            variant="primary"
+          />
         </div>
       </div>
     </div>
