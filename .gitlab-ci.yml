@@ -43,10 +43,10 @@ deploy-be-prod:
   stage: deploy
   script:
     - docker pull $DOCKER_IMAGE:$CI_COMMIT_BRANCH
-    - docker stop backend-prod || true
-    - docker rm backend-prod || true
+    - docker stop backend-main || true
+    - docker rm backend-main || true
     - >
-      docker run -d --name backend-prod -p 8080:8080
+      docker run -d --name backend-main -p 8080:8080
       --network moha-net
       -e DB_URL="$DB_URL_PROD"
       -e DB_USERNAME="$DB_USERNAME"
