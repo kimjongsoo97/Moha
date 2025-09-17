@@ -9,7 +9,7 @@ from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatin
 from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
 from app.constants.genres import GENRES_MAP
 from app.core.config import GMS_HEADER, GMS_API_URL
-from typing import List
+from typing import List, Dict
 import logging
 import numpy as np
 import httpx
@@ -210,11 +210,9 @@ class UserService:
         user_ratings = await self.user_repo.get_user_ratings(user_id)
         user_ratings_formatted = self._format_user_ratings(user_ratings)
             
-        # 3. 사용자 장르 별 선호도 정보를 조회합니다.
+        # 3. 사용자 장르 별 선호도 정보를 조회합니다. (장르 매핑 전 데이터를 그대로 전송송)
         user_rating_genre_aggs = await self.user_repo.get_user_ratings_by_genre(user_id)
-        user_rating_genre_aggs_mapped = self._genre_mapping(user_rating_genre_aggs)
-        user_rating_genre_aggs_formatted = self._format_user_rating_aggs(user_rating_genre_aggs_mapped)
-        
+        user_rating_genre_aggs_formatted = self._format_user_rating_aggs(user_rating_genre_aggs)
         
         # 4. 사용자 레이팅 분포 정보를 조회합니다.
         user_rating_distributions = await self.user_repo.get_user_ratings_distribution(user_id)
@@ -257,11 +255,13 @@ class UserService:
         except json.JSONDecodeError:
             logger.error(f"LLM 응답이 유효한 JSON이 아닐 경우")
             llm_data = {}
-            
+        
         one_liner = llm_data.get("one_liner", "")
         raw_hashtags = llm_data.get("hashtags", [])
         hashtags_dict = {tag: True for tag in raw_hashtags}
-        genre_scores = {rating.genre_name: rating.avg_rating for rating in user_rating_genre_aggs}                         
+        
+        # 6. 사용자 장르 별 선호도 정보를 매핑 후 스코어링합니다.
+        genre_scores = self._genre_mapping_scoring(user_rating_genre_aggs)
             
         return UserProfileResponse(
             one_liner=one_liner,
@@ -296,15 +296,22 @@ class UserService:
         rating_distribution_formatted = "\n".join(rating_distribution_formatted)
         return f"사용자 레이팅 분포:\n{rating_distribution_formatted}"
     
-    def _genre_mapping(self, user_rating_genre_aggs: List[UserRatingAgg]) -> List[UserRatingAgg]:
+    def _genre_mapping_scoring(self, user_rating_genre_aggs: List[UserRatingAgg]):
         """
-        영화의 장르를 프로필에 사용되는 7가지 영화로 매핑합니다.
+        영화 장르를 프로필에 사용되는 카테고리로 매핑 후, 평균 점수를 계산합니다.
         """
-                  
-        return [
-            UserRatingAgg(
-                genre_name=GENRES_MAP.get(row.genre_name, row.genre_name),
-                avg_rating=row.avg_rating
-            )
-            for row in user_rating_genre_aggs
-        ]
+        genre_total_scores = {}
+        genre_counts = {}
+
+        for row in user_rating_genre_aggs:
+            mapped_genre = GENRES_MAP.get(row.genre_name, row.genre_name)
+            genre_total_scores[mapped_genre] = genre_total_scores.get(mapped_genre, 0) + row.avg_rating * row.count
+            genre_counts[mapped_genre] = genre_counts.get(mapped_genre, 0) + row.count
+
+        genre_avg_scores = {
+            genre: round(genre_total_scores[genre] / genre_counts[genre],2)
+            for genre in genre_total_scores
+        }
+
+        return genre_avg_scores
+

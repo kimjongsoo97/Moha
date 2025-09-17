@@ -42,7 +42,8 @@ class UserRatingAgg(BaseModel):
     """
     genre_name: str = Field(..., alias="genreName")
     avg_rating: float = Field(..., alias="avgRating")
-    
+    count: int = Field(..., alias="count")
+
     class Config:
         populate_by_name = True
         
