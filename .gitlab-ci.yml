@@ -38,18 +38,15 @@ deploy-be-dev:
     - EC2 MOHA RUNNER
   only:
     - backend-dev
+## 백엔드 배포 서버버
 deploy-be-prod:
   stage: deploy
   script:
-    # 현재 활성화 상태 확인 (없으면 green으로 시작)
-    - export TARGET=$(cat /var/run/backend_active 2>/dev/null || echo "green")
-    - if [ "$TARGET" = "green" ]; then NEXT="blue"; PORT=8080; else NEXT="green"; PORT=8082; fi
-
     - docker pull $DOCKER_IMAGE:$CI_COMMIT_BRANCH
-    - docker stop backend-$NEXT || true
-    - docker rm backend-$NEXT || true
+    - docker stop backend-prod || true
+    - docker rm backend-prod || true
     - >
-      docker run -d --name backend-$NEXT -p $PORT:8080
+      docker run -d --name backend-prod -p 8080:8080
       --network moha-net
       -e DB_URL="$DB_URL_PROD"
       -e DB_USERNAME="$DB_USERNAME"
@@ -58,16 +55,11 @@ deploy-be-prod:
       -e GOOGLE_OAUTH_ID="$GOOGLE_OAUTH_ID"
       -e GOOGLE_OAUTH_PASSWORD="$GOOGLE_OAUTH_PASSWORD"
       $DOCKER_IMAGE:$CI_COMMIT_BRANCH
-
-    - sudo sed -i "s/localhost:[0-9]\+/localhost:$PORT/" /etc/nginx/conf.d/upstream.conf
-    - nginx -s reload
-
-    # 현재 활성 상태 기록
-    - echo $NEXT > /var/run/backend_active
   tags:
     - EC2 MOHA RUNNER
   only:
     - backend-main
+
 ## 프론트엔드 빌드
 build-fe:
   stage: build
