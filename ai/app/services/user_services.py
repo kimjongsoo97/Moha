@@ -63,6 +63,10 @@ class UserService:
             user_embedding = self.processor.embedding(user_text)
             partner_embedding = self.processor.embedding(partner_text)
             
+            # 거리
+            # distance = 1 - np.linalg.norm(user_embedding - partner_embedding)
+            distance = np.dot(user_embedding, partner_embedding) / (np.linalg.norm(user_embedding) * np.linalg.norm(partner_embedding))
+            
             # 3. 두 임베딩을 결합하여 공통 선호도 벡터 생성
             combined_embedding = self._combine_embeddings(user_embedding, partner_embedding)
             
@@ -125,7 +129,8 @@ class UserService:
                                   )
 
             return MovieRecommendResponse(movie_list=movie_list,
-                                          comment=llm_comment)
+                                          comment=llm_comment,
+                                          distance=distance)
 
         except Exception as e:
             logger.error(f"궁합 기반 영화 추천 생성 중 오류 발생: {e}", exc_info=True)

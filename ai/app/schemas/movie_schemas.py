@@ -42,6 +42,7 @@ class MovieRecommendResponse(BaseModel):
     """
     movie_list: List[MovieSimple] = Field(..., alias="movieSimple")
     comment: str = Field(..., alias="comment")
+    distance: float = Field(..., alias="distance")
     
     class Config:
         populate_by_name = True
