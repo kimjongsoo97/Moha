@@ -13,6 +13,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class TopRatedDTO {
     private long movieId;
+    private long tmdbMovieId;
     private String title;
     private String originalTitle;
     private Boolean adult;

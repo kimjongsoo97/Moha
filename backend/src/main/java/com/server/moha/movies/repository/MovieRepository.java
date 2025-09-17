@@ -1,13 +1,11 @@
 package com.server.moha.movies.repository;
 
-import com.server.moha.movies.dto.MovieListDTO;
-import com.server.moha.movies.dto.TopRatedDTO;
 import com.server.moha.movies.entity.Movie;
-import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
@@ -87,61 +85,64 @@ Page<Movie> findTopMoviesByRatingCountWithinPeriod(
 
 
 // PostgreSQL용 네이티브 쿼리 (실제 테이블 구조에 맞게 수정)
-    @Query(value = """
-            SELECT m.tmdb_movie_id, m.title, m.original_title, m.adult, 
-                   m.release_date, m.origin_country, m.poster_path,
-                   STRING_AGG(g.genre_name, ', ' ORDER BY g.genre_name) as genres
-            FROM movies.movies m 
-            LEFT JOIN movies.movie_genres mg ON m.tmdb_movie_id = mg.tmdb_movie_id 
-            LEFT JOIN movies.genres g ON mg.tmdb_genre_id = g.tmdb_genre_id
-            WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-               OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-               OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-               OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-            GROUP BY m.tmdb_movie_id, m.title, m.original_title, m.adult, 
-                     m.release_date, m.origin_country, m.poster_path
-            ORDER BY 
-                CASE 
-                    WHEN LOWER(m.title) = LOWER(:searchTerm) THEN 1
-                    WHEN LOWER(m.original_title) = LOWER(:searchTerm) THEN 2
-                    WHEN LOWER(m.title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 3
-                    WHEN LOWER(m.original_title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 4
-                    ELSE 5
-                END,
-                m.title ASC
-            """,
-                    countQuery = """
-            SELECT COUNT(DISTINCT m.tmdb_movie_id)
-            FROM movies.movies m 
-            WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-               OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-               OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-               OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-            """,
-            nativeQuery = true)
-    Page<Object[]> searchMoviesWithGenresNative(@Param("searchTerm") String searchTerm, Pageable pageable);
+@Query(value = """
+        SELECT m.movie_id, m.tmdb_movie_id, m.title, m.original_title, m.adult, 
+               m.release_date, m.origin_country, m.poster_path,
+               STRING_AGG(g.genre_name, ', ' ORDER BY g.genre_name) as genres
+        FROM movies.movies m 
+        LEFT JOIN movies.movie_genres mg ON m.movie_id = mg.movie_id
+        LEFT JOIN movies.genres g ON mg.genre_id = g.genre_id
+        WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+           OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+           OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+           OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+        GROUP BY m.movie_id, m.tmdb_movie_id, m.title, m.original_title, m.adult, 
+                 m.release_date, m.origin_country, m.poster_path
+        ORDER BY 
+            CASE 
+                WHEN LOWER(m.title) = LOWER(:searchTerm) THEN 1
+                WHEN LOWER(m.original_title) = LOWER(:searchTerm) THEN 2
+                WHEN LOWER(m.title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 3
+                WHEN LOWER(m.original_title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 4
+                ELSE 5
+            END,
+            m.title ASC
+        """,
+        countQuery = """
+        SELECT COUNT(DISTINCT m.movie_id)
+        FROM movies.movies m 
+        WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+           OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+           OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+           OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+        """,
+        nativeQuery = true)
+Page<Object[]> searchMoviesWithGenresNative(@Param("searchTerm") String searchTerm, Pageable pageable);
+
 
 
     //상세보기 기준으로 가장 비슷한 벡터값의 아이디, 제목, 포스터 가져오기
     @Query(value = """
-    SELECT 
-        m.tmdb_movie_id as movie_id,
-        m.title,
-        m.original_title,
-        m.poster_path,
-        (1.0 - (target.movie_vector <=> m.movie_vector)) as similarity_score
-    FROM movies.movies m
-    CROSS JOIN (
-        SELECT movie_vector 
-        FROM movies.movies 
-        WHERE tmdb_movie_id = :movieId
-    ) target
-    WHERE m.tmdb_movie_id != :movieId 
-    AND m.movie_vector IS NOT NULL
-    ORDER BY target.movie_vector <=> m.movie_vector
-    LIMIT 10
+        SELECT 
+            m.movie_id,
+            m.tmdb_movie_id,
+            m.title,
+            m.original_title,
+            m.poster_path,
+            (1.0 - (target.movie_vector <=> m.movie_vector)) as similarity_score
+        FROM movies.movies m
+        CROSS JOIN (
+            SELECT movie_vector 
+            FROM movies.movies 
+            WHERE movie_id = :movieId
+        ) target
+        WHERE m.movie_id != :movieId 
+          AND m.movie_vector IS NOT NULL
+        ORDER BY target.movie_vector <=> m.movie_vector
+        LIMIT 10
     """, nativeQuery = true)
     List<Object[]> findTop10SimilarMoviesNative(@Param("movieId") Long movieId);
+
 
     boolean existsByMovieId(Long movieId);
 

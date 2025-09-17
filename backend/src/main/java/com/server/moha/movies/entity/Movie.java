@@ -22,8 +22,12 @@ import java.util.Set;
 public class Movie extends BaseTimeEntity {
 
     @Id
-    @Column(name = "tmdb_movie_id")
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // BIGSERIAL 매핑
+    @Column(name = "movie_id")
     private Long movieId;
+
+    @Column(name = "tmdb_movie_id", unique = true)
+    private Long tmdbMovieId;
 
     @Column(name = "title", nullable = false, columnDefinition = "TEXT")
     private String title;
@@ -48,15 +52,11 @@ public class Movie extends BaseTimeEntity {
     @JdbcTypeCode(SqlTypes.ARRAY)
     private String[] keywords;
 
-
     @Column(name = "runtime")
     private Integer runtime;
 
     @Column(name = "director", columnDefinition = "TEXT")
     private String director;
-
-    @Column(name = "vote_count", nullable = false)
-    private Integer voteCount = 0; // Java 레벨에서도 기본값 설정
 
     @Column(name = "poster_path", columnDefinition = "TEXT")
     private String posterPath;
@@ -64,27 +64,24 @@ public class Movie extends BaseTimeEntity {
     @Column(name = "backdrop_path", columnDefinition = "TEXT")
     private String backdropPath;
 
-    // 상태관리용 필드들
+    // 상태관리용
     @Column(name = "status", length = 20)
-    private String status = "pending"; // Java 레벨에서도 기본값 설정
+    private String status = "pending";
 
     @Column(name = "attempt_count")
-    private Integer attemptCount = 0; // Java 레벨에서도 기본값 설정
+    private Integer attemptCount = 0;
 
     @Column(name = "last_attempted_at")
     private ZonedDateTime lastAttemptedAt;
 
 
-    // 장르 관계 추가 (이 부분만 추가!)
+    // 장르 매핑 (movie_id <-> genre_id 기반)
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "movie_genres",
             schema = "movies",
-            joinColumns = @JoinColumn(name = "tmdb_movie_id"),
-            inverseJoinColumns = @JoinColumn(name = "tmdb_genre_id")
+            joinColumns = @JoinColumn(name = "movie_id"),
+            inverseJoinColumns = @JoinColumn(name = "genre_id")
     )
     private Set<Genre> genres = new HashSet<>();
-
-
-
 }

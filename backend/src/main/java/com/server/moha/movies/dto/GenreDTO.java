@@ -11,5 +11,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class GenreDTO {
     private Integer genreId;
+    private Integer tmdbGenreId;
     private String name;
 }
