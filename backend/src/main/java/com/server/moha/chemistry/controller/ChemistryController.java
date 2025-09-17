@@ -1,6 +1,7 @@
 package com.server.moha.chemistry.controller;
 
 import com.server.moha.chemistry.dto.ChemistryPreviewResponse;
+import com.server.moha.chemistry.dto.OtherProfileResponse;
 import com.server.moha.chemistry.service.ChemistryService;
 import com.server.moha.common.dto.ApiResponseDTO;
 import jakarta.validation.constraints.Email;
@@ -8,10 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/v1/chemistry")
@@ -28,4 +26,14 @@ public class ChemistryController {
         ChemistryPreviewResponse result = chemistryService.previewByEmail(userId, email);
         return ResponseEntity.ok(ApiResponseDTO.success(result));
     }
+
+    @GetMapping("/profile")
+    public ResponseEntity<ApiResponseDTO<OtherProfileResponse>> getOtherProfile(
+            @AuthenticationPrincipal(expression = "userId") Long me,
+            @RequestParam("email") @NotBlank @Email String email
+    ) {
+        OtherProfileResponse body = chemistryService.getOtherProfile(me, email);
+        return ResponseEntity.ok(ApiResponseDTO.success(body));
+    }
+
 }
