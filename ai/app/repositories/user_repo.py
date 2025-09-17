@@ -3,8 +3,12 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.user_models import AppUserRating
-from app.schemas.user_schemas import UserRating, UserRatingAgg
+from app.schemas.user_schemas import UserRating, UserRatingAgg, UserProfile, UserRatingDistribution
 from typing import List
+from sqlalchemy import text
+import logging
+
+logger = logging.getLogger(__name__)
 
 class UserRepository:
     """
@@ -13,7 +17,6 @@ class UserRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    # TODO : 최근 데이터만 가져오도록 limit 추가
     async def get_user_ratings(self, user_id: int, limit: int = 20) -> List[UserRating]:
         """
         사용자 ID를 기반으로 평점 데이터와 영화 정보를 함께 조회합니다.
@@ -24,17 +27,30 @@ class UserRepository:
         Returns:
             List[UserRating]: 평점 및 영화 정보 리스트
         """ 
-        query = select(AppUserRating).where(AppUserRating.user_id == user_id).order_by(AppUserRating.created_at.desc()).limit(limit)
-        result = await self.db.execute(query)
-        rows = result.fetchall()
-        return [
-            UserRating(
-                user_id=str(row.user_id),
-                tmdb_movie_id=row.tmdb_movie_id,
-                rating=row.rating
-            )
-            for row in rows
-        ]
+        logger.info(f"[repo] get_user_ratings start user_id={user_id}, limit={limit}")
+        query = (
+            select(AppUserRating)
+            .where(AppUserRating.user_id == user_id)
+            .order_by(AppUserRating.created_at.desc())
+            .limit(limit)
+        )
+        try:
+            result = await self.db.execute(query)
+            entities = result.scalars().all()
+            logger.info(f"[repo] get_user_ratings fetched count={len(entities)}")
+            if entities:
+                logger.debug(f"[repo] get_user_ratings sample tmdb_movie_id={[e.tmdb_movie_id for e in entities[:3]]}")
+            return [
+                UserRating(
+                    user_id=str(entity.user_id),
+                    tmdb_movie_id=entity.tmdb_movie_id,
+                    rating=entity.rating
+                )
+                for entity in entities
+            ]
+        except Exception as e:
+            logger.error(f"[repo] get_user_ratings failed user_id={user_id}: {e}", exc_info=True)
+            raise
     
     async def get_user_ratings_by_genre(self, user_id: int) -> List[UserRatingAgg]:
         """
@@ -46,32 +62,96 @@ class UserRepository:
         Returns:
             List[UserRatingAgg]: 장르별 평균 평점과 평점 개수 리스트
         """
-        from sqlalchemy import text
-        
-        
+        logger.info(f"[repo] get_user_ratings_by_genre start user_id={user_id}")
         query = text("""
             SELECT 
-                mg.tmdb_genre_id,
                 mg.genre_name,
-                AVG(ur.rating) as avg_rating,
-                COUNT(ur.rating) as rating_count
-            FROM app.user_rating ur
-            JOIN movies.movie_genres mmg ON ur.tmdb_movie_id = mmg.tmdb_movie_id
-            JOIN movies.genres mg ON mmg.tmdb_genre_id = mg.tmdb_genre_id
-            WHERE ur.user_id = :user_id
-            GROUP BY mg.tmdb_genre_id, mg.genre_name
-            ORDER BY AVG(ur.rating) DESC
+                AVG(ur.rating) as avg_rating
+            FROM
+                app.user_rating ur
+            JOIN
+                movies.movie_genres mmg ON ur.tmdb_movie_id = mmg.tmdb_movie_id
+            JOIN
+                movies.genres mg ON mmg.tmdb_genre_id = mg.tmdb_genre_id
+            WHERE
+                ur.user_id = :user_id
+            GROUP BY
+                mg.genre_name
+            ORDER BY
+                AVG(ur.rating) DESC
         """)
+        try:
+            result = await self.db.execute(query, {"user_id": user_id})
+            rows = result.fetchall()
+            logger.info(f"[repo] get_user_ratings_by_genre fetched count={len(rows)}")
+            if rows:
+                logger.debug(f"[repo] top_genre={rows[0].genre_name}, avg={rows[0].avg_rating}")
+            return [
+                UserRatingAgg(
+                    genre_name=row.genre_name,
+                    avg_rating=float(row.avg_rating),
+                )
+                for row in rows
+            ]
+        except Exception as e:
+            logger.error(f"[repo] get_user_ratings_by_genre failed user_id={user_id}: {e}", exc_info=True)
+            raise
         
-        result = await self.db.execute(query, {"user_id": user_id})
-        rows = result.fetchall()
+    async def get_user_profile(self, user_id: int) -> UserProfile:
+        """
+        사용자 프로필 정보를 조회합니다.
+        """
+        logger.info(f"[repo] get_user_profile start user_id={user_id}")
+        query = text("""
+            SELECT
+                onboarding_type,
+                one_liner,
+                hashtags
+            FROM
+                app.user_profile WHERE user_id = :user_id
+        """)
+        try:
+            result = await self.db.execute(query, {"user_id": user_id})
+            row = result.fetchone()
+            if row is None:
+                logger.warning(f"[repo] get_user_profile not found user_id={user_id}")
+                raise ValueError("user_profile not found")
+            logger.info(f"[repo] get_user_profile fetched one_liner_len={len(row.one_liner) if row.one_liner else 0}")
+            return UserProfile(
+                onboarding_type=row.onboarding_type,
+                one_liner=row.one_liner,
+                hashtags=row.hashtags)
+        except Exception as e:
+            logger.error(f"[repo] get_user_profile failed user_id={user_id}: {e}", exc_info=True)
+            raise
         
-        return [
-            UserRatingAgg(
-                genre_id=row.tmdb_genre_id,
-                genre_name=row.genre_name,
-                avg_rating=float(row.avg_rating),
-                rating_count=row.rating_count
-            )
-            for row in rows
-        ]
+    async def get_user_ratings_distribution(self, user_id: int) -> List[UserRatingDistribution]:
+        """
+        사용자 레이팅 분포를 조회합니다.
+        """
+        logger.info(f"[repo] get_user_ratings_distribution start user_id={user_id}")
+        query = text("""
+            SELECT
+                rating,
+                COUNT(*) as count
+            FROM
+                app.user_rating WHERE user_id = :user_id
+            GROUP BY
+                rating
+            ORDER BY
+                rating ASC
+        """)
+        try:
+            result = await self.db.execute(query, {"user_id": user_id})
+            rows = result.fetchall()
+            logger.info(f"[repo] get_user_ratings_distribution fetched buckets={len(rows)}")
+            return [
+                UserRatingDistribution(
+                    rating=row.rating,
+                    count=row.count
+                )
+                for row in rows
+            ]
+        except Exception as e:
+            logger.error(f"[repo] get_user_ratings_distribution failed user_id={user_id}: {e}", exc_info=True)
+            raise

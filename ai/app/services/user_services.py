@@ -5,8 +5,9 @@ from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
 from app.schemas.movie_schemas import MovieSimple, MovieRecommendResponse, MovieDetail
-from app.schemas.user_schemas import MatchingRequest, UserRating, UserRatingAgg
-from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE
+from app.schemas.user_schemas import MatchingRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile, UserRatingDistribution
+from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
+from app.constants.genres import GENRES_MAP
 from app.core.config import GMS_HEADER, GMS_API_URL
 from typing import List
 import logging
@@ -23,7 +24,10 @@ class UserService:
         self.processor = processor
         self.user_repo = UserRepository(db)
         self.movie_repo = MovieRepository(db)
-
+  
+    # ================================ #
+    #  API: /api/v1/user/chemistry    #
+    # ================================ #
     async def get_matching_movies(self, request: MatchingRequest, top_k: int = 20) -> MovieRecommendResponse:
         """
         두 사용자의 궁합을 바탕으로 추천 영화를 반환합니다.
@@ -126,10 +130,16 @@ class UserService:
         except Exception as e:
             logger.error(f"궁합 기반 영화 추천 생성 중 오류 발생: {e}", exc_info=True)
             raise
-
+    
+    # ================================ #
+    #  Helper Methods                  #
+    # ================================ #
+    
     # TODO : 실제 텍스트 임베딩을 할 속성으로 변경해야합니다. Schema랑 Repo도 맞춰서 수정 예정
     def _format_user_ratings(self, ratings_data: List[UserRating]) -> str:
-        """사용자 평점 데이터를 텍스트로 포매팅합니다."""
+        """
+        사용자 평점 데이터를 텍스트로 포매팅합니다.
+        """
         
         formatted_ratings = []
         for rating_info in ratings_data:
@@ -140,14 +150,15 @@ class UserService:
         return "사용자 평점 데이터:\n" + "\n".join(formatted_ratings)
     
     def _format_user_rating_aggs(self, ratings_agg_data: List[UserRatingAgg]) -> str:
-        """사용자 장르별 평점 통계 데이터를 텍스트로 포매팅합니다."""
+        """
+        사용자 장르별 평점 통계 데이터를 텍스트로 포매팅합니다.
+        """
         
         formatted_aggs = []
         for agg_info in ratings_agg_data:
             genre_name = agg_info.genre_name
             avg_rating = agg_info.avg_rating
-            rating_count = agg_info.rating_count
-            formatted_aggs.append(f"장르: {genre_name}, 평균 평점: {avg_rating:.1f}, 평점 개수: {rating_count}")
+            formatted_aggs.append(f"장르: {genre_name}, 평균 평점: {avg_rating:.1f}")
             
         return "사용자 장르별 평점 통계:\n" + "\n".join(formatted_aggs)
       
@@ -157,12 +168,124 @@ class UserService:
         """
         return (embedding1 + embedding2) / 2
       
-      # TODO : MovieDetail 스키마에 맞게 수정해야함
+    # TODO : MovieDetail 스키마에 맞게 수정해야함
     def _format_movie_details(self, movies_data: List[MovieDetail]) -> str:
-        """유사한 영화의 상세 정보를 텍스트로 포맷팅"""
+        """
+        유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
+        """
         formatted_movies = []
         for movie in movies_data:
             movie_id = movie.movie_id
             movie_title = movie.movie_title
             formatted_movies.append(f"영화 ID: {movie_id}, 영화 제목: {movie_title}")
         return "유사한 영화의 상세 정보:\n" + "\n".join(formatted_movies)
+
+    # ================================ #
+    #  API: /api/v1/user/info          #
+    # ================================ #
+    async def update_user_profile(self, request: UserProfileRequest) -> UserProfileResponse:
+        """
+        사용자 프로필 정보를 업데이트합니다.
+        
+        ## Args:
+            request (UserProfileRequest): 사용자 프로필 요청 스키마
+            
+        ## Returns:
+            UserProfileResponse: 사용자 프로필 응답 스키마
+            
+        ## Raises:
+            Exception: 사용자 프로필 업데이트 중 오류 발생
+        """
+        
+        # 1. 사용자 프로필 정보를 조회합니다.
+        user_id = int(request.user_id)
+        user_profile = await self.user_repo.get_user_profile(user_id)
+        user_profile_formatted = self._format_user_profile(user_profile)
+
+        # 2. 사용자 레이팅 정보를 조회합니다.
+        user_ratings = await self.user_repo.get_user_ratings(user_id)
+        user_ratings_formatted = self._format_user_ratings(user_ratings)
+            
+        # 3. 사용자 장르 별 선호도 정보를 조회합니다.
+        user_rating_genre_aggs = await self.user_repo.get_user_ratings_by_genre(user_id)
+        user_rating_genre_aggs_formatted = self._format_user_rating_aggs(user_rating_genre_aggs)
+        
+        # 4. 사용자 레이팅 분포 정보를 조회합니다.
+        user_rating_distributions = await self.user_repo.get_user_ratings_distribution(user_id)
+        user_rating_distributions_formatted = self._format_user_ratings_distribution(user_rating_distributions)
+        
+        # 5. GMS API를 활용하여 사용자 프로필 정보를 생성합니다.
+        user_prompt = PROFILE_COMMENT_PROMPT_TEMPLATE.format(
+            user_profile=user_profile_formatted,  
+            user_ratings=user_ratings_formatted,
+            user_rating_genre_aggs=user_rating_genre_aggs_formatted,
+            user_rating_distributions=user_rating_distributions_formatted)
+        
+        url = GMS_API_URL
+        headers = GMS_HEADER
+        
+        data = {
+            "model": "gpt-4.1-mini",
+            "messages": [
+                {"role": "system", "content": "당신은 전문적인 영화 추천 전문가입니다."},
+                {"role": "user", "content": user_prompt}
+            ],
+            "response_format": {"type": "json_object"},
+        }
+        
+        async with httpx.AsyncClient() as client:
+            try:
+                response = await client.post(url, headers=headers, json=data, timeout=30)
+                response.raise_for_status() 
+                response_data = response.json()
+                llm_response_content = response_data.get("choices", [{}])[0].get("message", {}).get("content", "")
+            except httpx.HTTPStatusError as exc:
+                logger.error(f"HTTP 에러: {exc.response.status_code} - {exc.response.text}")
+                llm_response_content = json.dumps({"error": "LLM API 호출 실패"})
+            except (httpx.RequestError, json.JSONDecodeError) as exc:
+                logger.error(f"요청/파싱 에러: {exc}")
+                llm_response_content = json.dumps({"error": "요청 처리 중 오류 발생"})
+                
+        try:
+            llm_data = json.loads(llm_response_content)
+        except json.JSONDecodeError:
+            logger.error(f"LLM 응답이 유효한 JSON이 아닐 경우")
+            llm_data = {}
+            
+        one_liner = llm_data.get("one_liner", "")
+        raw_hashtags = llm_data.get("hashtags", [])
+        hashtags_dict = {tag: True for tag in raw_hashtags}
+        genre_scores = {rating.genre_name: rating.avg_rating for rating in user_rating_genre_aggs}                         
+            
+        return UserProfileResponse(
+            one_liner=one_liner,
+            hashtags=hashtags_dict,
+            genre_scores=genre_scores
+        )
+        
+    # ================================ #
+    #  Helper Methods                  #
+    # ================================ #
+    def _format_user_profile(self, user_profile: UserProfile) -> str:
+        """
+        사용자 프로필 정보를 텍스트로 포맷팅합니다.
+        """
+        user_profile_formatted = []
+        user_profile_formatted.append(f"온보딩 타입: {user_profile.onboarding_type}\n")
+        user_profile_formatted.append(f"한줄 소개: {user_profile.one_liner}\n")
+        hashtags_json = json.dumps(user_profile.hashtags or {}, ensure_ascii=False, sort_keys=True)
+        user_profile_formatted.append(f"해시태그(JSON): {hashtags_json}\n")
+        user_profile_formatted = "\n".join(user_profile_formatted)
+        return f"사용자 프로필 정보:\n{user_profile_formatted}"
+      
+    def _format_user_ratings_distribution(self, rating_distribution: UserRatingDistribution) -> str:
+        """
+        사용자 레이팅 분포를 텍스트로 포맷팅합니다.
+        """
+        rating_distribution_formatted = []
+        for rating_info in rating_distribution:
+            rating = rating_info.rating
+            count = rating_info.count
+            rating_distribution_formatted.append(f"레이팅: {rating}, 개수: {count}")
+        rating_distribution_formatted = "\n".join(rating_distribution_formatted)
+        return f"사용자 레이팅 분포:\n{rating_distribution_formatted}"

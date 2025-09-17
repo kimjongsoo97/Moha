@@ -1,17 +1,7 @@
 # ai/app/schemas/user_schemas.py
 
 from pydantic import BaseModel, Field
-from typing import List
-
-class UserEmbeddingVector(BaseModel):
-    """
-    사용자 임베딩에 대한 응답 스키마
-    """
-    user_embedding_vector: List[float] = Field(..., alias="userEmbeddingVector")
-
-    class Config:
-        populate_by_name = True
-        
+from typing import List, Dict
 class MatchingRequest(BaseModel):
     """
     API: api/v1/user/chemystry
@@ -49,10 +39,51 @@ class UserRatingAgg(BaseModel):
     """
     사용자의 장르 별 평점 정보 스키마
     """
-    genre_id: int = Field(..., alias="genreId")
     genre_name: str = Field(..., alias="genreName")
     avg_rating: float = Field(..., alias="avgRating")
-    rating_count: int = Field(..., alias="ratingCount")
     
+    class Config:
+        populate_by_name = True
+        
+class UserProfileRequest(BaseModel):
+    """
+    API: api/v1/user/info
+    사용자 프로필 요청 스키마
+    """
+    user_id: str = Field(..., alias="userId")
+    
+    class Config:
+        populate_by_name = True
+
+class UserProfileResponse(BaseModel):
+    """
+    API: api/v1/user/info
+    사용자 프로필 응답 스키마
+    """
+    one_liner: str = Field(..., alias="oneLiner")
+    hashtags: Dict[str, bool] = Field(..., alias="hashtags")
+    genre_scores: Dict[str, float] = Field(..., alias="genreScores")
+    
+    class Config:
+        populate_by_name = True
+
+class UserProfile(BaseModel):
+    """
+    사용자 프로필 정보 스키마
+    """
+    onboarding_type: str = Field(..., alias="onboardingType")
+    one_liner: str = Field(..., alias="oneLiner")
+    hashtags: Dict[str, bool] = Field(..., alias="hashtags")
+    
+    class Config:
+        populate_by_name = True
+        
+class UserRatingDistribution(BaseModel):
+    """
+    사용자 레이팅 분포 스키마
+    """
+    rating: float = Field(..., alias="rating")
+    count: int = Field(..., alias="count")
+
     class Config:
         populate_by_name = True

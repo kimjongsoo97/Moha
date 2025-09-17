@@ -4,72 +4,94 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.apis.v1 import movie_routers, user_routers
 from app.core.config import API_V1_STR, LOG_LEVEL
-from app.ml_models.embedding_processor import embedding_processor
+from logging.handlers import RotatingFileHandler
 import logging
-import os
 import uvicorn
+import os
 
-# 로그 디렉토리 생성
+# ----------------------------------------
+# 로깅 설정
+# ----------------------------------------
 log_dir = os.path.join(os.path.dirname(__file__), 'logs')
 os.makedirs(log_dir, exist_ok=True)
+log_path = os.path.join(log_dir, 'app.log')
 
-# 로깅 설정
-logging.basicConfig(
-    level=getattr(logging, LOG_LEVEL.upper()),
-    format='%(levelname)s - %(asctime)s - %(name)s - %(message)s',
-    handlers=[
-        logging.FileHandler(os.path.join(log_dir, 'app.log'), encoding='utf-8'),
-        logging.StreamHandler()
-    ]
-)
+root_logger = logging.getLogger()
+root_logger.setLevel(getattr(logging, LOG_LEVEL.upper(), logging.INFO))
 
-logger = logging.getLogger(__name__)
+def _has_handler(target_logger: logging.Logger, handler_type) -> bool:
+    return any(isinstance(h, handler_type) for h in target_logger.handlers)
 
-app = FastAPI(
-    title="MohaCinema API",
-    description="영화 취향 기반 매칭 서비스 API",
-    version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc"
-)
+formatter = logging.Formatter('%(levelname)s - %(asctime)s - %(name)s - %(message)s')
+
+# 파일 핸들러
+if not _has_handler(root_logger, RotatingFileHandler):
+    file_handler = RotatingFileHandler(
+        log_path,
+        maxBytes=5 * 1024 * 1024,
+        backupCount=3,
+        encoding='utf-8'
+    )
+    file_handler.setFormatter(formatter)
+    root_logger.addHandler(file_handler)
+
+# 콘솔 핸들러
+if not _has_handler(root_logger, logging.StreamHandler):
+    stream_handler = logging.StreamHandler()
+    stream_handler.setFormatter(formatter)
+    root_logger.addHandler(stream_handler)
+
+# uvicorn/fastapi 로거 루트 전파
+for name in ["uvicorn", "uvicorn.error", "uvicorn.access", "fastapi"]:
+    lg = logging.getLogger(name)
+    lg.setLevel(getattr(logging, LOG_LEVEL.upper(), logging.INFO))
+    lg.propagate = True
+
+# ----------------------------------------
+# FastAPI 앱 생성
+# ----------------------------------------
+app = FastAPI(title="MohaCinema API")
 
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-@app.on_event("startup")
-async def startup_event():
-    """애플리케이션 시작 시 머신러닝 모델 로딩"""
-    logger.info("애플리케이션 시작: 모델 초기화 시작")
-    try:
-        embedding_processor.initialize()
-        logger.info("모델 초기화 완료")
-    except Exception as e:
-        logger.error(f"모델 초기화 실패: {e}")
-        raise RuntimeError("모델 초기화 중 치명적인 오류 발생. 애플리케이션을 시작할 수 없습니다.")
-        
-# API v1 라우터 등록
+# 라우터 등록
 app.include_router(movie_routers.router, prefix=f"{API_V1_STR}/movies", tags=["movie"])
 app.include_router(user_routers.router, prefix=f"{API_V1_STR}/users", tags=["user"])
 
-@app.get("/")
-async def root():
-    logger.info("루트 엔드포인트 접근")
-    return {
-        "message": "MohaCinema API 서버가 실행 중입니다.",
-        "version": "1.0.0",
-        "docs": "/docs"
-    }
+# ----------------------------------------
+# Startup 이벤트
+# ----------------------------------------
+@app.on_event("startup")
+async def startup_event():
+    from app.ml_models.embedding_processor import embedding_processor
+    try:
+        if not embedding_processor.is_initialized:
+            logging.getLogger(__name__).info("Initializing embedding processor on startup...")
+            embedding_processor.initialize()
+            logging.getLogger(__name__).info("Embedding processor initialized")
+    except Exception as e:
+        logging.getLogger(__name__).error(f"Embedding init failed: {e}", exc_info=True)
+        # 필요 시 부트 실패 처리
+        # raise
+    logging.getLogger(__name__).info("Application startup complete")
 
-@app.get("/health")
+
+# ----------------------------------------
+# Health 체크 엔드포인트
+# ----------------------------------------
+@app.get("/health", tags=["system"])
 async def health_check():
-    logger.info("헬스 체크 엔드포인트 접근")
-    return {"status": "healthy"}
+    return {"status": "ok"}
 
+# ----------------------------------------
+# 앱 실행
+# ----------------------------------------
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
