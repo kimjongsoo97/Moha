@@ -69,7 +69,7 @@ class UserService:
             # 3. 두 임베딩을 결합하여 공통 선호도 벡터 생성
             combined_embedding = self._combine_embeddings(user_embedding, partner_embedding)
             
-            # 4. 임베딩 벡터로 유사한 영화 검색 (DUMMY DATA)
+            # 4. 임베딩 벡터로 유사한 영화 검색
             similar_movies = await self.movie_repo.search_similar_movies(combined_embedding, top_k=top_k)
             
             # 5. 유사한 영화의 상세정보를 텍스트로 포맷팅합니다.
@@ -183,10 +183,10 @@ class UserService:
             movie_title = movie.movie_title
             formatted_movies.append(f"영화 ID: {movie_id}, 영화 제목: {movie_title}")
         return "유사한 영화의 상세 정보:\n" + "\n".join(formatted_movies)
-
+    
     # ================================ #
     #  API: /api/v1/user/info          #
-    # ================================ #
+    # ================================ #  
     async def update_user_profile(self, request: UserProfileRequest) -> UserProfileResponse:
         """
         사용자 프로필 정보를 업데이트합니다.
@@ -212,7 +212,9 @@ class UserService:
             
         # 3. 사용자 장르 별 선호도 정보를 조회합니다.
         user_rating_genre_aggs = await self.user_repo.get_user_ratings_by_genre(user_id)
-        user_rating_genre_aggs_formatted = self._format_user_rating_aggs(user_rating_genre_aggs)
+        user_rating_genre_aggs_mapped = self._genre_mapping(user_rating_genre_aggs)
+        user_rating_genre_aggs_formatted = self._format_user_rating_aggs(user_rating_genre_aggs_mapped)
+        
         
         # 4. 사용자 레이팅 분포 정보를 조회합니다.
         user_rating_distributions = await self.user_repo.get_user_ratings_distribution(user_id)
@@ -293,3 +295,16 @@ class UserService:
             rating_distribution_formatted.append(f"레이팅: {rating}, 개수: {count}")
         rating_distribution_formatted = "\n".join(rating_distribution_formatted)
         return f"사용자 레이팅 분포:\n{rating_distribution_formatted}"
+    
+    def _genre_mapping(self, user_rating_genre_aggs: List[UserRatingAgg]) -> List[UserRatingAgg]:
+        """
+        영화의 장르를 프로필에 사용되는 7가지 영화로 매핑합니다.
+        """
+                  
+        return [
+            UserRatingAgg(
+                genre_name=GENRES_MAP.get(row.genre_name, row.genre_name),
+                avg_rating=row.avg_rating
+            )
+            for row in user_rating_genre_aggs
+        ]
