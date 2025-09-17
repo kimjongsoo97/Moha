@@ -27,10 +27,10 @@ public class ChemistryController {
         return ResponseEntity.ok(ApiResponseDTO.success(result));
     }
 
-    @GetMapping("/profile/{email}")
+    @GetMapping("/profile")
     public ResponseEntity<ApiResponseDTO<OtherProfileResponse>> getOtherProfile(
             @AuthenticationPrincipal(expression = "userId") Long me,
-            @PathVariable String email
+            @RequestParam("email") @NotBlank @Email String email
     ) {
         OtherProfileResponse body = chemistryService.getOtherProfile(me, email);
         return ResponseEntity.ok(ApiResponseDTO.success(body));
