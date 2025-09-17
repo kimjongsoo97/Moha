@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import BackButton from '../../components/common/BackButton';
 import FilterBar from '../../components/section/FilterBar';
 import ColMovieList from '../../components/container/ColMovieList';
-import { getWishlist } from '@/apis/wishApi';
+import { deleteWish, getWishlist } from '@/apis/wishApi';
 
 export default function Wishlist() {
   const navigate = useNavigate();
@@ -73,15 +73,25 @@ const fetchWishlist = async (cursor?: string | null) => {
     }
   };
 
-  const handleWishlistToggle = (movieId: string) => {
-    const newWishlisted = new Set(wishlistedMovies);
-    if (newWishlisted.has(movieId)) {
-      newWishlisted.delete(movieId);
-    } else {
-      newWishlisted.add(movieId);
-    }
-    setWishlistedMovies(newWishlisted);
-  };
+const handleWishlistToggle = async (movieId: string) => {
+  // 안내 문구 띄우기
+  const confirmDelete = window.confirm("정말 삭제하시겠습니까?");
+  if (!confirmDelete) return;
+
+  try {
+    await deleteWish(Number(movieId)); // 서버에서 삭제
+    setWishlistedMovies((prev) => {
+      const updated = new Set(prev);
+      updated.delete(movieId);
+      return updated;
+    });
+    setMovies((prev) => prev.filter((m) => m.id !== movieId)); // 리스트에서도 제거
+    console.log("위시리스트 삭제 성공:", movieId);
+  } catch (e) {
+    console.error("위시리스트 삭제 실패:", e);
+    alert("삭제에 실패했습니다. 다시 시도해주세요.");
+  }
+};
 
   const handleRatingChange = (movieId: string, rating: number) => {
     setMovieRatings(prev => ({
