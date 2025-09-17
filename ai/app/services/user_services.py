@@ -64,13 +64,13 @@ class UserService:
             partner_embedding = self.processor.embedding(partner_text)
             
             # distance = 1 - np.linalg.norm(user_embedding - partner_embedding)
-            distance = np.dot(user_embedding, partner_embedding) / (np.linalg.norm(user_embedding) * np.linalg.norm(partner_embedding))
+            distance = round(np.dot(user_embedding, partner_embedding) / (np.linalg.norm(user_embedding) * np.linalg.norm(partner_embedding)))
 
             # 3. 두 임베딩을 결합하여 공통 선호도 벡터 생성
             combined_embedding = self._combine_embeddings(user_embedding, partner_embedding)
             
             # 4. 임베딩 벡터로 유사한 영화 검색
-            similar_movies = await self.movie_repo.search_similar_movies(combined_embedding, top_k=top_k)
+            similar_movies = await self.movie_repo.search_similar_movies(user_id, combined_embedding, top_k=top_k)
             
             # 5. 유사한 영화의 상세정보를 텍스트로 포맷팅합니다.
             formatted_movie_details = self._format_movie_details(similar_movies)
@@ -124,7 +124,8 @@ class UserService:
                 movie_list.append(MovieSimple(
                     movie_id=movie.movie_id,
                     movie_title=movie.movie_title,
-                    poster_path=movie.poster_path)
+                    poster_path=movie.poster_path,
+                    wishlisted=movie.wishlisted)
                                   )
 
             return MovieChemistryResponse(movie_list=movie_list,

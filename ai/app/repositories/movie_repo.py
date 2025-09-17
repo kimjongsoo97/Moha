@@ -10,7 +10,7 @@ class MovieRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def search_similar_movies(self, embedding_vector: np.ndarray, top_k: int) -> List[MovieSimple]:
+    async def search_similar_movies(self, user_id: int, embedding_vector: np.ndarray, top_k: int) -> List[MovieSimple]:
         """
         임베딩 벡터를 기반으로 유사한 영화를 검색합니다.
         """
@@ -18,25 +18,31 @@ class MovieRepository:
 
         query = text("""
             SELECT
-                tmdb_movie_id,
-                title,
-                poster_path
+                m.tmdb_movie_id,
+                m.title,
+                m.poster_path,
+                COALESCE(w.user_id IS NOT NULL, FALSE) AS wishlisted
             FROM
-                movies.movies
+                movies.movies m
+            LEFT JOIN 
+                app.wishlist w
+                ON m.tmdb_movie_id = w.tmdb_movie_id
+                AND w.user_id = :user_id
             WHERE
-                movie_vector <=> :embedding_vector <= 0.7
+                m.movie_vector <=> :embedding_vector <= 0.7
             ORDER BY
-                movie_vector <=> :embedding_vector DESC
+                m.movie_vector <=> :embedding_vector DESC
             LIMIT :top_k;
         """)
 
-        result = await self.db.execute(query, {"embedding_vector": embedding_vector, "top_k": top_k})
+        result = await self.db.execute(query, {"user_id": user_id, "embedding_vector": embedding_vector, "top_k": top_k})
         rows = result.fetchall()
         return [
             MovieSimple(
                 movie_id=str(row.tmdb_movie_id),
                 movie_title=row.title,
-                poster_path=row.poster_path
+                poster_path=row.poster_path,
+                wishlisted=row.wishlisted,
             )
             for row in rows
         ]

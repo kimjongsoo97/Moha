@@ -10,6 +10,7 @@ class MovieSimple(BaseModel):
     movie_id: str = Field(..., alias="movieId")
     movie_title: str = Field(..., alias="movieTitle")
     poster_path: Optional[str] = Field(..., alias="posterPath")
+    wishlisted: bool = Field(..., alias="wishlisted")
 
     class Config:
         populate_by_name = True

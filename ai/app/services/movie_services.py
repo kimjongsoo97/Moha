@@ -106,7 +106,8 @@ class MovieService:
                 movie_list.append(MovieSimple(
                     movie_id=movie.movie_id,
                     movie_title=movie.movie_title,
-                    poster_path=movie.poster_path)
+                    poster_path=movie.poster_path,
+                    wishlist=movie.wishlisted)
                                   )
 
             return MovieRecommendResponse(movie_list=movie_list,
