@@ -116,7 +116,7 @@ public class ChemistryService {
         List<OtherProfileResponse.Item> items = List.of();
         if (Boolean.TRUE.equals(target.getShowMyRating())) {
             List<Long> topIds = ratingRepository.findTopMovieIdsByScoreThenRecent(
-                    target.getUserId(), PageRequest.of(0, 3));
+                    target.getUserId(), PageRequest.of(0, 6));
             items = mapMovies(topIds);
         }
 
