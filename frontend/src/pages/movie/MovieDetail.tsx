@@ -6,6 +6,7 @@ import RowMovieSection from "../../components/section/RowMovieSection";
 import Button from "../../components/common/Button";
 import { getMovieDetail } from "@/apis/movieApi";
 import { postRatings } from "@/apis/ratingsApi";
+import { addWish, deleteWish } from "@/apis/wishApi"; 
 
 export default function MovieDetail() {
   const navigate = useNavigate();
@@ -44,7 +45,22 @@ export default function MovieDetail() {
     fetchMovieDetail();
   }, [id]);
 
-  const handleFavoriteToggle = () => setIsFavorite(!isFavorite);
+ const handleFavoriteToggle = async () => {
+    if (!id) return;
+    try {
+      if (isFavorite) {
+        await deleteWish(Number(id));
+        console.log("위시리스트 삭제 성공");
+      } else {
+        await addWish(Number(id));
+        console.log("위시리스트 추가 성공");
+      }
+      setIsFavorite(!isFavorite); 
+    } catch (e) {
+      console.error("위시리스트 토글 실패:", e);
+    }
+  };
+
   const handleSimilarMovieClick = (movieId: string) =>
     navigate(`/movie/${movieId}`);
 
@@ -60,15 +76,16 @@ export default function MovieDetail() {
     movieData.overview && movieData.overview.length > 150
       ? movieData.overview.substring(0, 150) + "..."
       : movieData.overview;
-const handleRatingChange = async (newRating: number) => {
-  setRating(newRating);
-  try {
-    await postRatings(Number(id), newRating);
-    console.log("평점 저장 성공:", newRating);
-  } catch (e) {
-    console.error("평점 저장 실패:", e);
-  }
-};
+
+  const handleRatingChange = async (newRating: number) => {
+    setRating(newRating);
+    try {
+      await postRatings(Number(id), newRating);
+      console.log("평점 저장 성공:", newRating);
+    } catch (e) {
+      console.error("평점 저장 실패:", e);
+    }
+  };
   // Header button
   const favoriteButtonForHeader = (
     <button
