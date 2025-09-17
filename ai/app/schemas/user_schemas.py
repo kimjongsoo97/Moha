@@ -8,8 +8,8 @@ class UserChemistryRequest(BaseModel):
     API: api/v1/user/chemistry
     사용자 궁합 요청 스키마
     """
-    user_id: str = Field(..., alias="userId")
-    partner_user_id: str = Field(..., alias="partnerUserId")
+    user_id: int = Field(..., alias="userId")
+    partner_user_id: int = Field(..., alias="partnerUserId")
     
     class Config:
         populate_by_name = True
@@ -19,7 +19,7 @@ class UserRecommendMovieRequest(BaseModel):
     API: api/v1/movie/reco/me
     사용자 영화 추천 요청 스키마
     """
-    user_id: str = Field(..., alias="userId")
+    user_id: int = Field(..., alias="userId")
     comment: str
     
     class Config:
@@ -52,7 +52,7 @@ class UserProfileRequest(BaseModel):
     API: api/v1/user/info
     사용자 프로필 요청 스키마
     """
-    user_id: str = Field(..., alias="userId")
+    user_id: int = Field(..., alias="userId")
     
     class Config:
         populate_by_name = True

@@ -41,7 +41,7 @@ class MovieService:
         try:
           
             # 1. 사용자 ID로 기존 평점 데이터를 조회합니다.
-            user_id = int(request.user_id)
+            user_id = request.user_id
             comment = request.comment
             
             user_ratings = await self.user_repo.get_user_ratings(user_id)

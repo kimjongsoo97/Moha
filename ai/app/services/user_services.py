@@ -41,8 +41,8 @@ class UserService:
         """
         try:
             # 1. 두 사용자의 평점 데이터 조회
-            user_id = int(request.user_id)
-            partner_user_id = int(request.partner_user_id)
+            user_id = request.user_id
+            partner_user_id = request.partner_user_id
             
             user_ratings = await self.user_repo.get_user_ratings(user_id)
             partner_ratings = await self.user_repo.get_user_ratings(partner_user_id)
@@ -202,7 +202,7 @@ class UserService:
         """
         
         # 1. 사용자 프로필 정보를 조회합니다.
-        user_id = int(request.user_id)
+        user_id = request.user_id
         user_profile = await self.user_repo.get_user_profile(user_id)
         user_profile_formatted = self._format_user_profile(user_profile)
 
