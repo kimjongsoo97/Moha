@@ -59,7 +59,7 @@ deploy-be-prod:
       -e GOOGLE_OAUTH_PASSWORD="$GOOGLE_OAUTH_PASSWORD"
       $DOCKER_IMAGE:$CI_COMMIT_BRANCH
 
-    - sed -i "s/localhost:[0-9]\+/localhost:$PORT/" /etc/nginx/conf.d/upstream.conf
+    - sudo sed -i "s/localhost:[0-9]\+/localhost:$PORT/" /etc/nginx/conf.d/upstream.conf
     - nginx -s reload
 
     # 현재 활성 상태 기록
