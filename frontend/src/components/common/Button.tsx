@@ -17,7 +17,7 @@ export default function Button({
   disabled = false,
   variant = 'primary'
 }: ButtonProps) {
-  const baseClasses = "w-full max-w-lg h-14 text-lg mx-auto py-3 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseClasses = "h-14 text-lg py-3 px-8 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
 
   const getVariantClasses = () => {
     switch (variant) {
@@ -38,13 +38,15 @@ export default function Button({
   };
 
   return (
-    <button 
-      type={type} 
-      onClick={onClick} 
-      className={`${baseClasses} ${getVariantClasses()} ${className}`}
-      disabled={disabled}
-    >
-      {text}
-    </button>
+    <div className="flex justify-center">
+      <button 
+        type={type} 
+        onClick={onClick} 
+        className={`${baseClasses} ${getVariantClasses()} ${className}`}
+        disabled={disabled}
+      >
+        {text}
+      </button>
+    </div>
   );
 }

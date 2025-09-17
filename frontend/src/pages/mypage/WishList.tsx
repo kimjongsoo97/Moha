@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import BackButton from '../../components/common/BackButton';
+import PageHeader from '../../components/layout/PageHeader';
 import FilterBar from '../../components/section/FilterBar';
 import ColMovieList from '../../components/container/ColMovieList';
 import { deleteWish, getWishlist } from '@/apis/wishApi';
@@ -10,11 +10,14 @@ export default function Wishlist() {
   const [selectedGenres, setSelectedGenres] = useState<string[]>(['전체']);
   const [movieRatings, setMovieRatings] = useState<Record<string, number>>({});
   const [wishlistedMovies, setWishlistedMovies] = useState<Set<string>>(new Set());
+  const [ratingMovies, setRatingMovies] = useState<any[]>([]);
 
   const [movies, setMovies] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasNext, setHasNext] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<'wishlist' | 'ratings'>('wishlist');
 
   const genres = [
     '전체', '로맨스', '추리', '액션', '코미디',
@@ -36,6 +39,27 @@ const fetchWishlist = async (cursor?: string | null) => {
         releaseYear: m.releaseDate?.split('-')[0] || '',
         rating: m.myRating ?? 0,
       }));
+// 별점 탭 데이터 가져오기
+const fetchRatings = async () => {
+  setLoading(true);
+  try {
+    const res = await getRatedMovies(); // ⭐️ 별점 API
+    if (res.data.success) {
+      const mapped = res.data.data.map((m: any) => ({
+        id: String(m.movieId),
+        title: m.title,
+        posterUrl: m.posterPath,
+        country: m.originCountry?.join(', ') || '',
+        releaseYear: m.releaseDate?.split('-')[0] || '',
+        rating: m.myRating ?? 0,
+      }));
+      setRatingMovies(mapped);
+    }
+  } finally {
+    setLoading(false);
+  }
+};
+
 
       // 영화 리스트 세팅 (cursor 있으면 이어붙임)
       setMovies((prev) => (cursor ? [...prev, ...mappedMovies] : mappedMovies));
@@ -56,9 +80,14 @@ const fetchWishlist = async (cursor?: string | null) => {
   }
 };  
 
+  // useEffect(() => {
+  //   fetchWishlist(null); // 첫 로딩
+  // }, []);
+
   useEffect(() => {
-    fetchWishlist(null); // 첫 로딩
-  }, []);
+  if (activeTab === 'wishlist') fetchWishlist(null);
+  else fetchRatings();
+}, [activeTab]);
 
   const handleGenreClick = (genre: string) => {
     if (genre === '전체') {
@@ -106,43 +135,61 @@ const handleWishlistToggle = async (movieId: string) => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* 헤더 */}
-      <div className="sticky top-0 bg-white border-b border-gray-200 z-40">
-        <div className="max-w-4xl mx-auto px-4 py-3 relative">
-          <BackButton />
-          <h1 className="text-lg font-bold text-center">찜 목록</h1>
-        </div>
-      </div>
-
-      <FilterBar 
-        genres={genres}
-        selectedGenres={selectedGenres}
-        onGenreClick={handleGenreClick}
-      />
-
-      {loading && <p className="text-center">로딩 중...</p>}
-
-      <ColMovieList
-        movies={movies}
-        wishlistedMovies={wishlistedMovies}
-        movieRatings={movieRatings}
-        onWishlistToggle={handleWishlistToggle}
-        onRatingChange={handleRatingChange}
-        onMovieClick={handleMovieClick}
-      />
-
-      {/* 더보기 버튼 */}
-      {hasNext && nextCursor && (
-        <div className="text-center py-4">
+     <div className="min-h-screen flex flex-col items-center justify-start bg-white">
+      <PageHeader title="내 영화 목록" onBackClick={() => navigate(-1)} />
+      <div style={{ marginTop: '80px' }}>
+        {/* 탭 영역 */}
+        <div className="flex border-b border-gray-200">
           <button
-            className="px-4 py-2 bg-gray-200 rounded"
-            onClick={() => fetchWishlist(nextCursor)}
+            className={`px-6 py-3 font-semibold transition-colors 
+              ${activeTab === 'wishlist'
+                ? 'border-b-2 border-custom-red text-custom-red'
+                : 'text-gray-500 hover:text-gray-700'}`}
+            onClick={() => setActiveTab('wishlist')}
           >
-            더 보기
+            찜목록 
+            <i className="ri-bookmark-line text-lg"></i>
+          </button>
+          <button
+            className={`px-6 py-3 font-semibold transition-colors 
+              ${activeTab === 'ratings'
+                ?'border-b-2 border-custom-red text-custom-red'
+                : 'text-gray-500 hover:text-gray-700'}`}
+            onClick={() => setActiveTab('ratings')}
+          >
+            이전 평가 영화 
+            <i className="ri-sticky-note-line text-lg"></i>
           </button>
         </div>
-      )}
+        <FilterBar 
+          genres={genres}
+          selectedGenres={selectedGenres}
+          onGenreClick={handleGenreClick}
+        />
+
+        {loading && <p className="text-center">로딩 중...</p>}
+
+        <ColMovieList
+          movies={movies}
+          wishlistedMovies={wishlistedMovies}
+          movieRatings={movieRatings}
+          onWishlistToggle={handleWishlistToggle}
+          onRatingChange={handleRatingChange}
+          onMovieClick={handleMovieClick}
+        />
+
+        {/* 더보기 버튼 */}
+        {hasNext && nextCursor && (
+          <div className="text-center py-4">
+            <button
+              className="px-4 py-2 bg-gray-200 rounded"
+              onClick={() => fetchWishlist(nextCursor)}
+            >
+              더 보기
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
