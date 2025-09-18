@@ -5,10 +5,7 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.security.AuthPrincipal;
 import com.server.moha.common.util.CookieUtil;
-import com.server.moha.users.dto.ChangePasswordRequest;
-import com.server.moha.users.dto.MyInfoPatchRequest;
-import com.server.moha.users.dto.MyInfoResponse;
-import com.server.moha.users.dto.NicknameAvailabilityResponse;
+import com.server.moha.users.dto.*;
 import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -27,9 +24,12 @@ public class UserController {
 
     @DeleteMapping("/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivateMe(@AuthenticationPrincipal AuthPrincipal me,
-                                           HttpServletResponse res) {
-        userService.deactivateUser(me.getUserId());
+    public void deactivateMe(
+            @AuthenticationPrincipal AuthPrincipal me,
+            @RequestBody SignoutRequest req,
+            HttpServletResponse res
+    ) {
+        userService.deactivateUser(me.getUserId(), req.getPassword());
 
         res.addHeader(HttpHeaders.SET_COOKIE,CookieUtil.expireAccessTokenCookie().toString());
     }

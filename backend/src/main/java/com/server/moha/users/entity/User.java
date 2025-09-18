@@ -13,8 +13,8 @@ import java.time.OffsetDateTime;
 @Setter
 @Table(name = "user_account", schema = "app")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@SQLDelete(sql = "UPDATE app.user_account SET deleted_at = NOW() WHERE user_id = ?")
-@Where(clause = "deleted_at IS NULL")
+@SQLDelete(sql = "UPDATE app.user_account SET deleted_at = NOW(), is_active = false WHERE user_id = ?")
+@Where(clause = "is_active = true")
 public class User extends BaseTimeEntity {
 
     @Id

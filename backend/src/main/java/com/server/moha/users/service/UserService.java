@@ -140,14 +140,21 @@ public class UserService {
     }
 
     @Transactional
-    public void deactivateUser(Long userId) {
+    public void deactivateUser(Long userId, String rawPassword) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         if(Boolean.FALSE.equals(user.getIsActive())) return;
+        if(user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
+            throw new CustomException(ErrorCode.PASSWORD_NOT_SET_FOR_OAUTH_USER);
+        }
 
-        user.setIsActive(false);
+        if(!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
+            throw new CustomException(ErrorCode.INVALID_PASSWORD);
+        }
+
         userRepository.delete(user);
+        log.info("유저 탈퇴 완료: {}", userId);
     }
 
 

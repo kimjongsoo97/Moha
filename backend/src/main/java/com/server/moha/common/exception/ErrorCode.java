@@ -18,6 +18,11 @@ public enum ErrorCode {
     INACTIVE_USER(HttpStatus.FORBIDDEN, "비활성화된 계정입니다."),
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 유저를 찾을 수 없습니다."),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "인증이 필요합니다."),
+
+    // user
+    PASSWORD_NOT_SET_FOR_OAUTH_USER(HttpStatus.UNPROCESSABLE_ENTITY, "소셜 로그인 계정은 패스워드를 사용할 수 없습니다."),
+    INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "비밀번호가 일치하지 않습니다."),
+
     // onboarding
     ONBOARDING_ALREADY_EXISTS(HttpStatus.CONFLICT, "온보딩 결과가 이미 존재합니다."),
     ONBOARDING_NOT_FOUND(HttpStatus.NOT_FOUND,"온보딩 결과가 존재하지 않습니다."),
