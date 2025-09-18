@@ -123,9 +123,7 @@ public class OauthController {
 
             // 5) JWT 발급 및 쿠키 설정 - CookieUtil 사용으로 변경
             String jwt = jwtUtil.createAccessToken(
-                    user.getUserId(),
-                    user.getEmail(),
-                    user.getNickname()
+                    user.getUserId()
             );
 
             // CookieUtil을 사용하여 쿠키 설정
