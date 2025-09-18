@@ -28,6 +28,7 @@ import PreferenceTest from "../pages/test/PreferenceTest";
 import TestResult from "../pages/test/TestResult";
 import NotFound from "../pages/NotFoundPage";
 import MatchingInputPage from "../pages/matching/MatchingInputPage";
+import GoogleLogin from '../pages/auth/GoogleLogin';
 
 const routes: RouteObject[] = [
   // 1. Main Layout (Footer and BottomNavigation are included)
@@ -91,6 +92,7 @@ const routes: RouteObject[] = [
 
       //공통
       { path: "/failure", element: <FailurePage /> },
+      { path: "/v1/oauth/callback?success=true", element: <GoogleLogin /> },
       { path: "*", element: <NotFound /> },
     ]
   },

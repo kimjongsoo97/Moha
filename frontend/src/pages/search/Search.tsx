@@ -24,18 +24,6 @@ export default function Search() {
     '드라마', '스릴러', 'SF', '판타지', '애니메이션'
   ];
 
-  const ratingComments = [
-    { score: 0.5, text: "최악이에요, 팝콘도 태운 맛" },
-    { score: 1.0, text: "정말 별로예요, 눅눅한 팝콘 같아요" },
-    { score: 1.5, text: "끝까지 힘들었어요, 밍밍한 팝콘 수준" },
-    { score: 2.0, text: "아쉬웠어요, 식은 팝콘 느낌" },
-    { score: 2.5, text: "그냥 그랬어요, 평범한 팝콘 한 컵" },
-    { score: 3.0, text: "볼만했어요, 따끈한 팝콘처럼 무난" },
-    { score: 3.5, text: "꽤 괜찮아요, 고소한 팝콘 같았어요" },
-    { score: 4.0, text: "재밌게 봤어요, 갓 튀긴 팝콘 느낌" },
-    { score: 4.5, text: "정말 좋았어요, 버터 듬뿍 팝콘" },
-    { score: 5.0, text: "최고예요, 인생 최고의 팝콘!" },
-  ];
 
   // 영화 검색/조회
   useEffect(() => {
@@ -166,9 +154,6 @@ const handleWishlistToggle = async (movieId: string) => {
           {filteredMovies.map(movie => {
             const movieId = String(movie.movieId || movie.tmdbMovieId);
             const currentRating = movieRatings[movieId] ?? movie.myRating ?? 0;
-            const comment =
-              ratingComments.find((c) => currentRating >= c.score)?.text ??
-              "평점을 선택해주세요";
 
             return (
               <div key={movieId}>
@@ -184,10 +169,6 @@ const handleWishlistToggle = async (movieId: string) => {
                   onRatingChange={(newRating) => handleRatingChange(movieId, newRating)}
                   onClick={() => handleMovieClick(movieId)}
                 />
-                {/* 별점 코멘트 표시 */}
-                {currentRating > 0 && (
-                  <p className="text-xs text-gray-500 ml-20 mb-2">{comment}</p>
-                )}
               </div>
             );
           })}
