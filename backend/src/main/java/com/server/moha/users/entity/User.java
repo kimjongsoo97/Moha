@@ -1,11 +1,12 @@
 package com.server.moha.users.entity;
 
 import com.server.moha.common.jpa.BaseTimeEntity;
-import com.server.moha.users.converter.OAuthProviderConverter;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcType;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
 import java.time.OffsetDateTime;
 
@@ -32,9 +33,12 @@ public class User extends BaseTimeEntity {
     @Column(name = "nickname", length = 40, nullable = false, unique = true)
     private String nickname;
 
-    @Column(name = "oauth_provider", nullable = false)
-    @Convert(converter = OAuthProviderConverter.class)
+    // ✅ ENUM 매핑 (Postgres ENUM 직접 사용)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "oauth_provider", nullable = false, columnDefinition = "oauth_provider_type")
+    @JdbcType(PostgreSQLEnumJdbcType.class)   // 핵심!
     private OAuthProviderType oauthProvider;
+
 
     @Column(name = "provider_uid", length = 128)
     private String providerUid;
