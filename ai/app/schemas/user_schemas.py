@@ -10,6 +10,7 @@ class UserChemistryRequest(BaseModel):
     """
     user_id: int = Field(..., alias="userId")
     partner_user_id: int = Field(..., alias="partnerUserId")
+    comment: str = Field(..., alias="comment")
     
     class Config:
         populate_by_name = True

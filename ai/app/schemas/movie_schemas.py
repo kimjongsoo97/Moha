@@ -11,6 +11,7 @@ class MovieSimple(BaseModel):
     movie_title: str = Field(..., alias="movieTitle")
     poster_path: Optional[str] = Field(..., alias="posterPath")
     wishlisted: bool = Field(..., alias="wishlisted")
+    watched: bool = Field(..., alias="watched")
 
     class Config:
         populate_by_name = True
@@ -47,13 +48,36 @@ class MovieRecommendResponse(BaseModel):
     class Config:
         populate_by_name = True
     
+class MovieRecommendation(BaseModel):
+    movieId: int = Field(..., alias="movieId", description="영화 ID")
+    title: str = Field(..., alias="title", description="영화 제목")
+    posterPath: str = Field(..., alias="posterPath", description="포스터 경로")
+    wishlisted: bool = Field(..., alias="wishlisted", description="위시리스트 여부")
+    watched: bool = Field(..., alias="watched", description="시청 여부")
+
+    class Config:
+        populate_by_name = True
+
+
+class MovieTogetherLiked(BaseModel):
+    movieId: int = Field(..., alias="movieId", description="영화 ID")
+    title: str = Field(..., alias="title", description="영화 제목")
+    posterPath: str = Field(..., alias="posterPath", description="포스터 경로")
+    wishlisted: bool = Field(..., alias="wishlisted", description="위시리스트 여부")
+    watched: bool = Field(..., alias="watched", description="시청 여부")
+
+    class Config:
+        populate_by_name = True
+
+
 class MovieChemistryResponse(BaseModel):
     """
-    추천 영화의 상세정보와 추천 이유, 거리를 반환하는 응답 스키마입니다.
+    추천 영화, 함께 재미있게 본 영화의 상세정보와 추천 이유, 거리를 반환하는 응답 스키마입니다.
     """
-    movie_list: List[MovieSimple] = Field(..., alias="movieSimple")
-    comment: str = Field(..., alias="comment")
-    distance: float = Field(..., alias="distance")
-    
+    recommendations: List[MovieRecommendation] = Field(..., alias="recommendations", description="추천 영화 목록")
+    togetherLiked: List[MovieTogetherLiked] = Field(..., alias="togetherLiked", description="함께 본 영화 목록")
+    comment: str = Field(..., alias="comment", description="추천 설명 코멘트")
+    distance: float = Field(..., alias="distance", description="취향 간 거리 값")
+
     class Config:
         populate_by_name = True
