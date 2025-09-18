@@ -63,8 +63,8 @@ app.add_middleware(
 )
 
 # 라우터 등록
-app.include_router(movie_routers.router, prefix=f"{API_V1_STR}/movies", tags=["movie"])
-app.include_router(user_routers.router, prefix=f"{API_V1_STR}/users", tags=["user"])
+app.include_router(movie_routers.router, prefix=f"{API_V1_STR}/movies", tags=["movies"])
+app.include_router(user_routers.router, prefix=f"{API_V1_STR}/users", tags=["users"])
 
 # ----------------------------------------
 # Startup 이벤트
