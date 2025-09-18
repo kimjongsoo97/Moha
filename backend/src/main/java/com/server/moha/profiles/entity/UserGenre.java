@@ -22,7 +22,7 @@ public class UserGenre {
     private Long userId;
 
     @Id
-    @Column(name = "trait_code", nullable = false, columnDefinition = "genre_trait_type")
+    @Column(name = "trait_code", nullable = false)
     @Convert(converter = GenreTraitConverter.class)
     private GenreTrait traitCode;
 
