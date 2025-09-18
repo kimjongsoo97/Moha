@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware';
 
 interface User {
   nickname: string | null;
+  provider:  'GOOGLE' | 'LOCAL';
 }
 
 interface UserState {
