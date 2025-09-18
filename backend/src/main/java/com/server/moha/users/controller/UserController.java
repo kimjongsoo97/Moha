@@ -26,10 +26,9 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivateMe(
             @AuthenticationPrincipal AuthPrincipal me,
-            @RequestBody SignoutRequest req,
             HttpServletResponse res
     ) {
-        userService.deactivateUser(me.getUserId(), req.getPassword());
+        userService.deactivateUser(me.getUserId());
 
         res.addHeader(HttpHeaders.SET_COOKIE,CookieUtil.expireAccessTokenCookie().toString());
     }
