@@ -1,6 +1,7 @@
 package com.server.moha.users.entity;
 
 import com.server.moha.common.jpa.BaseTimeEntity;
+import com.server.moha.users.converter.OAuthProviderConverter;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLDelete;
@@ -31,8 +32,8 @@ public class User extends BaseTimeEntity {
     @Column(name = "nickname", length = 40, nullable = false, unique = true)
     private String nickname;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "oauth_provider", nullable = false)
+    @Convert(converter = OAuthProviderConverter.class)
     private OAuthProviderType oauthProvider;
 
     @Column(name = "provider_uid", length = 128)
