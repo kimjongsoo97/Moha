@@ -18,6 +18,7 @@ public enum ErrorCode {
     INACTIVE_USER(HttpStatus.FORBIDDEN, "비활성화된 계정입니다."),
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 유저를 찾을 수 없습니다."),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "인증이 필요합니다."),
+
     // onboarding
     ONBOARDING_ALREADY_EXISTS(HttpStatus.CONFLICT, "온보딩 결과가 이미 존재합니다."),
     ONBOARDING_NOT_FOUND(HttpStatus.NOT_FOUND,"온보딩 결과가 존재하지 않습니다."),

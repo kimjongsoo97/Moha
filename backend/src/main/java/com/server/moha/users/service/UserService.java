@@ -149,8 +149,8 @@ public class UserService {
 
         if(Boolean.FALSE.equals(user.getIsActive())) return;
 
-        user.setIsActive(false);
         userRepository.delete(user);
+        log.info("유저 탈퇴 완료: {}", userId);
     }
 
 
