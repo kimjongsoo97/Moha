@@ -1,34 +1,61 @@
 // frontend/src/components/section/MatchingDistanceSection.tsx
+import React from 'react';
+import Momo from '../../assets/모모.png';
+import Haha from '../../assets/하하.png';
 
-interface MatchingDistanceSectionProps {
-  compatibility: number;
-  className?: string;
+interface MatchDistanceProps {
+  score: number; // 0~100
 }
 
-/**
- * 궁합 거리를 시각적으로 표시하는 섹션 컴포넌트
- * 
- * @description
- * 두 사용자 간의 영화 취향 일치도를 시각적으로 표현하는 섹션입니다.
- * 
- * @param {number} compatibility - 궁합도 (0-100)
- * @param {string} [className=''] - 추가 CSS 클래스명
- * @returns {JSX.Element} 궁합 거리 섹션 컴포넌트
- */
-export default function MatchingDistanceSection({ compatibility, className = '' }: MatchingDistanceSectionProps) {
+export default function MatchingDistanceSection({ score }: MatchDistanceProps) {
+  const clamped = Math.min(100, Math.max(0, score));
+  const trackWidth = 300; // 선분 전체 길이(px)
+  const offset = (clamped / 100) * trackWidth; // 오른쪽 위치 계산
+  const markers = [0, 25, 50, 75, 100];
+
   return (
-    <div className={`mb-6 ${className}`}>
-      <h3 className="text-lg font-bold text-gray-900 mb-4">너와 나의 거리</h3>
-      <div className="w-full h-32 bg-gradient-to-r from-blue-100 via-purple-100 to-pink-100 rounded-lg mb-3 overflow-hidden">
-        <img 
-          src="https://readdy.ai/api/search-image?query=Two%20people%20connecting%20across%20distance%20with%20movie%20reels%20and%20film%20strips%20bridging%20the%20gap%2C%20showing%20friendship%20and%20shared%20movie%20interests%20with%20warm%20colorful%20background%20representing%20compatibility%20and%20connection&width=400&height=128&seq=distance_visual&orientation=landscape"
-          alt="너와 나의 거리"
-          className="w-full h-full object-cover object-top"
-        />
+    <div className="flex flex-col items-center gap-3">
+      <p className="text-red-500 font-bold text-2xl sm:text-3xl md:text-4xl">{clamped}m</p>
+
+      <div className="relative w-[90%] max-w-[400px] h-[120px] flex items-center justify-center">
+        {/* 선분 */}
+        <div className="absolute top-1/2 left-0 w-full h-[2px] bg-gray-300 -translate-y-1/2" />
+
+        {/* 마커 */}
+        {markers.map((m) => (
+          <div
+            key={m}
+            className="absolute w-2 h-2 sm:w-3 sm:h-3 bg-gray-400 rounded-full top-1/2 -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${m}%` }}
+          />
+        ))}
+
+        {/* 왼쪽 캐릭터 + 역삼각형 */}
+        <div
+          className="absolute flex flex-col items-center -translate-x-1/2 -translate-y-[95%]"
+          style={{ left: '0', top: '50%' }}
+        >
+          <img
+            src={Momo}
+            alt="내 위치"
+            className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 -mb-2 sm:-mb-2.5"
+          />
+          <i className="ri-arrow-down-s-fill text-red-500 text-xl sm:text-2xl md:text-3xl" />
+        </div>
+
+        {/* 오른쪽 캐릭터 + 역삼각형 */}
+        <div
+          className="absolute flex flex-col items-center -translate-x-1/2 -translate-y-[95%]"
+          style={{ left: `${offset}px`, top: '50%' }}
+        >
+          <img
+            src={Haha}
+            alt="친구"
+            className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 -mb-2 sm:-mb-2.5"
+          />
+          <i className="ri-arrow-down-s-fill text-red-500 text-xl sm:text-2xl md:text-3xl" />
+        </div>
       </div>
-      <p className="text-center text-gray-700 text-sm">
-        영화 취향이 {compatibility}% 일치해요! 함께 볼 영화가 많을 것 같아요 🎬
-      </p>
     </div>
   );
 }

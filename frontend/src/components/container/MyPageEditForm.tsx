@@ -1,85 +1,72 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import FilterBar from "../section/FilterBar";
 import Button from "../common/Button";
 import Input from "../common/Input";
 import Checkbox from "../common/Checkbox";
-
-interface MyPageEditFormProps {
-  // Add any props needed from MypageEdit.tsx if they are not passed directly
-}
+import { getProfile,patchProfile } from "@/apis/userApi";
 
 export default function MyPageEditForm() {
   const navigate = useNavigate();
-  const [nickname, setNickname] = useState("영화광김씨");
-  const [availableHashtags] = useState([
-    "#로맨스러버",
-    "#스릴러매니아",
-    "#한국영화파",
-    "#액션파",
-    "#코미디킹",
-    "#드라마퀸",
-    "#판타지러버",
-    "#SF매니아",
-    "#애니메이션팬",
-    "#독립영화파",
-  ]);
-  const [activeHashtags, setActiveHashtags] = useState([
-    "#로맨스러버",
-    "#스릴러매니아",
-    "#한국영화파",
-  ]);
-  const [showFavoriteMovies, setShowFavoriteMovies] = useState(true);
+  const [nickname, setNickname] = useState("");
+  const [email, setEmail] = useState("");
+  const [availableHashtags, setAvailableHashtags] = useState<string[]>([]);
+  const [hashtags, setHashtags] = useState<Record<string, boolean>>({});
+  const [showMyRating, setShowMyRating] = useState(true);
 
-  const userProfile = {
-    profileImage:
-      "https://readdy.ai/api/search-image?query=friendly%20young%20korean%20person%20profile%20photo%20with%20warm%20smile%20and%20natural%20lighting%2C%20professional%20headshot%20with%20simple%20background%20for%20social%20media%20avatar&width=150&height=150&seq=editprofile1&orientation=squarish",
-    email: "moviefan@example.com",
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await getProfile();
+        const data = res.data.data;
+-
+
+        console.log("@@@@@@@@@@@해쉬태그 주세요 @@@@@@@")
+      console.log(JSON.stringify(hashtags))
+      console.log("@@@@@@@@@@@@@")
+
+        setEmail(data.email);
+        setHashtags(data.hashtags || {});
+        setNickname(data.nickname);
+        setShowMyRating(data.showMyRating ?? true);
+
+        // 해시태그 목록(키만 뽑아서 배열로)
+        setAvailableHashtags(Object.keys(data.hashtags || {}));
+        
+      } catch (err) {
+        console.error("프로필 불러오기 실패:", err);
+      }
+    })();
+  }, []);
+
+  const handleHashtagToggle = (tag: string) => {
+    setHashtags((prev) => ({
+      ...prev,
+      [tag]: !prev[tag],
+    }));
   };
-
-  const handleSave = () => {
-    // 저장 로직
-    navigate("/mypage");
-  };
-
-  const handleChangePassword = () => {
-    navigate("/mypage/editPassword");
-  };
-
-  const handleDeleteAccount = () => {
-    navigate("/mypage/delete");
-  };
-
-  const handleHashtagToggle = (hashtag: string) => {
-    if (activeHashtags.includes(hashtag)) {
-      setActiveHashtags(activeHashtags.filter((tag) => tag !== hashtag));
-    } else {
-      setActiveHashtags([...activeHashtags, hashtag]);
+  // 프로필 변경후 저장하는곳
+  const handleSave = async () => {
+    try {
+      await patchProfile({
+        nickname,
+        hashtags,
+        showMyRating,
+      });
+      navigate("/mypage");
+    } catch (err) {
+      console.error("프로필 저장 실패:", err);
     }
   };
 
   return (
     <>
-      {/* 페이지 제목 */}
       <h1 className="text-xl font-bold text-center mb-8">정보 수정하기</h1>
-
-      {/* 프로필 이미지 */}
-      <div className="mb-6">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="w-20 h-20 bg-gray-200 rounded-full overflow-hidden">
-            <img
-              src={userProfile.profileImage}
-              alt="프로필"
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-        </div>
-      </div>
 
       {/* 이메일 */}
       <div className="mb-6">
         <p className="font-bold mb-2">이메일</p>
-        <Input type="email" value={userProfile.email} disabled />
+        <Input type="email" value={email} disabled />
       </div>
 
       {/* 닉네임 */}
@@ -93,56 +80,34 @@ export default function MyPageEditForm() {
         />
       </div>
 
-      {/* 활성 해시태그 */}
+      {/* 해시태그 */}
       <div className="mb-6">
         <p className="font-bold mb-2">나의 해시태그</p>
-      <FilterBar
-        genres={availableHashtags}
-        selectedGenres={activeHashtags}
-        onGenreClick={handleHashtagToggle}
-      />
+        <FilterBar
+          genres={availableHashtags}
+          selectedGenres={Object.keys(hashtags).filter((tag) => hashtags[tag])}
+          onGenreClick={handleHashtagToggle}
+        />
       </div>
 
-      {/* 좋아하는 영화 공개 설정 */}
+      {/* 좋아하는 영화 공개 여부 */}
       <div className="mb-8">
-        <div className="flex items-center justify-start">
-          <Checkbox
-            id="showFavoriteMovies"
-            label="내가 좋아하는 영화 공개"
-            checked={showFavoriteMovies}
-            onChange={() => setShowFavoriteMovies(!showFavoriteMovies)}
-          />
-        </div>
+        <Checkbox
+          id="showMyRating"
+          label="내가 좋아하는 영화 공개"
+          checked={showMyRating}
+          onChange={() => setShowMyRating(!showMyRating)}
+        />
       </div>
 
-      {/* 버튼들 */}
+      {/* 저장 버튼 */}
       <div className="space-y-3">
         <Button
           onClick={handleSave}
           text="저장하기"
           variant="primary"
-          className="font-bold py-4 px-6 rounded-full"
+          className="w-full font-bold py-4 px-6 rounded-full"
         />
-
-        <div className="flex space-x-3">
-          <Button
-            onClick={handleChangePassword}
-            text="비밀번호 변경하기"
-            variant="secondary"
-            className="w-auto font-bold py-4 px-6 rounded-full"
-            // className="w-auto flex-1 bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium"
-          />
-          </div>
-
-          <div className="flex justify-end">
-            <button
-              onClick={handleDeleteAccount}
-              className="text-sm text-gray-500 hover:text-gray-700 underline"
-            >
-              탈퇴하기
-            </button>
-          </div>
-        
       </div>
     </>
   );

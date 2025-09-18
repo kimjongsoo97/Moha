@@ -1,83 +1,126 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import BackButton from '../../components/common/BackButton';
+import PageHeader from '../../components/layout/PageHeader';
 import FilterBar from '../../components/section/FilterBar';
 import ColMovieList from '../../components/container/ColMovieList';
+import { deleteWish, getWishlist } from '@/apis/wishApi';
 
 export default function Wishlist() {
   const navigate = useNavigate();
   const [selectedGenres, setSelectedGenres] = useState<string[]>(['전체']);
   const [movieRatings, setMovieRatings] = useState<Record<string, number>>({});
-  const [wishlistedMovies, setWishlistedMovies] = useState<Set<string>>(new Set(['1', '3', '5', '7', '9']));
+  const [wishlistedMovies, setWishlistedMovies] = useState<Set<string>>(new Set());
+  const [ratingMovies, setRatingMovies] = useState<any[]>([]);
 
-  const genres = ['전체', '로맨스', '추리', '액션', '코미디', '드라마', '스릴러', 'SF', '판타지', '애니메이션'];
+  const [movies, setMovies] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [hasNext, setHasNext] = useState(false);
 
-  const movies = [
-    {
-      id: '1',
-      title: '기생충',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Korean%20movie%20parasite%20poster%20with%20modern%20minimalist%20dark%20background%20showcasing%20the%20movie%20poster%20design%20with%20clean%20composition%20and%20professional%20lighting&width=150&height=200&seq=wishlist1&orientation=portrait',
-      country: '한국',
-      releaseYear: '2019',
-      rating: movieRatings['1'] || 0
-    },
-    {
-      id: '3',
-      title: '아가씨',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Korean%20period%20drama%20movie%20the%20handmaiden%20poster%20with%20elegant%20vintage%20background%20showcasing%20sophisticated%20movie%20poster%20design%20with%20artistic%20composition&width=150&height=200&seq=wishlist2&orientation=portrait',
-      country: '한국',
-      releaseYear: '2016',
-      rating: movieRatings['3'] || 0
-    },
-    {
-      id: '5', 
-      title: '인터스텔라',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Interstellar%20science%20fiction%20movie%20poster%20with%20cosmic%20space%20background%20showcasing%20epic%20movie%20poster%20design%20with%20celestial%20elements%20and%20futuristic%20composition&width=150&height=200&seq=wishlist3&orientation=portrait',
-      country: '미국',
-      releaseYear: '2014',
-      rating: movieRatings['5'] || 0
-    },
-    {
-      id: '7',
-      title: '라라랜드',
-      posterUrl: 'https://readdy.ai/api/search-image?query=La%20La%20Land%20musical%20movie%20poster%20with%20dreamy%20Los%20Angeles%20background%20showcasing%20romantic%20musical%20poster%20design%20with%20colorful%20dance%20themes&width=150&height=200&seq=wishlist4&orientation=portrait',
-      country: '미국',
-      releaseYear: '2016',
-      rating: movieRatings['7'] || 0
-    },
-    {
-      id: '9',
-      title: '어바웃 타임',
-      posterUrl: 'https://readdy.ai/api/search-image?query=About%20Time%20romantic%20comedy%20movie%20poster%20with%20warm%20family%20background%20showcasing%20charming%20romantic%20poster%20design%20with%20time%20travel%20themes&width=150&height=200&seq=wishlist5&orientation=portrait',
-      country: '영국',
-      releaseYear: '2013',
-      rating: movieRatings['9'] || 0
-    }
+  const [activeTab, setActiveTab] = useState<'wishlist' | 'ratings'>('wishlist');
+
+  const genres = [
+    '전체', '로맨스', '추리', '액션', '코미디',
+    '드라마', '스릴러', 'SF', '판타지', '애니메이션'
   ];
+
+const fetchWishlist = async (cursor?: string | null) => {
+  setLoading(true);
+  try {
+    const res = await getWishlist(20, cursor);
+    if (res.data.success) {
+      const { content, meta } = res.data.data;
+
+      const mappedMovies = content.map((m: any) => ({
+        id: String(m.movieId ?? m.tmdbMovieId),
+        title: m.title,
+        posterUrl: m.posterPath,
+        country: m.originCountry?.join(', ') || '',
+        releaseYear: m.releaseDate?.split('-')[0] || '',
+        rating: m.myRating ?? 0,
+      }));
+// 별점 탭 데이터 가져오기
+const fetchRatings = async () => {
+  setLoading(true);
+  try {
+    const res = await getRatedMovies(); // ⭐️ 별점 API
+    if (res.data.success) {
+      const mapped = res.data.data.map((m: any) => ({
+        id: String(m.movieId),
+        title: m.title,
+        posterUrl: m.posterPath,
+        country: m.originCountry?.join(', ') || '',
+        releaseYear: m.releaseDate?.split('-')[0] || '',
+        rating: m.myRating ?? 0,
+      }));
+      setRatingMovies(mapped);
+    }
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+      // 영화 리스트 세팅 (cursor 있으면 이어붙임)
+      setMovies((prev) => (cursor ? [...prev, ...mappedMovies] : mappedMovies));
+
+      // 페이지네이션 정보
+      setNextCursor(meta.nextCursor);
+      setHasNext(meta.hasNext);
+
+      // 위시리스트된 영화 ID 세팅
+      setWishlistedMovies(
+        new Set(mappedMovies.map((m: any) => m.id))
+      );
+    }
+  } catch (e) {
+    console.error('위시리스트 불러오기 실패:', e);
+  } finally {
+    setLoading(false);
+  }
+};  
+
+  // useEffect(() => {
+  //   fetchWishlist(null); // 첫 로딩
+  // }, []);
+
+  useEffect(() => {
+  if (activeTab === 'wishlist') fetchWishlist(null);
+  else fetchRatings();
+}, [activeTab]);
 
   const handleGenreClick = (genre: string) => {
     if (genre === '전체') {
       setSelectedGenres(['전체']);
     } else {
-      const newGenres = selectedGenres.includes('전체') 
+      const newGenres = selectedGenres.includes('전체')
         ? [genre]
         : selectedGenres.includes(genre)
           ? selectedGenres.filter(g => g !== genre)
           : [...selectedGenres.filter(g => g !== '전체'), genre];
-      
       setSelectedGenres(newGenres.length === 0 ? ['전체'] : newGenres);
     }
   };
 
-  const handleWishlistToggle = (movieId: string) => {
-    const newWishlisted = new Set(wishlistedMovies);
-    if (newWishlisted.has(movieId)) {
-      newWishlisted.delete(movieId);
-    } else {
-      newWishlisted.add(movieId);
-    }
-    setWishlistedMovies(newWishlisted);
-  };
+const handleWishlistToggle = async (movieId: string) => {
+  // 안내 문구 띄우기
+  const confirmDelete = window.confirm("정말 삭제하시겠습니까?");
+  if (!confirmDelete) return;
+
+  try {
+    await deleteWish(Number(movieId)); // 서버에서 삭제
+    setWishlistedMovies((prev) => {
+      const updated = new Set(prev);
+      updated.delete(movieId);
+      return updated;
+    });
+    setMovies((prev) => prev.filter((m) => m.id !== movieId)); // 리스트에서도 제거
+    console.log("위시리스트 삭제 성공:", movieId);
+  } catch (e) {
+    console.error("위시리스트 삭제 실패:", e);
+    alert("삭제에 실패했습니다. 다시 시도해주세요.");
+  }
+};
 
   const handleRatingChange = (movieId: string, rating: number) => {
     setMovieRatings(prev => ({
@@ -88,33 +131,65 @@ export default function Wishlist() {
 
   const handleMovieClick = (movieId: string) => {
     navigate(`/movie/${movieId}`);
+    console.log(movieId)
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* 헤더 */}
-      <div className="sticky top-0 bg-white border-b border-gray-200 z-40">
-        <div className="max-w-4xl mx-auto px-4 py-3 relative">
-          <BackButton />
-          
-          <h1 className="text-lg font-bold text-center">찜 목록</h1>
+     <div className="min-h-screen flex flex-col items-center justify-start bg-white">
+      <PageHeader title="내 영화 목록" onBackClick={() => navigate(-1)} />
+      <div style={{ marginTop: '80px' }}>
+        {/* 탭 영역 */}
+        <div className="flex border-b border-gray-200">
+          <button
+            className={`px-6 py-3 font-semibold transition-colors 
+              ${activeTab === 'wishlist'
+                ? 'border-b-2 border-custom-red text-custom-red'
+                : 'text-gray-500 hover:text-gray-700'}`}
+            onClick={() => setActiveTab('wishlist')}
+          >
+            찜목록 
+            <i className="ri-bookmark-line text-lg"></i>
+          </button>
+          <button
+            className={`px-6 py-3 font-semibold transition-colors 
+              ${activeTab === 'ratings'
+                ?'border-b-2 border-custom-red text-custom-red'
+                : 'text-gray-500 hover:text-gray-700'}`}
+            onClick={() => setActiveTab('ratings')}
+          >
+            이전 평가 영화 
+            <i className="ri-user-star-line text-lg"></i>
+          </button>
         </div>
+        <FilterBar 
+          genres={genres}
+          selectedGenres={selectedGenres}
+          onGenreClick={handleGenreClick}
+        />
+
+        {loading && <p className="text-center">로딩 중...</p>}
+
+        <ColMovieList
+          movies={movies}
+          wishlistedMovies={wishlistedMovies}
+          movieRatings={movieRatings}
+          onWishlistToggle={handleWishlistToggle}
+          onRatingChange={handleRatingChange}
+          onMovieClick={handleMovieClick}
+        />
+
+        {/* 더보기 버튼 */}
+        {hasNext && nextCursor && (
+          <div className="text-center py-4">
+            <button
+              className="px-4 py-2 bg-gray-200 rounded"
+              onClick={() => fetchWishlist(nextCursor)}
+            >
+              더 보기
+            </button>
+          </div>
+        )}
       </div>
-
-      <FilterBar 
-        genres={genres}
-        selectedGenres={selectedGenres}
-        onGenreClick={handleGenreClick}
-      />
-
-      <ColMovieList
-        movies={movies}
-        wishlistedMovies={wishlistedMovies}
-        movieRatings={movieRatings}
-        onWishlistToggle={handleWishlistToggle}
-        onRatingChange={handleRatingChange}
-        onMovieClick={handleMovieClick}
-      />
     </div>
   );
 }

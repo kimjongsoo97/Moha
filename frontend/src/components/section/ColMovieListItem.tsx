@@ -48,7 +48,7 @@ export default function ColMovieListItem({
             className="ml-2 p-1 cursor-pointer"
           >
             <div className="w-6 h-6 flex items-center justify-center">
-              <i className={`ri-heart-${isWishlisted ? 'fill' : 'line'} text-lg ${
+              <i className={`ri-bookmark-${isWishlisted ? 'fill' : 'line'} text-2xl ${
                 isWishlisted ? 'text-red-500' : 'text-gray-400'
               }`}></i>
             </div>
@@ -58,7 +58,8 @@ export default function ColMovieListItem({
         <StarRating 
           rating={rating}
           onRatingChange={(newRating) => onRatingChange(id, newRating)}
-          size="xl"
+          size="2xl"
+          showScore={false}
         />
       </div>
     </div>

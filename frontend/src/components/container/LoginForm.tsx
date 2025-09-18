@@ -9,33 +9,81 @@ export default function LoginForm() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isLoading) return;
+  // const handleLogin = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (isLoading) return;
 
-    if (!email.trim() || !password.trim()) {
-      alert('이메일과 비밀번호를 입력해주세요.');
-      return;
+  //   if (!email.trim() || !password.trim()) {
+  //     alert('이메일과 비밀번호를 입력해주세요.');
+  //     return;
+  //   }
+
+  //   setIsLoading(true);
+
+  //   try {
+  //     const res = await login({
+  //       email,
+  //       password,
+  //     });
+
+  //     console.log('로그인 성공:', res.data);
+  //     alert('로그인이 완료되었습니다!');
+  //     navigate('/'); // 메인 페이지로 이동
+  //   } catch (err: any) {
+  //     console.error('로그인 실패:', err);
+  //     alert('이메일 또는 비밀번호가 올바르지 않습니다.');
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+//개발환경
+const handleLogin = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (isLoading) return;
+
+  if (!email.trim() || !password.trim()) {
+    alert("이메일과 비밀번호를 입력해주세요.");
+    return;
+  }
+
+  setIsLoading(true);
+
+  try {
+    const res = await login({ email, password });
+
+    console.log("✅ 로그인 응답 전체:", res);
+    console.log("✅ 응답 데이터:", res.data);
+
+   const token = res?.data?.data?.token;
+    const expiresIn = res?.data?.expiresIn ?? 3600;
+
+    if (token) {
+      console.log("✅ 추출된 토큰:", token);
+      console.log("✅ 만료 시간(초):", expiresIn);
+      if (token) {
+  document.cookie = `AT=${token}; path=/;`;
+  localStorage.setItem("AT", token); // ✅ axios 인터셉터가 여기서 읽음
+}
+      const expireDate = new Date();
+      expireDate.setSeconds(expireDate.getSeconds() + expiresIn);
+      console.log("✅ 계산된 만료 시각:", expireDate.toUTCString());
+
+      // 쿠키 세팅
+      document.cookie = `AT=${token}; path=/; expires=${expireDate.toUTCString()}`;
+      console.log("✅ 세팅 직후 document.cookie:", document.cookie);
+    } else {
+      console.warn("⚠️ 응답에 token 없음!");
     }
 
-    setIsLoading(true);
-
-    try {
-      const res = await login({
-        email,
-        password,
-      });
-
-      console.log('로그인 성공:', res.data);
-      alert('로그인이 완료되었습니다!');
-      navigate('/'); // 메인 페이지로 이동
-    } catch (err: any) {
-      console.error('로그인 실패:', err);
-      alert('이메일 또는 비밀번호가 올바르지 않습니다.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    alert("로그인이 완료되었습니다!");
+    navigate("/");
+  } catch (err: any) {
+    console.error("❌ 로그인 실패:", err);
+    alert("이메일 또는 비밀번호가 올바르지 않습니다.");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   const handleGoogleLogin = () => {
     redirectToGoogleLogin();
@@ -87,7 +135,7 @@ export default function LoginForm() {
             type="submit"
             text={isLoading ? '로그인 중...' : '로그인'}
             variant="primary"
-            className="font-bold py-4 px-6 rounded-full"
+            className="w-full font-bold py-4 px-6 rounded-full"
             disabled={isLoading}
           />
         </div>
@@ -99,14 +147,14 @@ export default function LoginForm() {
           onClick={handleGoogleLogin}
           text="Google 로그인"
           variant="secondary"
-          className="font-bold py-4 px-6 rounded-full"
+          className="w-full font-bold py-4 px-6 rounded-full"
         />
 
         <Button
           onClick={handleSignUp}
           text="회원가입"
           variant="secondary"
-          className="font-bold py-4 px-6 rounded-full"
+          className="w-full font-bold py-4 px-6 rounded-full"
           
         />
       </div>

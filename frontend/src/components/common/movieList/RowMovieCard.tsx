@@ -45,7 +45,7 @@ export default function RowMovieCard({ title, url, onClick, className = '', rank
       className={`flex-shrink-0 w-32 cursor-pointer ${className}`}
       onClick={onClick}
     >
-      <div className="relative aspect-[2/3] rounded-lg overflow-hidden mb-2">
+      <div className="relative bg-custom-lightgray aspect-[2/3] rounded-lg overflow-hidden mb-2">
         <img 
           src={url} 
           alt={title}

@@ -1,165 +1,196 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import MovieListItem from '../../components/common/movieList/MovieListItem';
+import ColMovieListItem from '../../components/section/ColMovieListItem';
 import FilterBar from '../../components/section/FilterBar';
+import PageHeader from '../../components/layout/PageHeader';
+import SearchBar from '../../components/common/SearchBar';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { getMovieList, getSearch } from '@/apis/movieApi';
+import { postRatings } from '@/apis/ratingsApi';
+import { addWish, deleteWish } from '@/apis/wishApi';
 
 export default function Search() {
   const navigate = useNavigate();
+  const isDesktop = useMediaQuery('(min-width: 768px)');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>(['전체']);
   const [movieRatings, setMovieRatings] = useState<Record<string, number>>({});
   const [wishlistedMovies, setWishlistedMovies] = useState<Set<string>>(new Set());
+  const [movies, setMovies] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const genres = ['전체', '로맨스', '추리', '액션', '코미디', '드라마', '스릴러', 'SF', '판타지', '애니메이션'];
-
-  const movies = [
-    {
-      id: '1',
-      title: '기생충',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Korean%20movie%20parasite%20poster%20with%20modern%20minimalist%20dark%20background%20showcasing%20the%20movie%20poster%20design%20with%20clean%20composition%20and%20professional%20lighting&width=150&height=200&seq=search1&orientation=portrait',
-      country: '한국',
-      releaseYear: '2019',
-      rating: movieRatings['1'] || 0
-    },
-    {
-      id: '2',
-      title: '올드보이',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Korean%20thriller%20movie%20oldboy%20poster%20with%20dramatic%20dark%20background%20showcasing%20intense%20movie%20poster%20design%20with%20bold%20typography%20and%20cinematic%20composition&width=150&height=200&seq=search2&orientation=portrait',
-      country: '한국',
-      releaseYear: '2003',
-      rating: movieRatings['2'] || 0
-    },
-    {
-      id: '3',
-      title: '아가씨',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Korean%20period%20drama%20movie%20the%20handmaiden%20poster%20with%20elegant%20vintage%20background%20showcasing%20sophisticated%20movie%20poster%20design%20with%20artistic%20composition&width=150&height=200&seq=search3&orientation=portrait',
-      country: '한국',
-      releaseYear: '2016',
-      rating: movieRatings['3'] || 0
-    },
-    {
-      id: '4',
-      title: '타이타닉',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Titanic%20romantic%20movie%20poster%20with%20oceanic%20blue%20background%20showcasing%20classic%20movie%20poster%20design%20with%20romantic%20themes%20and%20epic%20scale%20composition&width=150&height=200&seq=search4&orientation=portrait',
-      country: '미국',
-      releaseYear: '1997',
-      rating: movieRatings['4'] || 0
-    },
-    {
-      id: '5',
-      title: '인터스텔라',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Interstellar%20science%20fiction%20movie%20poster%20with%20cosmic%20space%20background%20showcasing%20epic%20movie%20poster%20design%20with%20celestial%20elements%20and%20futuristic%20composition&width=150&height=200&seq=search5&orientation=portrait',
-      country: '미국',
-      releaseYear: '2014',
-      rating: movieRatings['5'] || 0
-    },
-    {
-      id: '6',
-      title: '조커',
-      posterUrl: 'https://readdy.ai/api/search-image?query=Joker%20psychological%20thriller%20movie%20poster%20with%20dark%20dramatic%20background%20showcasing%20intense%20movie%20poster%20design%20with%20psychological%20elements%20and%20dramatic%20lighting&width=150&height=200&seq=search6&orientation=portrait',
-      country: '미국',
-      releaseYear: '2019',
-      rating: movieRatings['6'] || 0
-    }
+  const genres = [
+    '전체', '로맨스', '추리', '액션', '코미디',
+    '드라마', '스릴러', 'SF', '판타지', '애니메이션'
   ];
 
-  // 검색 필터링 로직 추가
-  const filteredMovies = movies.filter(movie => 
-    movie.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const ratingComments = [
+    { score: 0.5, text: "최악이에요, 팝콘도 태운 맛" },
+    { score: 1.0, text: "정말 별로예요, 눅눅한 팝콘 같아요" },
+    { score: 1.5, text: "끝까지 힘들었어요, 밍밍한 팝콘 수준" },
+    { score: 2.0, text: "아쉬웠어요, 식은 팝콘 느낌" },
+    { score: 2.5, text: "그냥 그랬어요, 평범한 팝콘 한 컵" },
+    { score: 3.0, text: "볼만했어요, 따끈한 팝콘처럼 무난" },
+    { score: 3.5, text: "꽤 괜찮아요, 고소한 팝콘 같았어요" },
+    { score: 4.0, text: "재밌게 봤어요, 갓 튀긴 팝콘 느낌" },
+    { score: 4.5, text: "정말 좋았어요, 버터 듬뿍 팝콘" },
+    { score: 5.0, text: "최고예요, 인생 최고의 팝콘!" },
+  ];
 
+  // 영화 검색/조회
+  useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      async function fetchMovies() {
+        setLoading(true);
+        try {
+          let res;
+          if (searchQuery.trim()) {
+            res = await getSearch(searchQuery, 0);
+          } else {
+            res = await getMovieList();
+          }
+
+          if (res.data.success) {
+            setMovies(res.data.data.content || []);
+          }
+        } catch (e) {
+          console.error("영화 리스트 불러오기 실패:", e);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      fetchMovies();
+    }, 500);
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchQuery]);
+
+  // 장르 필터링
+  const filteredMovies = movies.filter(movie => {
+    return (
+      selectedGenres.includes("전체") ||
+      selectedGenres.some(g => (movie.genres || []).includes(g))
+    );
+  });
+
+  // 장르 클릭
   const handleGenreClick = (genre: string) => {
     if (genre === '전체') {
       setSelectedGenres(['전체']);
     } else {
-      const newGenres = selectedGenres.includes('전체') 
+      const newGenres = selectedGenres.includes('전체')
         ? [genre]
         : selectedGenres.includes(genre)
           ? selectedGenres.filter(g => g !== genre)
           : [...selectedGenres.filter(g => g !== '전체'), genre];
-      
+
       setSelectedGenres(newGenres.length === 0 ? ['전체'] : newGenres);
     }
   };
 
-  const handleWishlistToggle = (movieId: string) => {
-    const newWishlisted = new Set(wishlistedMovies);
+// 위시리스트 토글
+const handleWishlistToggle = async (movieId: string) => {
+  const newWishlisted = new Set(wishlistedMovies);
+
+  try {
     if (newWishlisted.has(movieId)) {
+      // 이미 위시리스트에 있으면 -> 삭제
+      await deleteWish(Number(movieId));
       newWishlisted.delete(movieId);
+      console.log("위시리스트 삭제 성공:", movieId);
     } else {
+      // 없으면 -> 추가
+      await addWish(Number(movieId));
       newWishlisted.add(movieId);
+      console.log("위시리스트 추가 성공:", movieId);
     }
     setWishlistedMovies(newWishlisted);
-  };
+  } catch (e) {
+    console.error("위시리스트 토글 실패:", e);
+  }
+};
 
-  const handleRatingChange = (movieId: string, rating: number) => {
+  // 평점 변경 + 서버 반영
+  const handleRatingChange = async (movieId: string, rating: number) => {
+    console.log("movieId:",movieId)
+    console.log("rating:",rating)
     setMovieRatings(prev => ({
       ...prev,
       [movieId]: rating
     }));
+      console.log("rating:",rating)
+    try {
+      await postRatings(Number(movieId), rating);
+      
+      console.log("평점 저장 성공:", movieId, rating);
+    } catch (e) {
+      console.error("평점 저장 실패:", e);
+    }
   };
 
-  const clearSearch = () => {
-    setSearchQuery('');
-  };
-
+  const clearSearch = () => setSearchQuery('');
   const handleMovieClick = (movieId: string) => {
     navigate(`/movie/${movieId}`);
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* 검색바 */}
-      <div className="sticky top-0 bg-white border-b border-gray-200 z-40">
-        <div className="max-w-4xl mx-auto px-4 py-3">
-          <div className="relative max-w-md mx-auto">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="영화 제목을 검색해보세요"
-              className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-full text-sm focus:outline-none focus:border-blue-500"
-            />
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center">
-              <i className="ri-search-line text-gray-400"></i>
-            </div>
-            {searchQuery && (
-              <button
-                onClick={clearSearch}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center cursor-pointer"
-              >
-                <i className="ri-close-line text-gray-400"></i>
-              </button>
-            )}
-          </div>
+    <div className="min-h-screen bg-white pt-16">
+      <PageHeader title="검색" />
+
+      {/* 검색창 */}
+      <div className="bg-white z-40 mt-4">
+        <div className="max-w-lg mx-auto px-4 py-3">
+          <SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onSearch={() => {}}
+            onClear={clearSearch}
+            placeholder="영화 제목을 검색해보세요"
+          />
         </div>
       </div>
 
       {/* 장르 필터 */}
-      <FilterBar 
+      <FilterBar
         genres={genres}
         selectedGenres={selectedGenres}
         onGenreClick={handleGenreClick}
+        variant={isDesktop ? 'wrap' : 'scroll'}
       />
 
       {/* 영화 리스트 */}
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-lg mx-auto">
+        {loading && <p className="text-center">로딩 중...</p>}
         <div className="divide-y divide-gray-100">
-          {filteredMovies.map((movie) => (
-            <MovieListItem
-              key={movie.id}
-              id={movie.id}
-              title={movie.title}
-              posterUrl={movie.posterUrl}
-              country={movie.country}
-              releaseYear={movie.releaseYear}
-              rating={movie.rating}
-              isWishlisted={wishlistedMovies.has(movie.id)}
-              onWishlistToggle={handleWishlistToggle}
-              onRatingChange={handleRatingChange}
-              onClick={() => handleMovieClick(movie.id)}
-            />
-          ))}
+          {filteredMovies.map(movie => {
+            const movieId = String(movie.movieId || movie.tmdbMovieId);
+            const currentRating = movieRatings[movieId] ?? movie.myRating ?? 0;
+            const comment =
+              ratingComments.find((c) => currentRating >= c.score)?.text ??
+              "평점을 선택해주세요";
+
+            return (
+              <div key={movieId}>
+                <ColMovieListItem
+                  id={movieId}
+                  title={movie.title}
+                  posterUrl={movie.posterPath}
+                  country={movie.originCountry?.join(', ') || ''}
+                  releaseYear={movie.releaseDate?.split('-')[0] || ''}
+                  rating={currentRating}
+                  isWishlisted={wishlistedMovies.has(movieId)}
+                  onWishlistToggle={() => handleWishlistToggle(movieId)}
+                  onRatingChange={(newRating) => handleRatingChange(movieId, newRating)}
+                  onClick={() => handleMovieClick(movieId)}
+                />
+                {/* 별점 코멘트 표시 */}
+                {currentRating > 0 && (
+                  <p className="text-xs text-gray-500 ml-20 mb-2">{comment}</p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

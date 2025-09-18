@@ -27,6 +27,7 @@ export default {
 
           // 선택 태그 색상
           'custom-tag':'#f7a7a7',
+          'question':'#DBF4FF',
           
 // 'colorName':'#rgb',
 

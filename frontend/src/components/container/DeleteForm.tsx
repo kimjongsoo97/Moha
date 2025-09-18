@@ -99,7 +99,7 @@ export default function DeleteForm() {
           text="계정 탈퇴하기"
           disabled={!password || !confirmDelete}
           variant="danger"
-          className="font-bold py-4 px-6 rounded-full"
+          className="w-full font-bold py-4 px-6 rounded-full"
         />
       </div>
 

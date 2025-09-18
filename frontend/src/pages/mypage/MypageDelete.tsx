@@ -1,6 +1,6 @@
 // frontend/src/pages/mypage/MypageDelete.tsx
 
-import PageHeader from '../../components/common/PageHeader';
+import PageHeader from '../../components/layout/PageHeader';
 import DeleteForm from '../../components/container/DeleteForm';
 
 /**

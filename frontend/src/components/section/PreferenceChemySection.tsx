@@ -31,10 +31,10 @@ interface PreferenceChemySectionProps {
  */
 export default function PreferenceChemySection({ result, className = '' }: PreferenceChemySectionProps) {
   return (
-    <div className={`bg-white border border-gray-200 rounded-lg p-6 mb-8 shadow-sm ${className}`}>
-      <h2 className="text-xl font-bold text-gray-900 mb-6 text-center">다른 유형과의 궁합</h2>
+    <div className='p-6 mb-8'>
+      <h2 className="w-fit mx-auto mb-4 text-lg font-semibold text-gray-800 bg-[linear-gradient(to_top,theme(colors.question)_50%,transparent_50%)]">다른 유형과의 궁합</h2>
       
-      <div className="space-y-4">
+      <div className="flex justify-center items-stretch gap-4">
         {/* Best 궁합 */}
         <PreferenceChemyCard
           type="best"

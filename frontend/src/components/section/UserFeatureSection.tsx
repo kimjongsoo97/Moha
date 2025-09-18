@@ -30,13 +30,10 @@ interface UserFeatureSectionProps {
  */
 export default function UserFeatureSection({ items, className = '' }: UserFeatureSectionProps) {
   return (
-    <div className={`mb-8 ${className}`}>
-      <h3 className="text-lg font-bold text-gray-900 mb-3">나의 특징</h3>
-      <div className="grid grid-cols-2 gap-2">
+    <div className={`mb-8 flex flex-wrap justify-center gap-2 ${className}`}>
         {items.map((item, index) => (
           <Feature key={index} text={item} />
         ))}
-      </div>
     </div>
   );
 }
