@@ -14,6 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 public class MovieDetailDTO {
     private long movieId;
+    private long tmdbMovieId;
     private String title;
     private String originalTitle;
     private String overview;
@@ -35,7 +36,7 @@ public class MovieDetailDTO {
     private List<SimilarMovieDto> similarMovies;
 
     // 로그인 유저 관련 필드 (nullable)
-    private Double userRating;
+    private Double myRating;
     private boolean wishlisted;
 
 }

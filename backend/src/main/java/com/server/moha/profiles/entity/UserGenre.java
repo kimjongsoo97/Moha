@@ -1,5 +1,6 @@
 package com.server.moha.profiles.entity;
 
+import com.server.moha.profiles.converter.GenreTraitConverter;
 import com.server.moha.profiles.model.GenreTrait;
 import jakarta.persistence.*;
 import lombok.*;
@@ -21,9 +22,10 @@ public class UserGenre {
     private Long userId;
 
     @Id
-    @Enumerated(EnumType.STRING)
-    @Column(name = "trait_code", nullable = false, length = 64)
+    @Column(name = "trait_code", nullable = false, columnDefinition = "genre_trait_type")
+    @Convert(converter = GenreTraitConverter.class)
     private GenreTrait traitCode;
+
 
     @Column(name = "score", nullable = false, precision = 4, scale = 1)
     private BigDecimal score;
