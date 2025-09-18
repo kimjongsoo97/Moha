@@ -135,7 +135,7 @@ const handleLogin = async (e: React.FormEvent) => {
             type="submit"
             text={isLoading ? '로그인 중...' : '로그인'}
             variant="primary"
-            className="font-bold py-4 px-6 rounded-full"
+            className="w-full font-bold py-4 px-6 rounded-full"
             disabled={isLoading}
           />
         </div>
@@ -147,14 +147,14 @@ const handleLogin = async (e: React.FormEvent) => {
           onClick={handleGoogleLogin}
           text="Google 로그인"
           variant="secondary"
-          className="font-bold py-4 px-6 rounded-full"
+          className="w-full font-bold py-4 px-6 rounded-full"
         />
 
         <Button
           onClick={handleSignUp}
           text="회원가입"
           variant="secondary"
-          className="font-bold py-4 px-6 rounded-full"
+          className="w-full font-bold py-4 px-6 rounded-full"
           
         />
       </div>

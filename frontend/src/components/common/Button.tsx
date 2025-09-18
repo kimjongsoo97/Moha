@@ -38,15 +38,13 @@ export default function Button({
   };
 
   return (
-    <div className="flex justify-center">
-      <button 
-        type={type} 
-        onClick={onClick} 
-        className={`${baseClasses} ${getVariantClasses()} ${className}`}
-        disabled={disabled}
-      >
-        {text}
-      </button>
-    </div>
+    <button
+      type={type}
+      onClick={onClick}
+      className={`${baseClasses} ${getVariantClasses()} ${className}`}
+      disabled={disabled}
+    >
+      {text}
+    </button>
   );
 }

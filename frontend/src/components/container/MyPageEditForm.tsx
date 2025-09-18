@@ -106,7 +106,7 @@ export default function MyPageEditForm() {
           onClick={handleSave}
           text="저장하기"
           variant="primary"
-          className="font-bold py-4 px-6 rounded-full"
+          className="w-full font-bold py-4 px-6 rounded-full"
         />
       </div>
     </>
