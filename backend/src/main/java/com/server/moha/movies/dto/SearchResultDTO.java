@@ -11,7 +11,6 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class SearchResultDTO {
     private Long movieId;
-    private long tmdbMovieId;
     private String title;
     private String originalTitle;
     private Boolean adult;
@@ -20,11 +19,10 @@ public class SearchResultDTO {
     private String posterPath;
     private String[] genres;
 
-    public SearchResultDTO(Long movieId, long tmdbMovieId, String title, String originalTitle,
+    public SearchResultDTO(Long movieId, String title, String originalTitle,
                            Boolean adult, LocalDate releaseDate, String[] countries,
                            String posterPath, String[] genres) {
         this.movieId = movieId;
-        this.tmdbMovieId = tmdbMovieId;
         this.title = title;
         this.originalTitle = originalTitle;
         this.adult = adult;

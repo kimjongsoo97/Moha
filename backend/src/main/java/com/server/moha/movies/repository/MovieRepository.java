@@ -86,7 +86,7 @@ Page<Movie> findTopMoviesByRatingCountWithinPeriod(
 
 // PostgreSQL용 네이티브 쿼리 (실제 테이블 구조에 맞게 수정)
 @Query(value = """
-        SELECT m.movie_id, m.tmdb_movie_id, m.title, m.original_title, m.adult, 
+        SELECT m.movie_id, m.title, m.original_title, m.adult, 
                m.release_date, m.origin_country, m.poster_path,
                STRING_AGG(g.genre_name, ', ' ORDER BY g.genre_name) as genres
         FROM movies.movies m 
@@ -96,7 +96,7 @@ Page<Movie> findTopMoviesByRatingCountWithinPeriod(
            OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
            OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
            OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-        GROUP BY m.movie_id, m.tmdb_movie_id, m.title, m.original_title, m.adult, 
+        GROUP BY m.movie_id, m.title, m.original_title, m.adult, 
                  m.release_date, m.origin_country, m.poster_path
         ORDER BY 
             CASE 
@@ -125,7 +125,6 @@ Page<Object[]> searchMoviesWithGenresNative(@Param("searchTerm") String searchTe
     @Query(value = """
         SELECT 
             m.movie_id,
-            m.tmdb_movie_id,
             m.title,
             m.original_title,
             m.poster_path,

@@ -78,7 +78,6 @@ public class MovieService {
     private MovieListDTO convertToDTO(Movie movie) {
         MovieListDTO dto = new MovieListDTO();
         dto.setMovieId(movie.getMovieId());         // 내부 PK
-        dto.setTmdbMovieId(movie.getTmdbMovieId()); // TMDB ID
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
@@ -152,11 +151,10 @@ public class MovieService {
             List<SimilarMovieDto> similarMovies = similarMoviesRaw.stream()
                     .map(row -> new SimilarMovieDto(
                             ((Number) row[0]).longValue(),    // movie_id (PK)
-                            ((Number) row[1]).longValue(),    // tmdb_movie_id
-                            (String) row[2],                  // title
-                            (String) row[3],                  // original_title
-                            imageUrlService.poster((String) row[4]), // poster_path
-                            ((Number) row[5]).doubleValue()   // similarity_score
+                            (String) row[1],                  // title
+                            (String) row[2],                  // original_title
+                            imageUrlService.poster((String) row[3]), // poster_path
+                            ((Number) row[4]).doubleValue()   // similarity_score
                     ))
                     .collect(Collectors.toList());
 
@@ -176,7 +174,6 @@ public class MovieService {
     private MovieDetailDTO convertToDetailDTO(Movie movie) {
         MovieDetailDTO dto = new MovieDetailDTO();
         dto.setMovieId(movie.getMovieId());
-        dto.setTmdbMovieId(movie.getTmdbMovieId());   // 추가
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
         dto.setOverview(movie.getOverview());
@@ -235,11 +232,10 @@ public class MovieService {
             List<SimilarMovieDto> similarMovies = similarMoviesRaw.stream()
                     .map(row -> new SimilarMovieDto(
                             ((Number) row[0]).longValue(),    // movie_id (PK)
-                            ((Number) row[1]).longValue(),    // tmdb_movie_id
-                            (String) row[2],                  // title
-                            (String) row[3],                  // original_title
-                            imageUrlService.poster((String) row[4]), // poster_path
-                            ((Number) row[5]).doubleValue()   // similarity_score
+                            (String) row[1],                  // title
+                            (String) row[2],                  // original_title
+                            imageUrlService.poster((String) row[3]), // poster_path
+                            ((Number) row[4]).doubleValue()   // similarity_score
                     ))
                     .collect(Collectors.toList());
 
@@ -261,7 +257,6 @@ public class MovieService {
         return movies.map(movie -> {
             TopRatedDTO dto = new TopRatedDTO();
             dto.setMovieId(movie.getMovieId());
-            dto.setTmdbMovieId(movie.getTmdbMovieId());
             dto.setTitle(movie.getTitle());
             dto.setOriginalTitle(movie.getOriginalTitle());
             dto.setAdult(movie.getAdult());
@@ -284,7 +279,6 @@ public class MovieService {
         return movies.map(movie -> {
             TopRatedDTO dto = new TopRatedDTO();
             dto.setMovieId(movie.getMovieId());
-            dto.setTmdbMovieId(movie.getTmdbMovieId());
             dto.setTitle(movie.getTitle());
             dto.setOriginalTitle(movie.getOriginalTitle());
             dto.setAdult(movie.getAdult());
@@ -392,13 +386,12 @@ public class MovieService {
 
             return new SearchResultDTO(
                     ((Number) row[0]).longValue(),   // movieId (PK)
-                    ((Number) row[1]).longValue(),   // tmdbMovieId
-                    (String) row[2],                 // title
-                    (String) row[3],                 // original_title
-                    (Boolean) row[4],                // adult
+                    (String) row[1],                 // title
+                    (String) row[2],                 // original_title
+                    (Boolean) row[3],                // adult
                     releaseDate,
-                    (String[]) row[6],               // countries
-                    imageUrlService.poster((String) row[7]),
+                    (String[]) row[5],               // countries
+                    imageUrlService.poster((String) row[6]),
                     genres
             );
         } catch (Exception e) {
