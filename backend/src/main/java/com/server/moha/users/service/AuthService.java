@@ -38,7 +38,7 @@ public class AuthService {
         }
 
         String token = generateAccessToken(user);
-        SigninResponse userInfo = new SigninResponse(user.getNickname(), user.getOauthProvider());
+        SigninResponse userInfo = new SigninResponse(user.getNickname(), user.getOauthProvider().toString());
 
         return new SigninResultDTO(userInfo, token, (int) jwtUtil.getAccessValiditySeconds());
     }
