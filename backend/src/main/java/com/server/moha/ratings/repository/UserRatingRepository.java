@@ -69,7 +69,7 @@ public interface UserRatingRepository extends JpaRepository<UserRating, UserRati
                        CAST(:cursorTs AS timestamptz) IS NULL
                     OR (GREATEST(ur.updated_at, ur.created_at) <  CAST(:cursorTs AS timestamptz))
                     OR (GREATEST(ur.updated_at, ur.created_at) =  CAST(:cursorTs AS timestamptz)
-                        AND m.tmdb_movie_id < CAST(:cursorId AS bigint))
+                        AND m.movie_id < CAST(:cursorId AS bigint))
                   )
                 ORDER BY sortTs DESC, m.movie_id DESC
                 LIMIT :size
