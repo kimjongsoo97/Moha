@@ -40,7 +40,11 @@ public enum ErrorCode {
     INVALID_RATING(HttpStatus.BAD_REQUEST, "영화 평가 점수는 0.5점~5점 사이여야 합니다."),
 
     // chemistry
-    SELF_SEARCH_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "SELF_SEARCH_NOT_ALLOWED");
+    SELF_SEARCH_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "SELF_SEARCH_NOT_ALLOWED"),
+
+    // profile
+    PROFILE_REANALYSIS_NOT_ALLOWED(HttpStatus.CONFLICT, "프로필 업데이트가 가능한 상태가 아닙니다."),
+    UPSTREAM_PY_SERVICE_ERROR(HttpStatus.BAD_GATEWAY, "외부 분석 서버 호출에 실패했습니다.");
 
     private final HttpStatus status;
     private final String message;
