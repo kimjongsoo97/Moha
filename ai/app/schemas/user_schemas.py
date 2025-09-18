@@ -1,7 +1,7 @@
 # ai/app/schemas/user_schemas.py
 
 from pydantic import BaseModel, Field
-from typing import List, Dict
+from typing import Dict, Optional
 
 class UserChemistryRequest(BaseModel):
     """
@@ -74,9 +74,9 @@ class UserProfile(BaseModel):
     """
     사용자 프로필 정보 스키마
     """
-    onboarding_type: str = Field(..., alias="onboardingType")
-    one_liner: str = Field(..., alias="oneLiner")
-    hashtags: Dict[str, bool] = Field(..., alias="hashtags")
+    onboarding_type: Optional[str] = Field(None, alias="onboardingType")
+    one_liner: Optional[str] = Field(None, alias="oneLiner")
+    hashtags: Optional[Dict[str, bool]] = Field(default_factory=dict, alias="hashtags")
     
     class Config:
         populate_by_name = True
