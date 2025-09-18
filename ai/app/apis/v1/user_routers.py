@@ -9,7 +9,7 @@ from app.schemas.movie_schemas import MovieRecommendResponse, MovieChemistryResp
 router = APIRouter()
 
 @router.post("/chemistry", response_model=MovieChemistryResponse)
-async def get_user_matching(
+async def get_user_chemistry(
     request: UserChemistryRequest,
     user_service: UserService = Depends(get_user_service)
 ) -> MovieChemistryResponse:

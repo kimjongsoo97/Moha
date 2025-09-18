@@ -157,3 +157,4 @@ class UserRepository:
         except Exception as e:
             logger.error(f"[repo] get_user_ratings_distribution failed user_id={user_id}: {e}", exc_info=True)
             raise
+    
