@@ -155,10 +155,9 @@ export default function PreferenceTestResultPage() {
 
         {/* 저장 테스트용 버튼 */}
         <div className="mt-6 text-center px-4">
-          <p> 추후에 로그인 따라 보이고/안보이고 메서드 추가할게요</p>
           <Button
             onClick={handleSaveResult}
-            text="저장 테스트"
+            text="취향 저장하기"
             variant='primary'
           />
         </div>
