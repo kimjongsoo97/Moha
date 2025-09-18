@@ -1,13 +1,17 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Button from '../common/Button';
-import Input from '../common/Input';
-import { login, redirectToGoogleLogin } from '@/apis/authApi';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Button from "../common/Button";
+import Input from "../common/Input";
+import { login, redirectToGoogleLogin } from "@/apis/authApi";
+import mohaLogo from '../../assets/mohaLogo.png'
+import { useUserStore } from '../../stores/userStore'
+
 export default function LoginForm() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const setLogin = useUserStore((state) => state.setLogin);
 
   // const handleLogin = async (e: React.FormEvent) => {
   //   e.preventDefault();
@@ -36,77 +40,61 @@ export default function LoginForm() {
   //     setIsLoading(false);
   //   }
   // };
-//개발환경
-const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (isLoading) return;
 
-  if (!email.trim() || !password.trim()) {
-    alert("이메일과 비밀번호를 입력해주세요.");
-    return;
-  }
+  //개발환경
+    const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isLoading) return;
 
-  setIsLoading(true);
-
-  try {
-    const res = await login({ email, password });
-
-    console.log("✅ 로그인 응답 전체:", res);
-    console.log("✅ 응답 데이터:", res.data);
-
-   const token = res?.data?.data?.token;
-    const expiresIn = res?.data?.expiresIn ?? 3600;
-
-    if (token) {
-      console.log("✅ 추출된 토큰:", token);
-      console.log("✅ 만료 시간(초):", expiresIn);
-      if (token) {
-  document.cookie = `AT=${token}; path=/;`;
-  localStorage.setItem("AT", token); // ✅ axios 인터셉터가 여기서 읽음
-}
-      const expireDate = new Date();
-      expireDate.setSeconds(expireDate.getSeconds() + expiresIn);
-      console.log("✅ 계산된 만료 시각:", expireDate.toUTCString());
-
-      // 쿠키 세팅
-      document.cookie = `AT=${token}; path=/; expires=${expireDate.toUTCString()}`;
-      console.log("✅ 세팅 직후 document.cookie:", document.cookie);
-    } else {
-      console.warn("⚠️ 응답에 token 없음!");
+    if (!email.trim() || !password.trim()) {
+      alert("이메일과 비밀번호를 입력해주세요.");
+      return;
     }
 
-    alert("로그인이 완료되었습니다!");
-    navigate("/");
-  } catch (err: any) {
-    console.error("❌ 로그인 실패:", err);
-    alert("이메일 또는 비밀번호가 올바르지 않습니다.");
-  } finally {
-    setIsLoading(false);
-  }
-};
+    setIsLoading(true);
+
+    try {
+      const res = await login({ email, password });
+
+      console.log("✅ 로그인 응답 전체:", res);
+      console.log("✅ 응답 데이터:", res.data);
+      setLogin({
+          nickname: res.data.data.userInfo.nickname,
+          provider: res.data.data.userInfo.type,
+        });
+
+      alert("로그인이 완료되었습니다!");
+      navigate("/");
+    } catch (err: any) {
+      console.error("❌ 로그인 실패:", err);
+      alert("이메일 또는 비밀번호가 올바르지 않습니다.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleGoogleLogin = () => {
     redirectToGoogleLogin();
   };
 
   const handleSignUp = () => {
-    navigate('/signup');
+    navigate("/signup");
   };
 
   return (
-    <div className="max-w-md mx-auto px-6 py-12">
+    <div className="max-w-md mx-auto mb-8 px-6 py-12">
       {/* 로고 */}
-      <div className="text-center mb-16">
-        <h1
-          className="text-4xl font-bold text-gray-900"
-          style={{ fontFamily: 'Pacifico, serif' }}
-        >
-          LOGO
-        </h1>
+      <div className="flex justify-center mb-12 py-12">
+        <img
+          src={mohaLogo}
+          alt="로그인 페이지"
+          className="w-48"
+        />
       </div>
 
       {/* 로그인 폼 */}
-      <form onSubmit={handleLogin} className="space-y-4 mb-8">
+      <form onSubmit={handleLogin} className="space-y-4">
+        <div className="space-y-4 mb-20"> 
         {/* 이메일 입력 */}
         <Input
           type="email"
@@ -128,21 +116,21 @@ const handleLogin = async (e: React.FormEvent) => {
           required
           disabled={isLoading}
         />
-
-        {/* 로그인 버튼 */}
-        <div className="pt-4">
-          <Button
-            type="submit"
-            text={isLoading ? '로그인 중...' : '로그인'}
-            variant="primary"
-            className="w-full font-bold py-4 px-6 rounded-full"
-            disabled={isLoading}
-          />
         </div>
-      </form>
+
+      
 
       {/* 소셜 로그인 버튼들 */}
-      <div className="space-y-3 mb-8">
+      <div className="space-y-6 ">
+        {/* 로그인 버튼 */}
+        <Button
+          type="submit"
+          text={isLoading ? "로그인 중..." : "로그인"}
+          variant="primary"
+          className="w-full font-bold py-4 px-6 rounded-full"
+          disabled={isLoading}
+        />
+
         <Button
           onClick={handleGoogleLogin}
           text="Google 로그인"
@@ -155,14 +143,13 @@ const handleLogin = async (e: React.FormEvent) => {
           text="회원가입"
           variant="secondary"
           className="w-full font-bold py-4 px-6 rounded-full"
-          
         />
       </div>
 
       {/* 추가 링크들 */}
       <div className="text-center space-y-3">
         <button
-          onClick={() => alert('비밀번호 찾기 기능을 준비 중입니다.')}
+          onClick={() => alert("비밀번호 찾기 기능을 준비 중입니다.")}
           className="text-gray-600 hover:text-gray-800 text-sm cursor-pointer"
         >
           비밀번호를 잊으셨나요?
@@ -179,6 +166,7 @@ const handleLogin = async (e: React.FormEvent) => {
           </p>
         </div>
       </div>
+      </form>
     </div>
   );
 }

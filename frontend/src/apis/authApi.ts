@@ -21,6 +21,13 @@ export async function signup(data: SignupPayload) {
   return api.post("/v1/auth/signup", data);
 }
 
+// 닉네임 중복 확인
+export async function checkNickname(nickname: string) {
+  return api.get(`/v1/auth/nickname`, {
+    params: { value: nickname },
+  });
+}
+
 /**
  * 로그인
  */
