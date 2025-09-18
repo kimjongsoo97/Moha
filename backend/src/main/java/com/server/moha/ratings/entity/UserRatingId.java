@@ -18,6 +18,6 @@ public class UserRatingId implements Serializable {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @Column(name = "tmdb_movie_id", nullable = false)
+    @Column(name = "movie_id", nullable = false)
     private Long movieId;
 }

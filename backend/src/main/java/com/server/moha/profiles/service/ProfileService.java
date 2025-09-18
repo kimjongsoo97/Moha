@@ -4,9 +4,12 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.properties.LevelProperties;
 import com.server.moha.common.service.ImageUrlService;
+import com.server.moha.integrations.recommendation.RecommendationEngineClient;
 import com.server.moha.movies.entity.Movie;
 import com.server.moha.movies.repository.MovieRepository;
+import com.server.moha.profiles.dto.UserInfoResponse;
 import com.server.moha.profiles.entity.UserGenre;
+import com.server.moha.profiles.model.GenreTrait;
 import com.server.moha.ratings.repository.UserRatingRepository;
 import com.server.moha.profiles.dto.MyProfileResponse;
 import com.server.moha.users.entity.User;
@@ -15,14 +18,18 @@ import com.server.moha.profiles.repository.UserGenreRepository;
 import com.server.moha.profiles.repository.UserProfileRepository;
 import com.server.moha.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProfileService {
@@ -34,6 +41,7 @@ public class ProfileService {
     private final MovieRepository movieRepository;
     private final UserGenreRepository userGenreRepository;
     private final ImageUrlService imageUrlService;
+    private final RecommendationEngineClient recommendationEngineClient;
 
     /**
      * 레이팅 수 변경 시 레벨/리프레시 기능 상태 갱신
@@ -109,7 +117,85 @@ public class ProfileService {
      * */
     @Transactional
     public void refreshPreferenceProfile(Long userId) {
+        if(userId == null) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
+        if(!profile.isCanRefresh()) {
+            throw new CustomException(ErrorCode.PROFILE_REANALYSIS_NOT_ALLOWED);
+        }
+
+        profile.setCanRefresh(false);
+
+        UserInfoResponse body = recommendationEngineClient.reanalyzeUserProfile(userId);
+
+        if(body.getOneLiner() != null) {
+            profile.setOneLiner(body.getOneLiner());
+        }
+        if(body.getHashtags() != null) {
+            profile.setHashtags(body.getHashtags());
+        }
+        if(body.getGenreScores() != null && !body.getGenreScores().isEmpty()) {
+            upsertUserGenre(userId, body.getGenreScores());
+        }
+    }
+
+    private void upsertUserGenre(Long userId, Map<String, Double> genreScores) {
+        if(genreScores == null || genreScores.isEmpty()) {
+            return;
+        }
+
+        List<UserGenre> existing = userGenreRepository.findByUserId(userId);
+        Map<GenreTrait, UserGenre> byTrait = existing.stream()
+                .collect(Collectors.toMap(UserGenre::getTraitCode, userGenre -> userGenre));
+
+        List<UserGenre> toSave = new ArrayList<>();
+
+        for(Map.Entry<String, Double> entry : genreScores.entrySet()) {
+            String label = entry.getKey();
+            Double value = entry.getValue();
+
+            if(label == null || value == null) {
+                continue;
+            }
+
+            GenreTrait trait = mapKoreanLabelToTrait(label);
+            if (trait == null) {
+                log.warn("매핑되지 않은 장르 라벨: {}", label);
+                continue;
+            }
+
+            BigDecimal rounded = BigDecimal.valueOf(value).setScale(1,  RoundingMode.HALF_UP);
+
+            UserGenre userGenre = byTrait.get(trait);
+            if(userGenre == null) {
+                userGenre = UserGenre.builder()
+                        .userId(userId)
+                        .traitCode(trait)
+                        .score(rounded)
+                        .build();
+            } else {
+                userGenre.setScore(rounded);
+            }
+            toSave.add(userGenre);
+        }
+
+        if(!toSave.isEmpty()) {
+            userGenreRepository.saveAll(toSave);
+        }
+    }
+
+    private GenreTrait mapKoreanLabelToTrait(String label) {
+        if (label == null) return null;
+        String s = label.trim();
+        for (GenreTrait trait : GenreTrait.values()) {
+            if (trait.getDisplayName().equals(s)) {
+                return trait;
+            }
+        }
+        return null;
     }
 
     private MyProfileResponse.Ratings buildRatings(Long userId) {
@@ -145,18 +231,6 @@ public class ProfileService {
                 .total(total)
                 .histogram(buckets)
                 .build();
-    }
-
-    private Map<String, Double> getUserGenreMap(long userId) {
-        return userGenreRepository.findByUserId(userId).stream()
-                .collect(
-                        LinkedHashMap::new,
-                        (Map<String, Double> m, UserGenre r) -> {
-                            double rounded = Math.round(r.getScore().doubleValue() * 10) / 10.0;
-                            m.put(r.getTraitCode().getDisplayName(), rounded);
-                        },
-                        Map::putAll
-                );
     }
 
     private List<MyProfileResponse.Item> mapMovies(List<Long> topIds) {
