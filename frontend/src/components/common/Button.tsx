@@ -17,7 +17,7 @@ export default function Button({
   disabled = false,
   variant = 'primary'
 }: ButtonProps) {
-  const baseClasses = "h-14 text-lg py-3 px-8 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseClasses = "h-14 w-full text-lg py-3 px-8 rounded-lg font-bold cursor-pointer transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
 
   const getVariantClasses = () => {
     switch (variant) {
