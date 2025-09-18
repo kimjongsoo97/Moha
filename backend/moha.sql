@@ -1,198 +1,202 @@
 -- 스키마 정의
-CREATE SCHEMA "movies";
+CREATE SCHEMA IF NOT EXISTS movies;
+CREATE SCHEMA IF NOT EXISTS app;
 
-CREATE SCHEMA "app";
-
--- OAuth 공급자 및 장르 특성을 위한 ENUM 타입 정의
+-- ENUM 정의
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'oauth_provider_type') THEN
 CREATE TYPE oauth_provider_type AS ENUM ('LOCAL', 'GOOGLE');
-CREATE TYPE genre_trait_type AS ENUM ('ACTION', 'THRILLER', 'ROMANCE', 'SF', 'DRAMA', 'COMEDY', 'ANIMATION');
+END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'genre_trait_type') THEN
+CREATE TYPE genre_trait_type AS ENUM ('ACTION_ADVENTURE', 'FANTASY_SF', 'DRAMA', 'COMEDY_FAMILY', 'THRILLER', 'ROMANCE', 'DOCUMENTARY');
+END IF;
+END$$;
 
 ---
--- 'movies' 스키마 테이블
-CREATE TABLE "movies"."movies"
-(
-    "tmdb_movie_id"  bigint PRIMARY KEY NOT NULL,
-    "title"          text               NOT NULL,
-    "original_title" text               NOT NULL,
-    "overview"       text,
-    "adult"          boolean            NOT NULL,
-    "release_date"   date,
-    "origin_country" text[],
-    "runtime"        int,
-    "director"       text,
-    "vote_count"     int                NOT NULL DEFAULT 0,
-    "poster_path"    text,
-    "backdrop_path"  text,
-    -- keywords 는 그냥 배열로 관리
-    "keywords"       text[]             DEFAULT '{}',
+-- movies 스키마 테이블
+---
 
-    "created_at"     timestamptz        NOT NULL,
-    "updated_at"     timestamptz        NOT NULL,
+-- 영화 테이블
+CREATE TABLE movies.movies
+(
+    movie_id         BIGSERIAL PRIMARY KEY,          -- 내부 고유 PK
+    tmdb_movie_id    BIGINT UNIQUE,                  -- TMDB ID (중복 방지)
+
+    title            TEXT NOT NULL,
+    original_title   TEXT NOT NULL,
+    overview         TEXT,
+    adult            BOOLEAN NOT NULL,
+    release_date     DATE,
+    origin_country   TEXT[],
+    runtime          INT,
+    director         TEXT,
+    vote_count       INT NOT NULL DEFAULT 0,
+    poster_path      TEXT,
+    backdrop_path    TEXT,
+    keywords         TEXT[] DEFAULT '{}',
+
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
 
     -- 상태관리용
-    "status"          varchar(20)        DEFAULT 'pending',
-    "attempt_count"   int                DEFAULT 0,
-    "last_attempted_at" timestamptz
-
+    status           VARCHAR(20) DEFAULT 'pending',
+    attempt_count    INT DEFAULT 0,
+    last_attempted_at TIMESTAMPTZ,
+    movie_vector vector(128)
 );
 
-COMMENT ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movie id';
+COMMENT ON COLUMN movies.movies.tmdb_movie_id IS 'TMDB movies id';
 
-CREATE TABLE "movies"."genres"
+-- 장르 테이블
+CREATE TABLE movies.genres
 (
-    "tmdb_genre_id" int  NOT NULL,
-    "genre_name"    text NOT NULL,
-    PRIMARY KEY ("tmdb_genre_id")
+    genre_id        SERIAL PRIMARY KEY,             -- 내부 고유 PK
+    tmdb_genre_id   INT UNIQUE,                     -- TMDB 장르 ID
+    genre_name      TEXT NOT NULL
 );
 
-CREATE TABLE "movies"."movie_genres"
+-- 영화-장르 매핑 테이블
+CREATE TABLE movies.movie_genres
 (
-    "tmdb_movie_id" bigint NOT NULL,
-    "tmdb_genre_id" int    NOT NULL,
-    PRIMARY KEY ("tmdb_movie_id", "tmdb_genre_id")
+    movie_id    BIGINT NOT NULL,
+    genre_id    INT    NOT NULL,
+    PRIMARY KEY (movie_id, genre_id),
+    CONSTRAINT fk_movie_genres_movie
+        FOREIGN KEY (movie_id) REFERENCES movies.movies (movie_id) ON DELETE CASCADE,
+    CONSTRAINT fk_movie_genres_genre
+        FOREIGN KEY (genre_id) REFERENCES movies.genres (genre_id) ON DELETE CASCADE
 );
-
-
 
 ---
--- 'app' 스키마 테이블
+-- app 스키마 테이블
 ---
-CREATE TABLE "app"."user_account"
+
+-- 유저 계정
+CREATE TABLE app.user_account
 (
-    "user_id"        bigint PRIMARY KEY          NOT NULL,
-    "email"          varchar(320) UNIQUE         NOT NULL,
-    "password_hash"  varchar(255),
-    "nickname"       varchar(40) UNIQUE          NOT NULL,
-    "oauth_provider" oauth_provider_type         NOT NULL,
-    "provider_uid"   varchar(128),
-    "show_my_rating" boolean,
-    "is_active"      boolean                     NOT NULL DEFAULT true,
-    "deleted_at"     timestamptz,
-    "created_at"     timestamptz                 NOT NULL DEFAULT (now()),
-    "updated_at"     timestamptz                 NOT NULL DEFAULT (now())
+    user_id        BIGSERIAL PRIMARY KEY,
+    email          VARCHAR(320) NOT NULL,
+    password_hash  VARCHAR(255),
+    nickname       VARCHAR(40) NOT NULL,
+    oauth_provider oauth_provider_type NOT NULL,
+    provider_uid   VARCHAR(128),
+    show_my_rating BOOLEAN,
+    is_active      BOOLEAN NOT NULL DEFAULT true,
+    deleted_at     TIMESTAMPTZ,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+
+    CONSTRAINT uq_user_email UNIQUE (email),
+    CONSTRAINT uq_user_nickname UNIQUE (nickname)
 );
 
-COMMENT ON COLUMN "app"."user_account"."email" IS '소셜 로그인 시 입력/제공되는 이메일';
-COMMENT ON COLUMN "app"."user_account"."password_hash" IS 'LOCAL 로그인 시에만 사용';
-COMMENT ON COLUMN "app"."user_account"."oauth_provider" IS 'LOCAL/GOOGLE 등 로그인 제공자';
-
-
-CREATE TABLE "app"."user_profile"
+-- 유저 프로필
+CREATE TABLE app.user_profile
 (
-    "user_id"                bigint PRIMARY KEY NOT NULL,
-    "onboarding_type"        text,
-    "onboarding_profile_url" text,
-    "one_liner"              text,
-    "hashtags"               jsonb  DEFAULT '{}'::jsonb,
-    "level"                  int,
-    "can_refresh"            boolean,
-    "created_at"             timestamptz        NOT NULL DEFAULT (now()),
-    "updated_at"             timestamptz        NOT NULL DEFAULT (now())
+    user_id                BIGINT PRIMARY KEY,
+    onboarding_type        TEXT,
+    onboarding_profile_url TEXT,
+    one_liner              TEXT,
+    hashtags               JSONB DEFAULT '{}'::jsonb,
+    level                  INT,
+    can_refresh            BOOLEAN,
+    created_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT fk_user_profile_account
+        FOREIGN KEY (user_id) REFERENCES app.user_account (user_id) ON DELETE CASCADE
 );
 
-COMMENT ON COLUMN "app"."user_profile"."hashtags"
-    IS 'jsonb 형태로 관리. {"액션": true, "로맨스": false} 같은 구조. GIN index 권장';
-
-CREATE TABLE "app"."user_rating"
+-- 유저 평점
+CREATE TABLE app.user_rating
 (
-    "user_id"       bigint   NOT NULL,
-    "tmdb_movie_id" bigint   NOT NULL,
-    "rating"        smallint NOT NULL,
-    PRIMARY KEY ("user_id", "tmdb_movie_id"),
-    CONSTRAINT "user_rating_rating_check" CHECK (rating >= 0 AND rating <= 5)
+    user_id    BIGINT   NOT NULL,
+    movie_id   BIGINT   NOT NULL,
+    rating     SMALLINT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, movie_id),
+    CONSTRAINT user_rating_rating_check CHECK (rating >= 1 AND rating <= 10),
+    CONSTRAINT fk_user_rating_user FOREIGN KEY (user_id) REFERENCES app.user_account (user_id) ON DELETE CASCADE,
+    CONSTRAINT fk_user_rating_movie FOREIGN KEY (movie_id) REFERENCES movies.movies (movie_id) ON DELETE CASCADE
 );
 
-COMMENT ON COLUMN "app"."user_rating"."rating" IS '0..5 (CHECK)';
-
-CREATE TABLE "app"."wishlist"
+-- 유저 위시리스트
+CREATE TABLE app.wishlist
 (
-    "user_id"       bigint      NOT NULL,
-    "tmdb_movie_id" bigint      NOT NULL,
-    "created_at"    timestamptz NOT NULL DEFAULT (now()),
-    PRIMARY KEY ("user_id", "tmdb_movie_id")
+    user_id    BIGINT NOT NULL,
+    movie_id   BIGINT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, movie_id),
+    CONSTRAINT fk_wishlist_user FOREIGN KEY (user_id) REFERENCES app.user_account (user_id) ON DELETE CASCADE,
+    CONSTRAINT fk_wishlist_movie FOREIGN KEY (movie_id) REFERENCES movies.movies (movie_id) ON DELETE CASCADE
 );
 
-CREATE TABLE "app"."user_genre"
+-- 유저 장르 특성
+CREATE TABLE app.user_genre
 (
-    "user_id"    bigint            NOT NULL,
-    "trait_code" genre_trait_type  NOT NULL,
-    "score"      numeric(4, 3)     NOT NULL,
-    PRIMARY KEY ("user_id", "trait_code"),
-    CONSTRAINT "user_genre_score_check" CHECK (score >= 0 AND score <= 1)
+    user_id    BIGINT NOT NULL,
+    trait_code genre_trait_type NOT NULL,
+    score      NUMERIC(4, 1) NOT NULL,
+    PRIMARY KEY (user_id, trait_code),
+    CONSTRAINT user_genre_score_check CHECK (score >= 0 AND score <= 10),
+    CONSTRAINT fk_user_genre_user FOREIGN KEY (user_id) REFERENCES app.user_account (user_id) ON DELETE CASCADE
 );
-
-COMMENT ON COLUMN "app"."user_genre"."trait_code" IS '장르 특성 코드';
-COMMENT ON COLUMN "app"."user_genre"."score" IS '0..1 (CHECK)';
 
 ---
--- 인덱스 및 외래 키 제약 조건
+-- 인덱스 & 조건부 Unique
 ---
-CREATE INDEX "idx_user_rating__movie_rating" ON "app"."user_rating" ("tmdb_movie_id", "rating");
 
-COMMENT
-ON COLUMN "movies"."movies"."tmdb_movie_id" IS 'TMDB movie id';
-
-
-COMMENT
-ON COLUMN "app"."user_account"."email" IS '소셜시 입력 이메일 oauth 시 받는 google 이메일';
-
-COMMENT
-ON COLUMN "app"."user_account"."password_hash" IS 'LOCAL일 때만';
-
-COMMENT
-ON COLUMN "app"."user_account"."oauth_provider" IS 'enum: LOCAL/GOOGLE';
-
-COMMENT
-ON COLUMN "app"."user_profile"."hashtags" IS 'GIN index recommended';
-
-COMMENT
-ON COLUMN "app"."user_rating"."rating" IS '0..5 (CHECK)';
-
-COMMENT
-ON COLUMN "app"."user_genre"."trait_code" IS 'enum: ACTION,THRILLER,ROMANCE,SF,DRAMA,COMEDY,ANIMATION';
-
-COMMENT
-ON COLUMN "app"."user_genre"."score" IS '0..1 (CHECK)';
+-- 평점 인덱스
+CREATE INDEX idx_user_rating__movie_rating
+    ON app.user_rating (movie_id, rating);
 
 
-ALTER TABLE "movies"."movie_genres"
-    ADD CONSTRAINT "FK_movies_TO_movie_genres" FOREIGN KEY ("tmdb_movie_id") REFERENCES "movies"."movies" ("tmdb_movie_id");
+-- 리스트: 내 평점 최신순
+CREATE INDEX IF NOT EXISTS idx_user_rating__user_updated
+    ON app.user_rating (user_id, updated_at DESC);
 
-ALTER TABLE "movies"."movie_genres"
-    ADD CONSTRAINT "FK_genres_TO_movie_genres" FOREIGN KEY ("tmdb_genre_id") REFERENCES "movies"."genres" ("tmdb_genre_id");
+-- 리스트: 내 위시리스트 최신순
+CREATE INDEX IF NOT EXISTS idx_wishlist__user_created
+    ON app.wishlist (user_id, created_at DESC);
 
-ALTER TABLE "app"."user_profile"
-    ADD FOREIGN KEY ("user_id") REFERENCES "app"."user_account" ("user_id");
+-- 장르 매핑 조인
+CREATE INDEX IF NOT EXISTS idx_movie_genres__movie ON movies.movie_genres (movie_id);
+CREATE INDEX IF NOT EXISTS idx_movie_genres__genre ON movies.movie_genres (genre_id);
 
-ALTER TABLE "app"."user_rating"
-    ADD FOREIGN KEY ("user_id") REFERENCES "app"."user_account" ("user_id");
-
-ALTER TABLE "app"."user_rating"
-    ADD FOREIGN KEY ("tmdb_movie_id") REFERENCES "movies"."movies" ("tmdb_movie_id");
-
-ALTER TABLE "app"."wishlist"
-    ADD FOREIGN KEY ("user_id") REFERENCES "app"."user_account" ("user_id");
-
-ALTER TABLE "app"."wishlist"
-    ADD FOREIGN KEY ("tmdb_movie_id") REFERENCES "movies"."movies" ("tmdb_movie_id");
-
-ALTER TABLE "app"."user_genre"
-    ADD FOREIGN KEY ("user_id") REFERENCES "app"."user_account" ("user_id");
-
--- 개발 완료 이후 jpa 세팅을 none 으로 수정, 후 실행필요 (DB에서 조건부 UNIQUE 키 설정이 JPA 에서는 불가능)
+-- 해시태그 JSONB 검색(키/값 필터가 있을 경우)
+CREATE INDEX IF NOT EXISTS idx_user_profile__hashtags_gin
+    ON app.user_profile USING gin (hashtags);
 
 
--- 1. 기존 UNIQUE 제약 제거
-ALTER TABLE app.user_account DROP CONSTRAINT IF EXISTS user_account_email_key;
-ALTER TABLE app.user_account DROP CONSTRAINT IF EXISTS user_account_nickname_key;
+-- user_account 생성 시, 자동으로 user_genre 생성해주는 트리거
+CREATE OR REPLACE FUNCTION app.init_user_genre() RETURNS trigger AS $$
+BEGIN
+INSERT INTO app.user_genre (user_id, trait_code, score)
+SELECT NEW.user_id, v, 0.0
+FROM unnest(enum_range(NULL::genre_trait_type)) AS v
+WHERE NOT EXISTS (
+    SELECT 1 FROM app.user_genre ug
+    WHERE ug.user_id = NEW.user_id AND ug.trait_code = v
+);
+RETURN NEW;
+END
+$$ LANGUAGE plpgsql;
 
--- 2. 조건부 유니크 인덱스 생성
--- 활성 사용자(is_active=true)에서만 이메일 유니크
+DROP TRIGGER IF EXISTS trg_user_genre_defaults ON app.user_account;
+CREATE TRIGGER trg_user_genre_defaults
+    AFTER INSERT ON app.user_account
+    FOR EACH ROW EXECUTE FUNCTION app.init_user_genre();
+
+
+-- 조건부 유니크 (활성 사용자만)
 CREATE UNIQUE INDEX IF NOT EXISTS ux_user_active_email
     ON app.user_account (lower(email))
     WHERE is_active = true;
 
--- 활성 사용자(is_active=true)에서만 닉네임 유니크
 CREATE UNIQUE INDEX IF NOT EXISTS ux_user_active_nickname
     ON app.user_account (lower(nickname))
     WHERE is_active = true;
+

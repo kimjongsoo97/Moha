@@ -21,9 +21,7 @@ public class AuthService {
 
     public String generateAccessToken(User user) {
         return jwtUtil.createAccessToken(
-                user.getUserId(),
-                user.getEmail(),
-                user.getNickname()
+                user.getUserId()
         );
     }
 

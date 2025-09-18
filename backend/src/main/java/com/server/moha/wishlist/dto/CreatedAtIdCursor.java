@@ -1,5 +1,5 @@
 package com.server.moha.wishlist.dto;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
-public record CreatedAtIdCursor(OffsetDateTime createdAt, Long id) {}
+public record CreatedAtIdCursor(Instant createdAt, Long id) {}

@@ -13,6 +13,7 @@ import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -30,7 +31,7 @@ public class UserController {
                                            HttpServletResponse res) {
         userService.deactivateUser(me.getUserId());
 
-        res.addCookie(CookieUtil.expireAccessTokenCookie());
+        res.addHeader(HttpHeaders.SET_COOKIE,CookieUtil.expireAccessTokenCookie().toString());
     }
 
 
@@ -74,7 +75,6 @@ public class UserController {
         boolean available = userService.isNicknameAvailable(value,userId);
         return ResponseEntity.ok(ApiResponseDTO.success(new NicknameAvailabilityResponse(available)));
     }
-
 
 
 

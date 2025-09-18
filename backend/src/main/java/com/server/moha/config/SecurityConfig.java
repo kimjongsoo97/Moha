@@ -50,7 +50,7 @@ public class SecurityConfig {
                             "/v1/auth/login",
                             "/v1/auth/nickname",
                             "/v1/oauth/**",
-                            "/v1/onboarding/download-url",
+                            "/v1/onboarding",
                             "/actuator/health",
                             "/error",
                             "/favicon.ico",
@@ -76,7 +76,9 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("*"));
+        config.setAllowedOrigins(List.of(
+                "http://localhost:3000", "https://j13a105.p.ssafy.io"
+        ));
         config.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
