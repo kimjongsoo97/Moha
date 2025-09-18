@@ -14,7 +14,6 @@ import java.util.List;
 @AllArgsConstructor
 public class MovieDetailDTO {
     private long movieId;
-    private long tmdbMovieId;
     private String title;
     private String originalTitle;
     private String overview;
