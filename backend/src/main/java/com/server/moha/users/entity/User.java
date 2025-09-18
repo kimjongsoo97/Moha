@@ -31,8 +31,9 @@ public class User extends BaseTimeEntity {
     @Column(name = "nickname", length = 40, nullable = false, unique = true)
     private String nickname;
 
-    @Column(name = "oauth_provider", length = 12, nullable = false)
-    private String oauthProvider;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "oauth_provider", nullable = false)
+    private OAuthProviderType oauthProvider;
 
     @Column(name = "provider_uid", length = 128)
     private String providerUid;
@@ -47,7 +48,8 @@ public class User extends BaseTimeEntity {
     private Boolean showMyRating = Boolean.TRUE;
 
     @Builder
-    public User(String email, String passwordHash, String nickname, String oauthProvider, String providerUid) {
+    public User(String email, String passwordHash, String nickname,
+                OAuthProviderType oauthProvider, String providerUid) {  // 파라미터 타입도 변경
         this.email = email;
         this.passwordHash = passwordHash;
         this.nickname = nickname;

@@ -33,13 +33,14 @@ deploy-be-dev:
       -e JWT_SECRET="$JWT_SECRET"
       -e GOOGLE_OAUTH_ID="$GOOGLE_OAUTH_ID"
       -e GOOGLE_OAUTH_PASSWORD="$GOOGLE_OAUTH_PASSWORD"
+      -e GOOGLE_REDIRECT_URI="$GOOGLE_REDIRECT_URI"
       -e SERVER_URL="$SERVER_URL"
       $DOCKER_IMAGE:$CI_COMMIT_BRANCH
   tags:
     - EC2 MOHA RUNNER
   only:
     - backend-dev
-## 백엔드 운영서버 배포
+## 백엔드 배포 서버버
 deploy-be-prod:
   stage: deploy
   script:
@@ -55,13 +56,14 @@ deploy-be-prod:
       -e JWT_SECRET="$JWT_SECRET"
       -e GOOGLE_OAUTH_ID="$GOOGLE_OAUTH_ID"
       -e GOOGLE_OAUTH_PASSWORD="$GOOGLE_OAUTH_PASSWORD"
+      -e GOOGLE_REDIRECT_URI="$GOOGLE_REDIRECT_URI"
       -e SERVER_URL="$SERVER_URL"
-
       $DOCKER_IMAGE:$CI_COMMIT_BRANCH
   tags:
     - EC2 MOHA RUNNER
   only:
     - backend-main
+
 ## 프론트엔드 빌드
 build-fe:
   stage: build
