@@ -1,5 +1,6 @@
 package com.server.moha.chemistry.service;
 
+import com.server.moha.chemistry.dto.ChemistryMatchResponse;
 import com.server.moha.chemistry.dto.ChemistryPreviewResponse;
 import com.server.moha.chemistry.dto.OtherProfileResponse;
 import com.server.moha.chemistry.repository.ChemistryPreviewRow;
@@ -7,6 +8,9 @@ import com.server.moha.chemistry.repository.ChemistryRepository;
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.service.ImageUrlService;
+import com.server.moha.integrations.recommendation.RecommendationEngineClient;
+import com.server.moha.integrations.recommendation.dto.ChemistryAiRequest;
+import com.server.moha.integrations.recommendation.dto.ChemistryAiResponse;
 import com.server.moha.movies.entity.Movie;
 import com.server.moha.movies.repository.MovieRepository;
 import com.server.moha.profiles.entity.UserProfile;
@@ -21,8 +25,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+
 
 @Service
 @RequiredArgsConstructor
@@ -35,8 +41,9 @@ public class ChemistryService {
     private final UserRatingRepository ratingRepository;
     private final MovieRepository movieRepository;
     private final ImageUrlService imageUrlService;
-
-
+    private final RecommendationEngineClient recoClient;
+    private final Executor ioExecutor;
+    private final UserProfileReader userProfileReader;
 
 
     @Transactional(readOnly = true)
@@ -202,4 +209,63 @@ public class ChemistryService {
                         .build())
                 .toList();
     }
+
+    // 궁합보기
+
+    public ChemistryMatchResponse match(Long meUserId, String partnerEmail, String commentRaw) {
+        final String comment = Optional.ofNullable(commentRaw).orElse("");
+
+        // (1) me + partner 병렬 조회
+        CompletableFuture<User> meF = CompletableFuture.supplyAsync(
+                () -> userRepository.findById(meUserId)
+                        .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)),
+                ioExecutor);
+
+        CompletableFuture<User> partnerF = CompletableFuture.supplyAsync(
+                () -> userRepository.findByEmail(partnerEmail)
+                        .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)),
+                ioExecutor);
+
+        User me = meF.join();
+        User partner = partnerF.join();
+
+        if (Objects.equals(me.getUserId(), partner.getUserId())) {
+            throw new CustomException(ErrorCode.SELF_SEARCH_NOT_ALLOWED);
+        }
+
+        // (2) 병렬: 요약 2개 + FastAPI 호출
+        CompletableFuture<ChemistryMatchResponse.UserSummary> meSummaryF =
+                CompletableFuture.supplyAsync(() -> userProfileReader.readUserSummary(me.getUserId()), ioExecutor);
+
+        CompletableFuture<ChemistryMatchResponse.UserSummary> partnerSummaryF =
+                CompletableFuture.supplyAsync(() -> userProfileReader.readUserSummary(partner.getUserId()), ioExecutor);
+
+        CompletableFuture<ChemistryAiResponse> aiF =
+                CompletableFuture.supplyAsync(() -> recoClient.chemistry(
+                        new ChemistryAiRequest(me.getUserId(), partner.getUserId(), comment)), ioExecutor);
+
+        ChemistryAiResponse ai = aiF.join();
+
+        // (3) 합성 — 영화 목록은 FastAPI 그대로 패스스루
+        ChemistryMatchResponse resp = new ChemistryMatchResponse();
+        resp.setMe(meSummaryF.join());
+        resp.setPartner(partnerSummaryF.join());
+        resp.setMetrics(new ChemistryMatchResponse.Metrics(ai.getDistance(), ai.getComment()));
+        resp.setRecommendations(copy(ai.getRecommendations()));
+        resp.setTogetherLiked(copy(ai.getTogetherLiked()));
+        return resp;
+    }
+
+    private List<ChemistryMatchResponse.MovieCard> copy(List<ChemistryAiResponse.Candidate> in) {
+        if (in == null) return List.of();
+        List<ChemistryMatchResponse.MovieCard> out = new ArrayList<>(in.size());
+        for (ChemistryAiResponse.Candidate c : in) {
+            out.add(new ChemistryMatchResponse.MovieCard(
+                    c.getMovieId(), c.getTitle(), c.getPosterPath(), c.getWishlisted(), c.getWatched()
+            ));
+        }
+        return out;
+    }
 }
+
+
