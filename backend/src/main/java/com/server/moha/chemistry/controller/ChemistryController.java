@@ -1,9 +1,6 @@
 package com.server.moha.chemistry.controller;
 
-import com.server.moha.chemistry.dto.ChemistryMatchRequest;
-import com.server.moha.chemistry.dto.ChemistryMatchResponse;
-import com.server.moha.chemistry.dto.ChemistryPreviewResponse;
-import com.server.moha.chemistry.dto.OtherProfileResponse;
+import com.server.moha.chemistry.dto.*;
 import com.server.moha.chemistry.service.ChemistryService;
 import com.server.moha.common.dto.ApiResponseDTO;
 import jakarta.validation.Valid;
@@ -31,11 +28,11 @@ public class ChemistryController {
     }
 
     @GetMapping("/profile")
-    public ResponseEntity<ApiResponseDTO<OtherProfileResponse>> getOtherProfile(
+    public ResponseEntity<ApiResponseDTO<OtherUserResponse>> getOtherProfile(
             @AuthenticationPrincipal(expression = "userId") Long me,
             @RequestParam("email") @NotBlank @Email String email
     ) {
-        OtherProfileResponse body = chemistryService.getOtherProfile(me, email);
+        OtherUserResponse body = chemistryService.getOtherProfileEnvelope(me, email);
         return ResponseEntity.ok(ApiResponseDTO.success(body));
     }
 
