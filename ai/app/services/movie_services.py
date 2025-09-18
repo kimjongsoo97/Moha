@@ -41,7 +41,7 @@ class MovieService:
         try:
           
             # 1. 사용자 ID로 기존 평점 데이터를 조회합니다.
-            user_id = int(request.user_id)
+            user_id = request.user_id
             comment = request.comment
             
             user_ratings = await self.user_repo.get_user_ratings(user_id)
@@ -54,7 +54,7 @@ class MovieService:
             user_embedding = self.processor.embedding(combined_text)
             
             # 4. 임베딩 벡터를 사용하여 유사한 영화의 상세 정보를 검색합니다.
-            similar_movies = await self.movie_repo.search_similar_movies(user_embedding, top_k)
+            similar_movies = await self.movie_repo.search_similar_movies(user_id, user_embedding, top_k)
             
             # 5. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
             formatted_movie_details = self._format_movie_details(similar_movies)
@@ -106,8 +106,10 @@ class MovieService:
                 movie_list.append(MovieSimple(
                     movie_id=movie.movie_id,
                     movie_title=movie.movie_title,
-                    poster_path=movie.poster_path)
-                                  )
+                    poster_path=movie.poster_path,
+                    wishlisted=movie.wishlisted,
+                    watched=movie.watched
+                ))
 
             return MovieRecommendResponse(movie_list=movie_list,
                                           comment=llm_comment)

@@ -21,7 +21,7 @@ async def get_recommend_movies(
         movie_service (MovieService): 영화 관련 서비스 객체
         
     ## Returns:
-        recommendations (List[MovieSimple]): 추천 영화 리스트
+        recommendations (MovieRecommendResponse): 추천 영화 리스트
         
     ## Raises:
         HTTPException: 추천 영화 검색 중 오류 발생

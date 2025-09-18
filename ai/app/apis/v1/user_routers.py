@@ -3,25 +3,25 @@
 from fastapi import APIRouter, HTTPException, Depends
 from app.core.dependencies import get_user_service
 from app.services.user_services import UserService
-from app.schemas.user_schemas import MatchingRequest, UserProfileRequest, UserProfileResponse
-from app.schemas.movie_schemas import MovieRecommendResponse
+from app.schemas.user_schemas import UserChemistryRequest, UserProfileRequest, UserProfileResponse
+from app.schemas.movie_schemas import MovieRecommendResponse, MovieChemistryResponse
 
 router = APIRouter()
 
-@router.post("/chemistry", response_model=MovieRecommendResponse)
-async def get_user_matching(
-    request: MatchingRequest,
+@router.post("/chemistry", response_model=MovieChemistryResponse)
+async def get_user_chemistry(
+    request: UserChemistryRequest,
     user_service: UserService = Depends(get_user_service)
-) -> MovieRecommendResponse:
+) -> MovieChemistryResponse:
     """
     두 사용자 간의 궁합을 바탕으로 추천 영화 리스트를 반환합니다.
     
     ## Args:
-        request (MatchingRequest): 사용자 궁합 요청 스키마
+        request (UserChemistryRequest): 사용자 궁합 요청 스키마
         user_service (UserService): 사용자 관련 서비스 객체
 
     ## Returns:
-        movie_list (List[MovieSimple]): 추천 영화 리스트
+        response (MovieChemistryResponse): 추천 영화 리스트
         
     ## Raises:
         HTTPException: 궁합 분석 중 오류 발생
@@ -45,7 +45,7 @@ async def update_user_profile(
         user_service (UserService): 사용자 관련 서비스 객체
         
     ## Returns:
-        UserProfileResponse: 사용자 프로필 응답 스키마
+        response (UserProfileResponse): 사용자 프로필 응답 스키마
     ## Raises:
         HTTPException: 프로필 업데이트 중 오류 발생
     """

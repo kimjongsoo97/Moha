@@ -39,11 +39,11 @@ class UserRepository:
             entities = result.scalars().all()
             logger.info(f"[repo] get_user_ratings fetched count={len(entities)}")
             if entities:
-                logger.debug(f"[repo] get_user_ratings sample tmdb_movie_id={[e.tmdb_movie_id for e in entities[:3]]}")
+                logger.debug(f"[repo] get_user_ratings sample movie_id={[e.movie_id for e in entities[:3]]}")
             return [
                 UserRating(
-                    user_id=str(entity.user_id),
-                    tmdb_movie_id=entity.tmdb_movie_id,
+                    user_id=entity.user_id,
+                    tmdb_movie_id=entity.movie_id,
                     rating=entity.rating
                 )
                 for entity in entities
@@ -66,13 +66,14 @@ class UserRepository:
         query = text("""
             SELECT 
                 mg.genre_name,
-                AVG(ur.rating) as avg_rating
+                AVG(ur.rating) as avg_rating,
+                COUNT(ur.movie_id) as count
             FROM
                 app.user_rating ur
             JOIN
-                movies.movie_genres mmg ON ur.tmdb_movie_id = mmg.tmdb_movie_id
+                movies.movie_genres mmg ON ur.movie_id = mmg.movie_id
             JOIN
-                movies.genres mg ON mmg.tmdb_genre_id = mg.tmdb_genre_id
+                movies.genres mg ON mmg.genre_id = mg.genre_id
             WHERE
                 ur.user_id = :user_id
             GROUP BY
@@ -90,6 +91,7 @@ class UserRepository:
                 UserRatingAgg(
                     genre_name=row.genre_name,
                     avg_rating=float(row.avg_rating),
+                    count=int(row.count)
                 )
                 for row in rows
             ]
@@ -155,3 +157,4 @@ class UserRepository:
         except Exception as e:
             logger.error(f"[repo] get_user_ratings_distribution failed user_id={user_id}: {e}", exc_info=True)
             raise
+    

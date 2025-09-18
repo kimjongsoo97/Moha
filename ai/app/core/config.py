@@ -36,3 +36,6 @@ GMS_HEADER = {
 
 # Embedding Model Name
 EMBEDDING_MODEL_NAME = os.getenv('EMBEDDING_MODEL_NAME')
+
+# SPRING URL
+SPRING_URL = os.getenv("SPRING_URL")

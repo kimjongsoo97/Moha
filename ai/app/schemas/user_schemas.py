@@ -2,13 +2,15 @@
 
 from pydantic import BaseModel, Field
 from typing import List, Dict
-class MatchingRequest(BaseModel):
+
+class UserChemistryRequest(BaseModel):
     """
-    API: api/v1/user/chemystry
+    API: api/v1/user/chemistry
     사용자 궁합 요청 스키마
     """
-    user_id: str = Field(..., alias="userId")
-    partner_user_id: str = Field(..., alias="partnerUserId")
+    user_id: int = Field(..., alias="userId")
+    partner_user_id: int = Field(..., alias="partnerUserId")
+    comment: str = Field(..., alias="comment")
     
     class Config:
         populate_by_name = True
@@ -18,7 +20,7 @@ class UserRecommendMovieRequest(BaseModel):
     API: api/v1/movie/reco/me
     사용자 영화 추천 요청 스키마
     """
-    user_id: str = Field(..., alias="userId")
+    user_id: int = Field(..., alias="userId")
     comment: str
     
     class Config:
@@ -28,7 +30,7 @@ class UserRating(BaseModel):
     """
     사용자의 평점 및 영화 정보 스키마
     """
-    user_id: str = Field(..., alias="userId")
+    user_id: int = Field(..., alias="userId")
     tmdb_movie_id: int = Field(..., alias="tmdbMovieId")
     rating: int
 
@@ -41,7 +43,8 @@ class UserRatingAgg(BaseModel):
     """
     genre_name: str = Field(..., alias="genreName")
     avg_rating: float = Field(..., alias="avgRating")
-    
+    count: int = Field(..., alias="count")
+
     class Config:
         populate_by_name = True
         
@@ -50,7 +53,7 @@ class UserProfileRequest(BaseModel):
     API: api/v1/user/info
     사용자 프로필 요청 스키마
     """
-    user_id: str = Field(..., alias="userId")
+    user_id: int = Field(..., alias="userId")
     
     class Config:
         populate_by_name = True
