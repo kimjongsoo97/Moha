@@ -1,92 +1,117 @@
-# ai/app/models/user_models.py
-
 from datetime import datetime
 from sqlalchemy import (
     Column, Integer, String, Boolean,
-    ForeignKey, DateTime, Numeric, JSON
+    ForeignKey, DateTime, Numeric, JSON, BigInteger, SmallInteger, Text
 )
-from sqlalchemy.orm import relationship
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, ARRAY
+from sqlalchemy.orm import relationship, Mapped, mapped_column
 from app.core.database import Base
-from app.models.movie_models import MoviesGenres, MoviesMovies  # ✅ 추가
+from app.models.movie_models import MoviesGenres, MoviesMovies 
 
 class AppUserAccount(Base):
-    """사용자 계정 정보"""
+    """사용자 계정 정보 (app.user_account)"""
     __tablename__ = 'user_account'
     __table_args__ = {'schema': 'app'}
 
-    user_id = Column(Integer, primary_key=True)
-    email = Column(String(120), unique=True, nullable=False)
-    password_hash = Column(String(255))
-    nickname = Column(String(40), nullable=False)
-    oauth_provider = Column(String(20)) # public.oauth_provider_type
-    provider_uid = Column(String(128))
-    show_my_rating = Column(Boolean, default=True)
-    is_active = Column(Boolean, default=True, nullable=False)
-    deleted_at = Column(DateTime)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    user_id: Mapped[BigInteger] = mapped_column(BigInteger, primary_key=True) # ERD: bigserial -> BigInteger
+    email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False) # ERD: varchar(320)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    nickname: Mapped[str] = mapped_column(String(40), nullable=False)
+    oauth_provider: Mapped[str] = mapped_column(String(48)) # ERD: varchar(48)
+    provider_uid: Mapped[str] = mapped_column(String(128))
+    show_my_rating: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    deleted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True) # ERD: timestamptz
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False) # ERD: timestamptz
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False) # ERD: timestamptz
+    level: Mapped[int] = mapped_column(Integer, default=1) # ERD: int
+    can_refresh: Mapped[bool] = mapped_column(Boolean, default=False) # ERD: boolean
 
     # Relationship
-    profile = relationship("AppUserProfile", back_populates="user", uselist=False)
-    ratings = relationship("AppUserRating", back_populates="user")
-    genres = relationship("AppUserGenre", back_populates="user")
-    wishlist = relationship("AppWishlist", back_populates="user")
+    profile: Mapped["AppUserProfile"] = relationship(back_populates="user", uselist=False)
+    ratings: Mapped[list["AppUserRating"]] = relationship(back_populates="user")
+    genres: Mapped[list["AppUserGenre"]] = relationship(back_populates="user")
+    wishlist: Mapped[list["AppWishlist"]] = relationship(back_populates="user")
+
 
 class AppUserProfile(Base):
-    """사용자 프로필 정보"""
+    """사용자 프로필 정보 (app.user_profile)"""
     __tablename__ = 'user_profile'
     __table_args__ = {'schema': 'app'}
 
-    user_id = Column(Integer, ForeignKey('app.user_account.user_id'), primary_key=True)
-    onboarding_type = Column(String)
-    onboarding_profile_url = Column(String)
-    one_liner = Column(String)
-    hashtags = Column(JSONB)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-    
+    # ERD: user_id는 AppUserAccount의 user_id를 참조
+    user_id: Mapped[BigInteger] = mapped_column(
+        ForeignKey('app.user_account.user_id'), BigInteger, primary_key=True
+    )
+    onboarding_type: Mapped[str] = mapped_column(Text) # ERD: text
+    onboarding_profile_url: Mapped[str] = mapped_column(Text) # ERD: text
+    one_liner: Mapped[str] = mapped_column(Text) # ERD: text
+    hashtags: Mapped[dict] = mapped_column(JSONB, nullable=True) # ERD: jsonb
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False) # ERD: timestamptz
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False) # ERD: timestamptz
+
     # Relationship
-    user = relationship("AppUserAccount", back_populates="profile")
+    user: Mapped["AppUserAccount"] = relationship(back_populates="profile")
+
 
 class AppUserGenre(Base):
-    """사용자 선호 장르"""
+    """사용자 선호 장르 (app.user_genre)"""
     __tablename__ = 'user_genre'
     __table_args__ = {'schema': 'app'}
 
-    user_id = Column(Integer, ForeignKey('app.user_account.user_id'), primary_key=True)
-    tmdb_genre_id = Column(Integer, ForeignKey('movies.genres.tmdb_genre_id'), primary_key=True)
-    trait_code = Column(String) # public.genre_trait_type
-    score = Column(Numeric(4, 3))
-    
+    # ERD: user_id는 AppUserAccount의 user_id를 참조
+    user_id: Mapped[BigInteger] = mapped_column(
+        ForeignKey('app.user_account.user_id'), BigInteger, primary_key=True
+    )
+    # ERD: tmdb_genre_id는 movies.genres의 tmdb_genre_id를 참조
+    tmdb_genre_id: Mapped[int] = mapped_column(
+        ForeignKey('movies.genres.tmdb_genre_id'), Integer, primary_key=True
+    ) 
+    trait_code: Mapped[str] = mapped_column(String(20)) # ERD: varchar
+    score: Mapped[Numeric] = mapped_column(Numeric(4, 3)) # ERD: numeric(4,3)
+
     # Relationship
-    user = relationship("AppUserAccount", back_populates="genres")
-    genre = relationship("MoviesGenres", back_populates="users")
+    user: Mapped["AppUserAccount"] = relationship(back_populates="genres")
+    genre: Mapped["MoviesGenres"] = relationship(back_populates="users")
+
 
 class AppUserRating(Base):
-    """사용자 평점"""
+    """사용자 평점 (app.user_rating)"""
     __tablename__ = 'user_rating'
     __table_args__ = {'schema': 'app'}
 
-    user_id = Column(Integer, ForeignKey('app.user_account.user_id'), primary_key=True)
-    tmdb_movie_id = Column(Integer, ForeignKey('movies.movies.tmdb_movie_id'), primary_key=True)
-    rating = Column(Integer) # smallint
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-    
+    # ERD: user_id는 AppUserAccount의 user_id를 참조
+    user_id: Mapped[BigInteger] = mapped_column(
+        ForeignKey('app.user_account.user_id'), BigInteger, primary_key=True
+    )
+    # ERD: movie_id는 movies.movies의 movie_id를 참조
+    movie_id: Mapped[BigInteger] = mapped_column( # ERD: movie_id
+        ForeignKey('movies.movies.movie_id'), BigInteger, primary_key=True
+    )
+    rating: Mapped[int] = mapped_column(SmallInteger) # ERD: smallint -> SmallInteger
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False) # ERD: timestamptz
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False) # ERD: timestamptz
+
     # Relationship
-    user = relationship("AppUserAccount", back_populates="ratings")
-    movie = relationship("MoviesMovies", back_populates="ratings")
+    user: Mapped["AppUserAccount"] = relationship(back_populates="ratings")
+    movie: Mapped["MoviesMovies"] = relationship(back_populates="ratings")
+
 
 class AppWishlist(Base):
-    """사용자 찜 목록"""
+    """사용자 찜 목록 (app.wishlist)"""
     __tablename__ = 'wishlist'
     __table_args__ = {'schema': 'app'}
-    
-    user_id = Column(Integer, ForeignKey('app.user_account.user_id'), primary_key=True)
-    tmdb_movie_id = Column(Integer, ForeignKey('movies.movies.tmdb_movie_id'), primary_key=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    
+
+    # ERD: user_id는 AppUserAccount의 user_id를 참조
+    user_id: Mapped[BigInteger] = mapped_column(
+        ForeignKey('app.user_account.user_id'), BigInteger, primary_key=True
+    )
+    # ERD: movie_id는 movies.movies의 movie_id를 참조
+    movie_id: Mapped[BigInteger] = mapped_column( # ERD: movie_id
+        ForeignKey('movies.movies.movie_id'), BigInteger, primary_key=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False) # ERD: timestamptz
+
     # Relationship
-    user = relationship("AppUserAccount", back_populates="wishlist")
-    movie = relationship("MoviesMovies", back_populates="wishlist")
+    user: Mapped["AppUserAccount"] = relationship(back_populates="wishlist")
+    movie: Mapped["MoviesMovies"] = relationship(back_populates="wishlist")
