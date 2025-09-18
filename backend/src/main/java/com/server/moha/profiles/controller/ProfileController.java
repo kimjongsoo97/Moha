@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,5 +23,15 @@ public class ProfileController {
     ) {
         MyProfileResponse body = profileService.getMyProfile(userId);
         return ResponseEntity.ok(ApiResponseDTO.success(body));
+    }
+
+    @PostMapping("/me/analysis")
+    public ResponseEntity<ApiResponseDTO<MyProfileResponse>> createAnalysisProfile(
+            @AuthenticationPrincipal(expression = "userId") Long userId
+    ) {
+        profileService.refreshPreferenceProfile(userId);
+
+        MyProfileResponse updated = profileService.getMyProfile(userId);
+        return ResponseEntity.ok(ApiResponseDTO.success(updated));
     }
 }
