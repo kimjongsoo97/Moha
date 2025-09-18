@@ -306,4 +306,36 @@ public class UserService {
         return savedUser;
     }
 
+    // OAuth용 유저생성 (기본 프로필)
+    @Transactional
+    public User createOauthUser(String email, String provider, String providerUid) {
+        log.info("▶️ OAuth 회원가입 요청 (기본 프로필): email={}, provider={}, providerUid={}", email, provider, providerUid);
+
+        String uniqueNickname = generateUniqueNickname();
+
+        User user = User.builder()
+                .email(email)
+                .nickname(uniqueNickname)
+                .oauthProvider(provider)
+                .providerUid(providerUid)
+                .build();
+
+        User savedUser = userRepository.save(user);
+
+        // 기본 빈 프로필 생성
+        UserProfile profile = UserProfile.builder()
+                .user(savedUser)
+                .onboardingType(null)
+                .onboardingProfileUrl(null)
+                .oneLiner(null)
+                .hashtags(new HashMap<>()) // 빈 해시태그 맵
+                .build();
+
+        userProfileRepository.save(profile);
+
+        log.info("✅ 기본 UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
+
+        return savedUser;
+    }
+
 }

@@ -34,13 +34,13 @@ import java.util.Map;
 @Slf4j
 public class OauthController {
 
-    @Value("${spring.security.oauth2.client.registration.google.client-id}")
+    @Value("${GOOGLE_OAUTH_ID}")
     private String googleClientId;
 
-    @Value("${spring.security.oauth2.client.registration.google.client-secret}")
+    @Value("${GOOGLE_OAUTH_PASSWORD}")
     private String googleClientSecret;
 
-    @Value("${spring.security.oauth2.client.registration.google.redirect-uri:}")
+    @Value("${GOOGLE_REDIRECT_URI}")
     private String googleRedirectUriProp;
 
     @Value("${SERVER_URL}")
@@ -53,7 +53,7 @@ public class OauthController {
     @GetMapping("/google/login")
     public ResponseEntity<?> googleLogin(@RequestParam(value = "code", required = false) String code,
                                          @RequestParam(value = "redirect", required = false) String redirectParam,
-                                         @RequestBody(required = false) OauthSignUpDTO req, // ⭐ 추가
+//                                         @RequestBody(required = false) OauthSignUpDTO req, // ⭐ 추가
                                          HttpServletRequest request,
                                          HttpServletResponse response) { // HttpServletResponse 추가
         try {
@@ -114,10 +114,16 @@ public class OauthController {
             String providerUid = userInfo.has("id") ? userInfo.get("id").asText()
                     : userInfo.path("sub").asText();
 
-            // 4) DB upsert (name/profile 미저장) + 닉네임 유니크 생성
-            User user = userRepository.findByEmail(email).orElseGet(() ->
-                    userService.createOauthUserWithProfile(email, "GOOGLE", providerUid, req)
-            );
+
+
+//            // 4) DB upsert (name/profile 미저장) + 닉네임 유니크 생성
+//            User user = userRepository.findByEmail(email).orElseGet(() ->
+//                    userService.createOauthUserWithProfile(email, "GOOGLE", providerUid, req)
+//            );
+
+                User user = userRepository.findByEmail(email).orElseGet(() ->
+                       userService.createOauthUser(email, "GOOGLE", providerUid)
+                );
 
             if (user.getProviderUid() == null) {
                 user.setProviderUid(providerUid);
