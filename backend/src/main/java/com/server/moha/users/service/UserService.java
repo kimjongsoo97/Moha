@@ -6,6 +6,7 @@ import com.server.moha.profiles.entity.UserProfile;
 import com.server.moha.profiles.repository.UserProfileRepository;
 import com.server.moha.users.dto.*;
 import com.server.moha.users.entity.User;
+import com.server.moha.users.entity.OAuthProviderType; // ENUM import 추가
 import com.server.moha.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -24,7 +25,9 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserProfileRepository userProfileRepository;
-    private static final String LOCAL_PROVIDER = "LOCAL";
+
+    // String 상수를 ENUM으로 변경
+    private static final OAuthProviderType LOCAL_PROVIDER = OAuthProviderType.LOCAL;
 
     // 닉네임 정책
     private static final int NICK_MIN_LEN = 2;
@@ -62,7 +65,7 @@ public class UserService {
                 .email(req.getEmail())
                 .passwordHash(passwordEncoder.encode(req.getPassword()))
                 .nickname(nickname)
-                .oauthProvider(LOCAL_PROVIDER)
+                .oauthProvider(LOCAL_PROVIDER) // ENUM 사용
                 .build();
 
         try {
@@ -224,8 +227,8 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // LOCAL 계정만 허용
-        if (!"LOCAL".equalsIgnoreCase(user.getOauthProvider())) {
+        // LOCAL 계정만 허용 - ENUM 비교로 변경
+        if (user.getOauthProvider() != OAuthProviderType.LOCAL) {
             throw new CustomException(ErrorCode.NOT_LOCAL_ACCOUNT);
         }
         if (user.getPasswordHash() == null) {
@@ -280,10 +283,13 @@ public class UserService {
 
         String uniqueNickname = generateUniqueNickname();
 
+        // String provider를 ENUM으로 변환
+        OAuthProviderType oauthProviderType = parseOAuthProvider(provider);
+
         User user = User.builder()
                 .email(email)
                 .nickname(uniqueNickname)
-                .oauthProvider(provider)
+                .oauthProvider(oauthProviderType) // ENUM 사용
                 .providerUid(providerUid)
                 .build();
 
@@ -313,10 +319,13 @@ public class UserService {
 
         String uniqueNickname = generateUniqueNickname();
 
+        // String provider를 ENUM으로 변환
+        OAuthProviderType oauthProviderType = parseOAuthProvider(provider);
+
         User user = User.builder()
                 .email(email)
                 .nickname(uniqueNickname)
-                .oauthProvider(provider)
+                .oauthProvider(oauthProviderType) // ENUM 사용
                 .providerUid(providerUid)
                 .build();
 
@@ -338,4 +347,17 @@ public class UserService {
         return savedUser;
     }
 
+    // String을 OAuthProviderType으로 변환하는 헬퍼 메서드
+    private OAuthProviderType parseOAuthProvider(String provider) {
+        if (provider == null) {
+            return OAuthProviderType.LOCAL;
+        }
+
+        try {
+            return OAuthProviderType.valueOf(provider.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            log.warn("알 수 없는 OAuth provider: {}, LOCAL로 설정", provider);
+            return OAuthProviderType.LOCAL;
+        }
+    }
 }

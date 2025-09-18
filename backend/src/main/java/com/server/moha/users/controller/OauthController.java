@@ -163,6 +163,9 @@ public class OauthController {
             URI frontendRedirect = URI.create(serverUrl + "/v1/oauth/callback?success=true");
             //이거는 프론트 서버로 메인에서는 위에 사용
             //   URI frontendRedirect = URI.create("http://localhost:3000/v1/oauth/callback?success=true");
+            //   URI frontendRedirect = URI.create("http://localhost:3000/v1/oauth/callback?success=true");
+//     URI frontendRedirect = URI.create("http://localhost:3000/v1/oauth/callback?success=true");
+//            URI frontendRedirect = URI.create("http://localhost:8080/?success=true");
             return ResponseEntity.status(HttpStatus.FOUND).location(frontendRedirect).build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
