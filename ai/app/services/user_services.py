@@ -104,22 +104,28 @@ class UserService:
         
         # 사용자 A의 추천 영화 검색
         user_embedding = await self._get_user_embedding(user_id)
-        user_movies = await self.movie_repo.search_similar_movies_for_intersection(user_id, user_embedding, top_k=search_limit)
+        user_movies = await self.movie_repo.search_similar_movies_all(user_id, user_embedding, top_k=search_limit)
         
         # 사용자 B의 추천 영화 검색
         partner_embedding = await self._get_user_embedding(partner_user_id)
-        partner_movies = await self.movie_repo.search_similar_movies_for_intersection(partner_user_id, partner_embedding, top_k=search_limit)
+        partner_movies = await self.movie_repo.search_similar_movies_all(partner_user_id, partner_embedding, top_k=search_limit)
         
         # 교집합 찾기
-        user_movie_ids = {movie.movieId for movie in user_movies}
-        partner_movie_ids = {movie.movieId for movie in partner_movies}
+        user_movie_ids = {movie.movie_id for movie in user_movies}
+        partner_movie_ids = {movie.movie_id for movie in partner_movies}
         common_movie_ids = user_movie_ids.intersection(partner_movie_ids)
         
-        # 교집합 영화들을 필터링
-        recommended_movies = [
-            movie for movie in user_movies 
-            if movie.movieId in common_movie_ids
-        ]
+        # 교집합 영화들을 MovieRecommendation 형태로 변환
+        recommended_movies = []
+        for movie in user_movies:
+            if movie.movie_id in common_movie_ids:
+                recommended_movies.append(MovieRecommendation(
+                    movieId=int(movie.movie_id),
+                    title=movie.movie_title,
+                    posterPath=movie.poster_path or "",
+                    wishlisted=movie.wishlisted,
+                    watched=False  # MovieSimple에는 watched 필드가 없으므로 기본값
+                ))
         
         # 6개 이상 2의 배수로 제한
         return self._limit_to_even_count(recommended_movies, min_count=6)
