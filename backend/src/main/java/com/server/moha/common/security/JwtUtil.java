@@ -25,12 +25,10 @@ public class JwtUtil {
         this.accessValidityMs = accessValidityMs;
     }
 
-    public String createAccessToken(Long userId, String email, String nickname) {
+    public String createAccessToken(Long userId) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
-                .claim("email", email)
-                .claim("nickname", nickname)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusMillis(accessValidityMs)))
                 .signWith(Keys.hmacShaKeyFor(secretKey), Jwts.SIG.HS256)

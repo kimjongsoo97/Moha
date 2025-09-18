@@ -1,19 +1,28 @@
 package com.server.moha.chemistry.service;
 
 import com.server.moha.chemistry.dto.ChemistryPreviewResponse;
+import com.server.moha.chemistry.dto.OtherProfileResponse;
 import com.server.moha.chemistry.repository.ChemistryPreviewRow;
 import com.server.moha.chemistry.repository.ChemistryRepository;
 import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.service.ImageUrlService;
+import com.server.moha.movies.entity.Movie;
+import com.server.moha.movies.repository.MovieRepository;
+import com.server.moha.profiles.entity.UserProfile;
+import com.server.moha.profiles.repository.UserGenreRepository;
+import com.server.moha.profiles.repository.UserProfileRepository;
+import com.server.moha.ratings.repository.UserRatingRepository;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +30,14 @@ public class ChemistryService {
 
     private final ChemistryRepository chemistryRepository;
     private final UserRepository userRepository;
+    private final UserProfileRepository userProfileRepository;
+    private final UserGenreRepository userGenreRepository;
+    private final UserRatingRepository ratingRepository;
+    private final MovieRepository movieRepository;
+    private final ImageUrlService imageUrlService;
+
+
+
 
     @Transactional(readOnly = true)
     public ChemistryPreviewResponse previewByEmail(Long requesterUserId, String rawEmail) {
@@ -65,4 +82,124 @@ public class ChemistryService {
         return email == null ? null : email.trim().toLowerCase();
     }
 
+
+
+    @Transactional(readOnly = true)
+    public OtherProfileResponse getOtherProfile(Long me, String email) {
+        User target = userRepository.findByEmail(email)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 나 자신 검색 금지
+        if (Objects.equals(me, target.getUserId())) {
+            throw new CustomException(ErrorCode.SELF_SEARCH_NOT_ALLOWED, "자기 자신은 검색할 수 없습니다.");
+        }
+
+        UserProfile profile = userProfileRepository.findById(target.getUserId())
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 해시태그: true만 노출
+        List<String> hashtags = Optional.ofNullable(profile.getHashtags())
+                .orElseGet(Map::of)
+                .entrySet().stream()
+                .filter(Map.Entry::getValue)
+                .map(Map.Entry::getKey)
+                .sorted()
+                .toList();
+
+        // 평점 히스토그램 + 평균
+        OtherProfileResponse.Ratings ratings = buildRatings(target.getUserId());
+
+        // 장르 성향 맵
+        Map<String, Double> userGenre = getUserGenreMap(target.getUserId());
+
+        // 좋아요(=상대의 평점 공개)일 때만 아이템 제공
+        List<OtherProfileResponse.Item> items = List.of();
+        if (Boolean.TRUE.equals(target.getShowMyRating())) {
+            List<Long> topIds = ratingRepository.findTopMovieIdsByScoreThenRecent(
+                    target.getUserId(), PageRequest.of(0, 6));
+            items = mapMovies(topIds);
+        }
+
+        return OtherProfileResponse.builder()
+                .nickname(target.getNickname())
+                .type(profile.getOnboardingType())
+                .profileUrl(profile.getOnboardingProfileUrl())
+                .oneLiner(profile.getOneLiner())
+                .hashtags(hashtags)
+                .ratings(ratings)
+                .userGenre(userGenre)
+                .items(items)
+                .level(profile.getLevel())
+                .build();
+    }
+
+    private OtherProfileResponse.Ratings buildRatings(Long userId) {
+        List<UserRatingRepository.RatingHistogram> rows = ratingRepository.findHistogramByUserId(userId);
+
+        int[] counts = new int[10];
+        int total = 0;
+
+        for (UserRatingRepository.RatingHistogram row : rows) {
+            Short rating = row.getRating();   // 1~10 (0.5 단위)
+            Long cnt = row.getCnt();
+            if (rating == null || cnt == null) continue;
+            int idx = rating - 1;
+            if (idx >= 0 && idx < 10) {
+                counts[idx] = cnt.intValue();
+                total += cnt.intValue();
+            }
+        }
+
+        // 평균 = Σ(버킷 점수 * 개수) / total  (0.5~5.0 스케일)
+        double sum = 0.0;
+        List<OtherProfileResponse.Ratings.Bucket> buckets = new java.util.ArrayList<>(10);
+
+        for (int units = 1; units <= 10; units++) {
+            double score = units / 2.0;     // 0.5 ~ 5.0
+            int c = counts[units - 1];      // 해당 버킷 개수
+            sum += score * c;               // 0.5~5.0 스케일로 누적
+            buckets.add(OtherProfileResponse.Ratings.Bucket.builder()
+                    .score(score)
+                    .count(c)
+                    .build());
+        }
+
+        double ratingAvg = (total == 0) ? 0.0
+                : Math.round((sum / total) * 100.0) / 100.0;
+        return OtherProfileResponse.Ratings.builder()
+                .total(total)
+                .ratingAvg(ratingAvg)
+                .histogram(buckets)
+                .build();
+    }
+
+    // sumHolder용 작은 트릭 (람다에서 캡쳐 위해 배열 사용)
+    private final double[] sumHolder = new double[]{0.0};
+
+    private Map<String, Double> getUserGenreMap(Long userId) {
+        return userGenreRepository.findByUserId(userId).stream()
+                .collect(LinkedHashMap::new, (m, r) -> {
+                    double rounded = Math.round(r.getScore().doubleValue() * 10) / 10.0;
+                    m.put(r.getTraitCode().getDisplayName(), rounded);
+                }, Map::putAll);
+    }
+
+    private List<OtherProfileResponse.Item> mapMovies(List<Long> topIds) {
+        if (topIds == null || topIds.isEmpty()) return List.of();
+
+        Map<Long, Movie> byId = movieRepository.findAllByMovieIdIn(topIds).stream()
+                .collect(Collectors.toMap(
+                        Movie::getMovieId, m -> m, (a, b) -> a, LinkedHashMap::new
+                ));
+
+        return topIds.stream()
+                .map(byId::get)
+                .filter(Objects::nonNull)
+                .map(m -> OtherProfileResponse.Item.builder()
+                        .tmdbMovieId(m.getMovieId())
+                        .title(m.getTitle())
+                        .posterPath(imageUrlService.poster(m.getPosterPath()))
+                        .build())
+                .toList();
+    }
 }

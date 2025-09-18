@@ -74,16 +74,16 @@ public class MovieService {
         return new PageImpl<>(movieDTOs, pageable, randomMovieIds.getTotalElements());
     }
 
+    // DTO 변환 - 리스트
     private MovieListDTO convertToDTO(Movie movie) {
         MovieListDTO dto = new MovieListDTO();
-        dto.setMovieId(movie.getMovieId());
+        dto.setMovieId(movie.getMovieId());         // 내부 PK
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setCountries(movie.getCountries());
 
-        // 장르 변환 - null 체크 추가
         String[] genres = movie.getGenres() != null
                 ? movie.getGenres().stream()
                 .map(Genre::getGenreName)
@@ -93,6 +93,7 @@ public class MovieService {
 
         return dto;
     }
+
 
 
     //로그인 기준 리스트
@@ -146,15 +147,17 @@ public class MovieService {
                     movieRepository.findTop10SimilarMoviesNative(movieId);
 
             // Object[] 결과를 SimilarMovieDto로 변환
+            // 유사 영화 매핑
             List<SimilarMovieDto> similarMovies = similarMoviesRaw.stream()
                     .map(row -> new SimilarMovieDto(
-                            ((Number) row[0]).longValue(),     // tmdb_movie_id
-                            (String) row[1],                   // title
-                            (String) row[2],                   // original_title
+                            ((Number) row[0]).longValue(),    // movie_id (PK)
+                            (String) row[1],                  // title
+                            (String) row[2],                  // original_title
                             imageUrlService.poster((String) row[3]), // poster_path
-                            ((Number) row[4]).doubleValue()    // similarity_score
+                            ((Number) row[4]).doubleValue()   // similarity_score
                     ))
                     .collect(Collectors.toList());
+
 
             dto.setSimilarMovies(similarMovies);
         } catch (Exception e) {
@@ -167,6 +170,7 @@ public class MovieService {
         return dto;
     }
 
+    // 상세 DTO 변환
     private MovieDetailDTO convertToDetailDTO(Movie movie) {
         MovieDetailDTO dto = new MovieDetailDTO();
         dto.setMovieId(movie.getMovieId());
@@ -181,15 +185,11 @@ public class MovieService {
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
         dto.setBackdropPath(imageUrlService.backdrop(movie.getBackdropPath()));
 
-        // 장르 변환
-        // 장르를 String 배열로 변환
-        String[] genres = movie.getGenres().stream()
-                .map(Genre::getGenreName)
-                .toArray(String[]::new);
-        dto.setGenres(genres);
-
-        // similarMovies는 getMovieDetail에서 설정하므로 여기서는 제거
-
+        dto.setGenres(
+                movie.getGenres().stream()
+                        .map(Genre::getGenreName)
+                        .toArray(String[]::new)
+        );
         return dto;
     }
 
@@ -218,7 +218,7 @@ public class MovieService {
         // 유저 Rating 조회
         UserRatingId ratingId = new UserRatingId(userId, movieId);
         userRatingRepository.findByUserRatingId(ratingId)
-                .ifPresent(r -> dto.setUserRating(r.getRating() / 2.0));
+                .ifPresent(r -> dto.setMyRating(r.getRating() / 2.0));
 
         // 유저 Wishlist 여부
         boolean wishlisted = wishlistRepository.existsById(new WishlistId(userId, movieId));
@@ -228,17 +228,17 @@ public class MovieService {
             List<Object[]> similarMoviesRaw =
                     movieRepository.findTop10SimilarMoviesNative(movieId);
 
+            // 유사 영화 매핑
             List<SimilarMovieDto> similarMovies = similarMoviesRaw.stream()
                     .map(row -> new SimilarMovieDto(
-                            ((Number) row[0]).longValue(),     // tmdb_movie_id
-                            (String) row[1],                   // title
-                            (String) row[2],                   // original_title
+                            ((Number) row[0]).longValue(),    // movie_id (PK)
+                            (String) row[1],                  // title
+                            (String) row[2],                  // original_title
                             imageUrlService.poster((String) row[3]), // poster_path
-                            ((Number) row[4]).doubleValue()    // similarity_score
+                            ((Number) row[4]).doubleValue()   // similarity_score
                     ))
                     .collect(Collectors.toList());
 
-            dto.setSimilarMovies(similarMovies);
         } catch (Exception e) {
             dto.setSimilarMovies(new ArrayList<>());
             log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
@@ -363,22 +363,21 @@ public class MovieService {
     /**
      * Object[] 한 행을 SearchResultDTO로 매핑
      */
+    // 검색 결과 매핑
     private SearchResultDTO mapToSearchResultDTO(Object[] row) {
         try {
             LocalDate releaseDate = null;
-            if (row[4] != null) {
-                if (row[4] instanceof java.sql.Date sqlDate) {
+            if (row[5] != null) {
+                if (row[5] instanceof java.sql.Date sqlDate) {
                     releaseDate = sqlDate.toLocalDate();
-                } else if (row[4] instanceof LocalDate ld) {
+                } else if (row[5] instanceof LocalDate ld) {
                     releaseDate = ld;
                 }
             }
 
-            // genres 변환
             String[] genres = new String[0];
-            if (row[7] != null) {
-                genres = ((String) row[7]).split(","); // 콤마 기준 분리
-                // 공백 제거
+            if (row[8] != null) {
+                genres = ((String) row[8]).split(",");
                 genres = Arrays.stream(genres)
                         .map(String::trim)
                         .filter(s -> !s.isEmpty())
@@ -386,22 +385,21 @@ public class MovieService {
             }
 
             return new SearchResultDTO(
-                    ((Number) row[0]).longValue(),   // movieId
+                    ((Number) row[0]).longValue(),   // movieId (PK)
                     (String) row[1],                 // title
                     (String) row[2],                 // original_title
                     (Boolean) row[3],                // adult
-                    releaseDate,                     // release_date
-                    (String[]) row[5],               // countries (여기는 진짜 배열로 옴)
-                    imageUrlService.poster((String) row[6]), //  prefix 붙인 poster_path
-                    genres                           // genres 배열
+                    releaseDate,
+                    (String[]) row[5],               // countries
+                    imageUrlService.poster((String) row[6]),
+                    genres
             );
-        } catch (CustomException e) {
-            throw e;
         } catch (Exception e) {
             log.error("Error mapping search result row: {}", Arrays.toString(row), e);
             throw new CustomException(ErrorCode.DATA_MAPPING_ERROR);
         }
     }
+
 
 
 

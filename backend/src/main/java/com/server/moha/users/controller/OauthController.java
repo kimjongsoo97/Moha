@@ -43,6 +43,9 @@ public class OauthController {
     @Value("${spring.security.oauth2.client.registration.google.redirect-uri:}")
     private String googleRedirectUriProp;
 
+    @Value("${SERVER_URL}")
+    private String serverUrl;
+
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
     private final UserService userService;
@@ -123,9 +126,7 @@ public class OauthController {
 
             // 5) JWT 발급 및 쿠키 설정 - CookieUtil 사용으로 변경
             String jwt = jwtUtil.createAccessToken(
-                    user.getUserId(),
-                    user.getEmail(),
-                    user.getNickname()
+                    user.getUserId()
             );
 
             // CookieUtil을 사용하여 쿠키 설정
@@ -152,7 +153,9 @@ public class OauthController {
                 return ResponseEntity.ok(ApiResponseDTO.success(body));
             }
 
-            // 기본은 프론트로 리다이렉트
+            // URL 서버로 바꿈
+//          URI frontendRedirect = URI.create(serverUrl + "/v1/oauth/callback?success=true");
+            //이거는 프론트 서버로 메인에서는 위에 사용
             URI frontendRedirect = URI.create("http://localhost:3000/v1/oauth/callback?success=true");
             return ResponseEntity.status(HttpStatus.FOUND).location(frontendRedirect).build();
         } catch (Exception e) {
