@@ -22,7 +22,7 @@ class MovieRepository:
 
         query = text("""
             SELECT
-                m.tmdb_movie_id,
+                m.movie_id,
                 m.title,
                 m.poster_path,
                 COALESCE(w.user_id IS NOT NULL, FALSE) AS wishlisted
@@ -30,11 +30,11 @@ class MovieRepository:
                 movies.movies m
             LEFT JOIN 
                 app.wishlist w
-                ON m.tmdb_movie_id = w.tmdb_movie_id
+                ON m.movie_id = w.movie_id
                 AND w.user_id = :user_id
             LEFT JOIN
                 app.user_rating r
-                ON m.tmdb_movie_id = r.tmdb_movie_id
+                ON m.movie_id = r.movie_id
                 AND r.user_id = :user_id
             WHERE
                 m.movie_vector <=> :embedding_vector <= 0.7
@@ -48,10 +48,11 @@ class MovieRepository:
         rows = result.fetchall()
         return [
             MovieSimple(
-                movie_id=str(row.tmdb_movie_id),
+                movie_id=str(row.movie_id),
                 movie_title=row.title,
                 poster_path=row.poster_path,
                 wishlisted=row.wishlisted,
+                watched=False  # 개인 추천에서는 안 본 영화만 반환
             )
             for row in rows
         ]
@@ -65,16 +66,21 @@ class MovieRepository:
 
         query = text("""
             SELECT
-                m.tmdb_movie_id,
+                m.movie_id,
                 m.title,
                 m.poster_path,
-                COALESCE(w.user_id IS NOT NULL, FALSE) AS wishlisted
+                COALESCE(w.user_id IS NOT NULL, FALSE) AS wishlisted,
+                COALESCE(r.user_id IS NOT NULL, FALSE) AS watched
             FROM
                 movies.movies m
             LEFT JOIN 
                 app.wishlist w
-                ON m.tmdb_movie_id = w.tmdb_movie_id
+                ON m.movie_id = w.movie_id
                 AND w.user_id = :user_id
+            LEFT JOIN
+                app.user_rating r
+                ON m.movie_id = r.movie_id
+                AND r.user_id = :user_id
             WHERE
                 m.movie_vector <=> :embedding_vector <= 0.7
             ORDER BY
@@ -86,10 +92,11 @@ class MovieRepository:
         rows = result.fetchall()
         return [
             MovieSimple(
-                movie_id=str(row.tmdb_movie_id),
+                movie_id=str(row.movie_id),
                 movie_title=row.title,
                 poster_path=row.poster_path,
                 wishlisted=row.wishlisted,
+                watched=row.watched  # 궁합 추천에서는 실제 watched 상태 반환
             )
             for row in rows
         ]
@@ -110,7 +117,7 @@ class MovieRepository:
 
         query = text("""
             SELECT
-                m.tmdb_movie_id,
+                m.movie_id,
                 m.title,
                 m.poster_path,
                 COALESCE(w.user_id IS NOT NULL, FALSE) AS wishlisted,
@@ -119,11 +126,11 @@ class MovieRepository:
                 movies.movies m
             LEFT JOIN 
                 app.wishlist w
-                ON m.tmdb_movie_id = w.tmdb_movie_id
+                ON m.movie_id = w.movie_id
                 AND w.user_id = :user_id
             LEFT JOIN
                 app.user_rating r
-                ON m.tmdb_movie_id = r.tmdb_movie_id
+                ON m.movie_id = r.movie_id
                 AND r.user_id = :user_id
             WHERE
                 m.movie_vector <=> :embedding_vector <= 0.7
@@ -137,7 +144,7 @@ class MovieRepository:
         
         return [
             MovieRecommendation(
-                movieId=int(row.tmdb_movie_id),
+                movieId=int(row.movie_id),
                 title=row.title,
                 posterPath=row.poster_path or "",
                 wishlisted=row.wishlisted,
@@ -162,7 +169,7 @@ class MovieRepository:
         
         query = text("""
             SELECT 
-                m.tmdb_movie_id,
+                m.movie_id,
                 m.title,
                 m.poster_path,
                 COALESCE(w1.user_id IS NOT NULL, FALSE) AS wishlisted,
@@ -170,11 +177,11 @@ class MovieRepository:
             FROM
                 movies.movies m
             INNER JOIN
-                app.user_rating r1 ON m.tmdb_movie_id = r1.tmdb_movie_id AND r1.user_id = :user_id AND r1.rating >= :min_rating
+                app.user_rating r1 ON m.movie_id = r1.movie_id AND r1.user_id = :user_id AND r1.rating >= :min_rating
             INNER JOIN
-                app.user_rating r2 ON m.tmdb_movie_id = r2.tmdb_movie_id AND r2.user_id = :partner_user_id AND r2.rating >= :min_rating
+                app.user_rating r2 ON m.movie_id = r2.movie_id AND r2.user_id = :partner_user_id AND r2.rating >= :min_rating
             LEFT JOIN
-                app.wishlist w1 ON m.tmdb_movie_id = w1.tmdb_movie_id AND w1.user_id = :user_id
+                app.wishlist w1 ON m.movie_id = w1.movie_id AND w1.user_id = :user_id
             ORDER BY
                 (r1.rating + r2.rating) / 2 DESC
         """)
@@ -190,7 +197,7 @@ class MovieRepository:
             
             return [
                 MovieTogetherLiked(
-                    movieId=int(row.tmdb_movie_id),
+                    movieId=int(row.movie_id),
                     title=row.title,
                     posterPath=row.poster_path or "",
                     wishlisted=row.wishlisted,

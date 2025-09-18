@@ -94,7 +94,7 @@ class UserService:
         formatted_ratings_agg = self._format_user_rating_aggs(ratings_agg_data)
         return f"{formatted_ratings}\n{formatted_ratings_agg}"
     
-    async def _get_recommended_movies_together(self, user_id: str, partner_user_id: str) -> List[MovieRecommendation]:
+    async def _get_recommended_movies_together(self, user_id: int, partner_user_id: int) -> List[MovieRecommendation]:
         """
         두 사용자의 교집합을 통한 함께 볼 추천 영화를 반환합니다.
         6개 이상 2의 배수로 제한합니다.
@@ -145,19 +145,19 @@ class UserService:
         
         return movies[:max_even_count]
     
-    async def _get_together_liked_movies(self, user_id: str, partner_user_id: str) -> List[MovieTogetherLiked]:
+    async def _get_together_liked_movies(self, user_id: int, partner_user_id: int) -> List[MovieTogetherLiked]:
         """
         두 사용자가 모두 8점 이상으로 평가한 영화를 반환합니다.
         조건에 맞는 영화가 없으면 빈 리스트를 반환합니다.
         """
         try:
             # Repository에서 두 사용자가 모두 8점 이상으로 평가한 영화를 조회
-            return await self.movie_repo.get_together_liked_movies(int(user_id), int(partner_user_id), min_rating=8.0)
+            return await self.movie_repo.get_together_liked_movies(user_id, partner_user_id, min_rating=8.0)
         except Exception as e:
             logger.error(f"함께 본 영화 조회 중 오류 발생: {e}", exc_info=True)
             return []
     
-    async def _get_user_embedding(self, user_id: str) -> np.ndarray:
+    async def _get_user_embedding(self, user_id: int) -> np.ndarray:
         """
         사용자의 임베딩을 생성합니다.
         """

@@ -41,7 +41,7 @@ class AppUserProfile(Base):
 
     # ERD: user_id는 AppUserAccount의 user_id를 참조
     user_id: Mapped[BigInteger] = mapped_column(
-        ForeignKey('app.user_account.user_id'), BigInteger, primary_key=True
+        BigInteger, ForeignKey('app.user_account.user_id'), primary_key=True
     )
     onboarding_type: Mapped[str] = mapped_column(Text) # ERD: text
     onboarding_profile_url: Mapped[str] = mapped_column(Text) # ERD: text
@@ -61,11 +61,11 @@ class AppUserGenre(Base):
 
     # ERD: user_id는 AppUserAccount의 user_id를 참조
     user_id: Mapped[BigInteger] = mapped_column(
-        ForeignKey('app.user_account.user_id'), BigInteger, primary_key=True
+        BigInteger, ForeignKey('app.user_account.user_id'), primary_key=True
     )
     # ERD: tmdb_genre_id는 movies.genres의 tmdb_genre_id를 참조
     tmdb_genre_id: Mapped[int] = mapped_column(
-        ForeignKey('movies.genres.tmdb_genre_id'), Integer, primary_key=True
+        Integer, ForeignKey('movies.genres.tmdb_genre_id'), primary_key=True
     ) 
     trait_code: Mapped[str] = mapped_column(String(20)) # ERD: varchar
     score: Mapped[Numeric] = mapped_column(Numeric(4, 3)) # ERD: numeric(4,3)
@@ -82,11 +82,11 @@ class AppUserRating(Base):
 
     # ERD: user_id는 AppUserAccount의 user_id를 참조
     user_id: Mapped[BigInteger] = mapped_column(
-        ForeignKey('app.user_account.user_id'), BigInteger, primary_key=True
+        BigInteger, ForeignKey('app.user_account.user_id'), primary_key=True
     )
     # ERD: movie_id는 movies.movies의 movie_id를 참조
     movie_id: Mapped[BigInteger] = mapped_column( # ERD: movie_id
-        ForeignKey('movies.movies.movie_id'), BigInteger, primary_key=True
+        BigInteger, ForeignKey('movies.movies.movie_id'), primary_key=True
     )
     rating: Mapped[int] = mapped_column(SmallInteger) # ERD: smallint -> SmallInteger
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False) # ERD: timestamptz
@@ -104,11 +104,11 @@ class AppWishlist(Base):
 
     # ERD: user_id는 AppUserAccount의 user_id를 참조
     user_id: Mapped[BigInteger] = mapped_column(
-        ForeignKey('app.user_account.user_id'), BigInteger, primary_key=True
+        BigInteger, ForeignKey('app.user_account.user_id'), primary_key=True
     )
     # ERD: movie_id는 movies.movies의 movie_id를 참조
     movie_id: Mapped[BigInteger] = mapped_column( # ERD: movie_id
-        ForeignKey('movies.movies.movie_id'), BigInteger, primary_key=True
+        BigInteger, ForeignKey('movies.movies.movie_id'), primary_key=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False) # ERD: timestamptz
 

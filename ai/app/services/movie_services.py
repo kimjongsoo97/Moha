@@ -107,8 +107,9 @@ class MovieService:
                     movie_id=movie.movie_id,
                     movie_title=movie.movie_title,
                     poster_path=movie.poster_path,
-                    wishlisted=movie.wishlisted)
-                                  )
+                    wishlisted=movie.wishlisted,
+                    watched=movie.watched
+                ))
 
             return MovieRecommendResponse(movie_list=movie_list,
                                           comment=llm_comment)

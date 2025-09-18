@@ -73,11 +73,11 @@ class MoviesMovieGenre(Base):
     
     # ERD: movie_id가 FK
     movie_id: Mapped[BigInteger] = mapped_column(
-        ForeignKey('movies.movies.movie_id'), BigInteger, primary_key=True
+        BigInteger, ForeignKey('movies.movies.movie_id'), primary_key=True
     )
     # ERD: genre_id가 FK
     genre_id: Mapped[int] = mapped_column(
-        ForeignKey('movies.genres.genre_id'), Integer, primary_key=True
+        Integer, ForeignKey('movies.genres.genre_id'), primary_key=True
     )
     
     # Relationship

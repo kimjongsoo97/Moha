@@ -30,7 +30,7 @@ class UserRating(BaseModel):
     """
     사용자의 평점 및 영화 정보 스키마
     """
-    user_id: str = Field(..., alias="userId")
+    user_id: int = Field(..., alias="userId")
     tmdb_movie_id: int = Field(..., alias="tmdbMovieId")
     rating: int
 
