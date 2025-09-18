@@ -27,7 +27,7 @@ public class RecommendationEngineClient {
     }
 
     public UserInfoResponse reanalyzeUserProfile(Long userId) {
-        String url = baseUrl() + "/v1/user/info";
+        String url = baseUrl() + "/v1/users/info";
         UserInfoRequest payload = UserInfoRequest.builder().userId(userId).build();
 
         HttpHeaders headers = new HttpHeaders();
