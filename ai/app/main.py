@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.apis.v1 import movie_routers, user_routers
-from app.core.config import API_V1_STR, LOG_LEVEL
+from app.core.config import API_V1_STR, LOG_LEVEL, SPRING_URL
 from logging.handlers import RotatingFileHandler
 import logging
 import uvicorn
@@ -55,7 +55,8 @@ app = FastAPI(title="MohaCinema API")
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:8080",
+                    SPRING_URL],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
