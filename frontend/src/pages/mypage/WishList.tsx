@@ -158,7 +158,7 @@ const handleWishlistToggle = async (movieId: string) => {
             onClick={() => setActiveTab('ratings')}
           >
             이전 평가 영화 
-            <i className="ri-sticky-note-line text-lg"></i>
+            <i className="ri-user-star-line text-lg"></i>
           </button>
         </div>
         <FilterBar 

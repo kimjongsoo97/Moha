@@ -120,7 +120,7 @@ export default function SignupForm() {
             text={isLoading ? "가입 중..." : "가입하기"}
             disabled={isLoading}
             variant="primary"
-            className="py-4"
+            className="w-full py-4"
           />
         </div>
       </form>
