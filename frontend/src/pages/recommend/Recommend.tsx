@@ -3,21 +3,43 @@ import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import recommendMoha from "../../assets/추천모하.png";
 import Button from "../../components/common/Button";
+import { getLevel, postComment } from "@/apis/recommandationApi";
 
 export default function Recommend() {
   const navigate = useNavigate();
   const [inputValue, setInputValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleRecommendation = () => {
-    navigate("/recommend/result");
-  };
+// Recommend.tsx
+const handleRecommendation = async () => {
+  try {
+    const res = await getLevel();
+    const level = res.data.data?.level;
+
+    if (level === 1) {
+      // 레벨 1 → 그냥 이동
+      navigate("/recommend/result");
+    } else if (level >= 2) {
+      // 레벨 2 이상 → comment 값 같이 넘기기
+      navigate("/recommend/result", {
+        state: { comment: inputValue }, 
+      });
+    } else {
+      alert("유효하지 않은 레벨입니다.");
+    }
+  } catch (err) {
+    console.error("추천 처리 중 에러:", err);
+    alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
+  }
+};
+
 
   const charCount = inputValue.length;
   const isOverLimit = charCount > 100;
 
   // textarea 내용 변경 시 높이 자동 조정
   useEffect(() => {
+    
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto"; // 초기화
