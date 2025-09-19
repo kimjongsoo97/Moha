@@ -1,13 +1,13 @@
 // frontend/src/components/section/QuestionSection.tsx
-import QuestionMoha1 from '../../assets/test-questions/질문모하1.png';
-import QuestionMoha2 from '../../assets/test-questions/질문모하2.png';
-import QuestionMoha3 from '../../assets/test-questions/질문모하3.png';
-import QuestionMoha4 from '../../assets/test-questions/질문모하4.png';
-import QuestionMoha5 from '../../assets/test-questions/질문모하5.png';
-import QuestionMoha6 from '../../assets/test-questions/질문모하6.png';
-import QuestionMoha7 from '../../assets/test-questions/질문모하7.png';
-import QuestionMoha8 from '../../assets/test-questions/질문모하8.png';
-import QuestionMoha9 from '../../assets/test-questions/질문모하9.png';
+import QuestionMoha1 from "../../assets/test-questions/질문모하1.png";
+import QuestionMoha2 from "../../assets/test-questions/질문모하2.png";
+import QuestionMoha3 from "../../assets/test-questions/질문모하3.png";
+import QuestionMoha4 from "../../assets/test-questions/질문모하4.png";
+import QuestionMoha5 from "../../assets/test-questions/질문모하5.png";
+import QuestionMoha6 from "../../assets/test-questions/질문모하6.png";
+import QuestionMoha7 from "../../assets/test-questions/질문모하7.png";
+import QuestionMoha8 from "../../assets/test-questions/질문모하8.png";
+import QuestionMoha9 from "../../assets/test-questions/질문모하9.png";
 
 const questionImages = [
   QuestionMoha1,
@@ -47,7 +47,7 @@ interface QuestionSectionProps {
 export default function QuestionSection({
   question,
   questionIndex,
-  className = '',
+  className = "",
 }: QuestionSectionProps) {
   const characterImage = questionImages[questionIndex] || questionImages[0];
 
@@ -55,7 +55,11 @@ export default function QuestionSection({
     <div className={`flex flex-col items-center ${className}`}>
       {/* 말풍선 */}
       <div className="relative mb-8 w-[90%] sm:w-[70%] max-w-xl">
-        <div className="bg-question text-gray-900 rounded-2xl px-4 sm:px-6 py-3 sm:py-4 shadow-lg text-center">
+        <div
+          className="flex items-center justify-center bg-question h-[120px] 
+                text-gray-900 rounded-2xl px-4 sm:px-6 py-3 sm:py-4 
+                shadow-lg text-center"
+        >
           <h2 className="text-base sm:text-lg md:text-xl leading-relaxed">
             {question}
           </h2>

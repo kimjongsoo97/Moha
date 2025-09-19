@@ -36,7 +36,7 @@ export default function BottomNavigation({ currentPath, onNavigate }: BottomNavi
     // <div className="fixed bottom-0 left-0 right-0 bg-navbar shadow-[0_-2px_8px_rgba(0,0,0,0.1)] z-50">
  
     <div className="fixed bottom-0 left-0 right-0 bg-navbar border-t border-gray-200 z-50">
-      <div className="max-w-4xl mx-auto flex justify-around items-center py-2">
+      <div className="max-w-4xl mx-auto flex justify-around items-center py-2 max-w-lg">
         {navigationItems.map((item) => (
           <button
             key={item.id}
