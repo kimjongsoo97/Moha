@@ -59,6 +59,7 @@ public class OnboardingService {
         }
 
         userProfileRepository.save(profile);
+        userProfileRepository.promoteLevelToOneIfZero(user.getUserId());
     }
 
     private Map<String, Boolean> toTrueMap(List<String> list) {

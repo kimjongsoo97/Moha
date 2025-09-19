@@ -76,6 +76,10 @@ public class UserService {
         }
 
         Map<String, Boolean> tags = toTrueMap(req.getHashtag());
+        boolean onboarding = (req.getOnboardingType() != null && !req.getOnboardingType().isBlank())
+                || (req.getProfileUrl() != null && !req.getProfileUrl().isBlank())
+                || (req.getOneLiner() != null && !req.getOneLiner().isBlank())
+                || (req.getHashtag() != null && !req.getHashtag().isEmpty());
 
         UserProfile profile = UserProfile.builder()
                 .user(user) // @MapsId: PK=FK 자동 세팅
@@ -86,6 +90,10 @@ public class UserService {
                 .build();
 
         userProfileRepository.save(profile);
+
+        if (onboarding) {
+            userProfileRepository.promoteLevelToOneIfZero(user.getUserId());
+        }
 
     }
 
