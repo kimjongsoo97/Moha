@@ -2,6 +2,7 @@ import api from '@/apis'
 
 const BASE_URL='/v1/ratings'
 
+//별점 정보 저장
 export async function postRatings(moiveId:number,rating:number){
     return api.post(`${BASE_URL}/${moiveId}`,{rating})
 }
