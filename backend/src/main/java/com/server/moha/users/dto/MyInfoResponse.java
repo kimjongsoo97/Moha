@@ -13,6 +13,7 @@ public class MyInfoResponse {
 
     private String email;
     private String nickname;
+    private String profileUrl;
     private Map<String, Boolean> hashtags;
     private boolean showMyRating;
 
