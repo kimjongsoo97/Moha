@@ -5,10 +5,12 @@ from app.core.dependencies import get_movie_service
 from app.services.movie_services import MovieService
 from app.schemas.movie_schemas import MovieRecommendResponse
 from app.schemas.user_schemas import UserRecommendMovieRequest
+from app.utils.logging_decorators import api_logger
 
 router = APIRouter()
 
 @router.post("/reco/me", response_model=MovieRecommendResponse)
+@api_logger("movie_recommend", log_args=True)
 async def get_recommend_movies(
     request: UserRecommendMovieRequest,
     movie_service: MovieService = Depends(get_movie_service)
