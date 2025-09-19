@@ -39,3 +39,6 @@ EMBEDDING_MODEL_NAME = os.getenv('EMBEDDING_MODEL_NAME')
 
 # SPRING URL
 SPRING_URL = os.getenv("SPRING_URL")
+
+# IMG_PREFIX
+IMG_PREFIX = "https://image.tmdb.org/t/p/original"

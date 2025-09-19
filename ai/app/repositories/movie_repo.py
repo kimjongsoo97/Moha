@@ -144,9 +144,9 @@ class MovieRepository:
         
         return [
             MovieRecommendation(
-                movieId=int(row.movie_id),
+                movie_id=int(row.movie_id),
                 title=row.title,
-                posterPath=row.poster_path or "",
+                poster_path=row.poster_path or "",
                 wishlisted=row.wishlisted,
                 watched=row.watched
             )
@@ -197,9 +197,9 @@ class MovieRepository:
             
             return [
                 MovieTogetherLiked(
-                    movieId=int(row.movie_id),
+                    movie_id=int(row.movie_id),
                     title=row.title,
-                    posterPath=row.poster_path or "",
+                    poster_path=row.poster_path or "",
                     wishlisted=row.wishlisted,
                     watched=row.watched
                 )
