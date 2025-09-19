@@ -159,14 +159,18 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // profile이 없으면 {}로 반환
-        Map<String, Boolean> hashtags = userProfileRepository.findById(userId)
-                .map(UserProfile::getHashtags)
-                .orElse(Collections.emptyMap());
+        UserProfile profile = userProfileRepository.findById(userId).orElse(null);
+
+        Map<String, Boolean> hashtags = (profile != null && profile.getHashtags() != null)
+                ? profile.getHashtags()
+                : Collections.emptyMap();
+
+        String profileUrl = (profile != null) ? profile.getOnboardingProfileUrl() : null;
 
         return MyInfoResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
+                .profileUrl(profileUrl)              // 조회 전용
                 .hashtags(hashtags)
                 .showMyRating(user.getShowMyRating())
                 .build();
@@ -178,7 +182,6 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // 1) 닉네임
         if (req.getNickname() != null) {
             String trimmed = req.getNickname().trim();
             if (trimmed.isEmpty()) throw new CustomException(ErrorCode.NICKNAME_EMPTY);
@@ -187,39 +190,40 @@ public class UserService {
             user.setNickname(trimmed);
         }
 
-        // 2) 공개 여부
         if (req.getShowMyRating() != null) {
             user.setShowMyRating(req.getShowMyRating());
         }
 
-        // 3) 해시태그 (전체 교체)
-        if (req.getHashtags() != null) {
-            UserProfile profile = userProfileRepository.findById(userId)
-                    .orElseGet(() -> UserProfile.builder()
-                            .userId(userId)
-                            .user(user)
-                            .hashtags(new HashMap<>())
-                            .build());
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseGet(() -> UserProfile.builder()
+                        .userId(userId)
+                        .user(user)
+                        .hashtags(new HashMap<>())
+                        .build());
 
-            // 프론트가 준 스냅샷 그대로 덮어쓰기
+        if (req.getHashtags() != null) {
             profile.setHashtags(new HashMap<>(req.getHashtags()));
-            userProfileRepository.save(profile);
         }
 
+        // ✔ 각각 자기 저장소로 저장
         userRepository.save(user);
+        userProfileRepository.save(profile);
 
-        // 최신 스냅샷 응답
-        Map<String, Boolean> hashtags = userProfileRepository.findById(userId)
-                .map(UserProfile::getHashtags)
-                .orElse(Collections.emptyMap());
+        Map<String, Boolean> hashtags = profile.getHashtags() != null
+                ? profile.getHashtags()
+                : Collections.emptyMap();
+        String profileUrl = profile.getOnboardingProfileUrl();
 
         return MyInfoResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
+                .profileUrl(profileUrl) // 조회 전용
                 .hashtags(hashtags)
                 .showMyRating(user.getShowMyRating())
                 .build();
     }
+
+
 
     // 비밀번호 변경
     @Transactional
