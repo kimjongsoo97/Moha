@@ -9,6 +9,10 @@ from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatin
 from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
 from app.constants.genres import GENRES_MAP
 from app.core.config import GMS_HEADER, GMS_API_URL
+from app.services.utils.formatting import (
+    format_user_ratings, format_user_rating_aggs, format_recommended_movies, 
+    format_together_liked_movies, format_user_profile, format_user_ratings_distribution
+)
 from typing import List, Dict
 import logging
 import numpy as np
@@ -90,8 +94,8 @@ class UserService:
         """
         사용자 평점 데이터를 임베딩용 텍스트로 포맷팅합니다.
         """
-        formatted_ratings = self._format_user_ratings(ratings_data)
-        formatted_ratings_agg = self._format_user_rating_aggs(ratings_agg_data)
+        formatted_ratings = format_user_ratings(ratings_data)
+        formatted_ratings_agg = format_user_rating_aggs(ratings_agg_data)
         return f"{formatted_ratings}\n{formatted_ratings_agg}"
     
     async def _get_recommended_movies_together(self, user_id: int, partner_user_id: int) -> List[MovieRecommendation]:
@@ -174,8 +178,8 @@ class UserService:
         GPT를 통해 궁합 기반 추천 이유를 생성합니다.
         """
         # 추천 영화 포맷팅
-        recommended_movies_text = self._format_recommended_movies(recommended_movies)
-        together_liked_text = self._format_together_liked_movies(together_liked_movies)
+        recommended_movies_text = format_recommended_movies(recommended_movies)
+        together_liked_text = format_together_liked_movies(together_liked_movies)
         
         user_prompt = MATCHING_COMMENT_PROMPT_TEMPLATE.format(
             user_text=user_text,
@@ -225,56 +229,6 @@ class UserService:
         
         return llm_data.get("comment", "추천 이유를 불러올 수 없습니다")
     
-    def _format_recommended_movies(self, movies: List[MovieRecommendation]) -> str:
-        """
-        추천 영화 목록을 텍스트로 포맷팅합니다.
-        """
-        if not movies:
-            return "추천 영화가 없습니다."
-        
-        formatted_movies = []
-        for movie in movies:
-            formatted_movies.append(f"영화 ID: {movie.movie_id}, 제목: {movie.title}")
-        return "추천 영화 목록:\n" + "\n".join(formatted_movies)
-    
-    def _format_together_liked_movies(self, movies: List[MovieTogetherLiked]) -> str:
-        """
-        함께 본 영화 목록을 텍스트로 포맷팅합니다.
-        """
-        if not movies:
-            return "함께 본 영화가 없습니다."
-        
-        formatted_movies = []
-        for movie in movies:
-            formatted_movies.append(f"영화 ID: {movie.movie_id}, 제목: {movie.title}")
-        return "함께 본 영화 목록:\n" + "\n".join(formatted_movies)
-    
-    # TODO : 실제 텍스트 임베딩을 할 속성으로 변경해야합니다. Schema랑 Repo도 맞춰서 수정 예정
-    def _format_user_ratings(self, ratings_data: List[UserRating]) -> str:
-        """
-        사용자 평점 데이터를 텍스트로 포매팅합니다.
-        """
-        
-        formatted_ratings = []
-        for rating_info in ratings_data:
-            movie_id = rating_info.tmdb_movie_id
-            rating_score = rating_info.rating
-            formatted_ratings.append(f"영화 ID: {movie_id}, 평점: {rating_score}")
-            
-        return "사용자 평점 데이터:\n" + "\n".join(formatted_ratings)
-    
-    def _format_user_rating_aggs(self, ratings_agg_data: List[UserRatingAgg]) -> str:
-        """
-        사용자 장르별 평점 통계 데이터를 텍스트로 포매팅합니다.
-        """
-        
-        formatted_aggs = []
-        for agg_info in ratings_agg_data:
-            genre_name = agg_info.genre_name
-            avg_rating = agg_info.avg_rating
-            formatted_aggs.append(f"장르: {genre_name}, 평균 평점: {avg_rating:.1f}")
-            
-        return "사용자 장르별 평점 통계:\n" + "\n".join(formatted_aggs)
     
     # TODO : 서비스 로직에 따라서 사용할 수 있어서, 남겨둠
     def _combine_embeddings(self, embedding1: np.ndarray, embedding2: np.ndarray) -> np.ndarray:
@@ -303,19 +257,19 @@ class UserService:
         # 1. 사용자 프로필 정보를 조회합니다.
         user_id = request.user_id
         user_profile = await self.user_repo.get_user_profile(user_id)
-        user_profile_formatted = self._format_user_profile(user_profile)
+        user_profile_formatted = format_user_profile(user_profile)
 
         # 2. 사용자 레이팅 정보를 조회합니다.
         user_ratings = await self.user_repo.get_user_ratings(user_id)
-        user_ratings_formatted = self._format_user_ratings(user_ratings)
+        user_ratings_formatted = format_user_ratings(user_ratings)
             
         # 3. 사용자 장르 별 선호도 정보를 조회합니다. (장르 매핑 전 데이터를 그대로 전송송)
         user_rating_genre_aggs = await self.user_repo.get_user_ratings_by_genre(user_id)
-        user_rating_genre_aggs_formatted = self._format_user_rating_aggs(user_rating_genre_aggs)
+        user_rating_genre_aggs_formatted = format_user_rating_aggs(user_rating_genre_aggs)
         
         # 4. 사용자 레이팅 분포 정보를 조회합니다.
         user_rating_distributions = await self.user_repo.get_user_ratings_distribution(user_id)
-        user_rating_distributions_formatted = self._format_user_ratings_distribution(user_rating_distributions)
+        user_rating_distributions_formatted = format_user_ratings_distribution(user_rating_distributions)
         
         # 5. GMS API를 활용하여 사용자 프로필 정보를 생성합니다.
         user_prompt = PROFILE_COMMENT_PROMPT_TEMPLATE.format(
@@ -378,29 +332,6 @@ class UserService:
     # ================================ #
     #  Helper Methods                  #
     # ================================ #
-    def _format_user_profile(self, user_profile: UserProfile) -> str:
-        """
-        사용자 프로필 정보를 텍스트로 포맷팅합니다.
-        """
-        user_profile_formatted = []
-        user_profile_formatted.append(f"온보딩 타입: {user_profile.onboarding_type}\n")
-        user_profile_formatted.append(f"한줄 소개: {user_profile.one_liner}\n")
-        hashtags_json = json.dumps(user_profile.hashtags or {}, ensure_ascii=False, sort_keys=True)
-        user_profile_formatted.append(f"해시태그(JSON): {hashtags_json}\n")
-        user_profile_formatted = "\n".join(user_profile_formatted)
-        return f"사용자 프로필 정보:\n{user_profile_formatted}"
-      
-    def _format_user_ratings_distribution(self, rating_distribution: UserRatingDistribution) -> str:
-        """
-        사용자 레이팅 분포를 텍스트로 포맷팅합니다.
-        """
-        rating_distribution_formatted = []
-        for rating_info in rating_distribution:
-            rating = rating_info.rating
-            count = rating_info.count
-            rating_distribution_formatted.append(f"레이팅: {rating}, 개수: {count}")
-        rating_distribution_formatted = "\n".join(rating_distribution_formatted)
-        return f"사용자 레이팅 분포:\n{rating_distribution_formatted}"
     
     def _genre_mapping_scoring(self, user_rating_genre_aggs: List[UserRatingAgg]):
         """

@@ -1,11 +1,9 @@
 # ai/app/repositories/user_repo.py
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from app.models.user_models import AppUserRating
+from sqlalchemy import text
 from app.schemas.user_schemas import UserRating, UserRatingAgg, UserProfile, UserRatingDistribution
 from typing import List
-from sqlalchemy import text
 import logging
 
 logger = logging.getLogger(__name__)
@@ -28,25 +26,43 @@ class UserRepository:
             List[UserRating]: 평점 및 영화 정보 리스트
         """ 
         logger.info(f"[repo] get_user_ratings start user_id={user_id}, limit={limit}")
-        query = (
-            select(AppUserRating)
-            .where(AppUserRating.user_id == user_id)
-            .order_by(AppUserRating.created_at.desc())
-            .limit(limit)
-        )
+        
+        query = text("""
+            SELECT 
+                ur.user_id,
+                ur.movie_id,
+                ur.rating,
+                m.title,
+                COALESCE(
+                    ARRAY_AGG(g.genre_name) FILTER (WHERE g.genre_name IS NOT NULL), 
+                    ARRAY[]::text[]
+                ) as genres
+            FROM app.user_rating ur
+            JOIN movies.movies m ON ur.movie_id = m.movie_id
+            LEFT JOIN movies.movie_genres mg ON m.movie_id = mg.movie_id
+            LEFT JOIN movies.genres g ON mg.genre_id = g.genre_id
+            WHERE ur.user_id = :user_id
+            GROUP BY ur.user_id, ur.movie_id, ur.rating, m.title, ur.created_at
+            ORDER BY ur.created_at DESC
+            LIMIT :limit
+        """)
+        
         try:
-            result = await self.db.execute(query)
-            entities = result.scalars().all()
-            logger.info(f"[repo] get_user_ratings fetched count={len(entities)}")
-            if entities:
-                logger.debug(f"[repo] get_user_ratings sample movie_id={[e.movie_id for e in entities[:3]]}")
+            result = await self.db.execute(query, {"user_id": user_id, "limit": limit})
+            rows = result.fetchall()
+            logger.info(f"[repo] get_user_ratings fetched count={len(rows)}")
+            if rows:
+                logger.debug(f"[repo] get_user_ratings sample movie_id={[row.movie_id for row in rows[:3]]}")
+            
             return [
                 UserRating(
-                    user_id=entity.user_id,
-                    tmdb_movie_id=entity.movie_id,
-                    rating=entity.rating
+                    user_id=row.user_id,
+                    tmdb_movie_id=row.movie_id,
+                    rating=row.rating,
+                    movie_title=row.title,
+                    genres=row.genres if row.genres else []
                 )
-                for entity in entities
+                for row in rows
             ]
         except Exception as e:
             logger.error(f"[repo] get_user_ratings failed user_id={user_id}: {e}", exc_info=True)
