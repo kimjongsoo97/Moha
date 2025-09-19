@@ -39,7 +39,8 @@ public class MovieController {
 
     //detail 페이지
     @GetMapping("/detail/{movieId}")
-    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@PathVariable Long movieId,@AuthenticationPrincipal AuthPrincipal me) {
+    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@PathVariable Long movieId,
+                                                          @AuthenticationPrincipal AuthPrincipal me) {
         Long userId = (me != null) ? me.getUserId() : null;
 
         MovieDetailDTO detail =  (userId != null)
@@ -80,12 +81,12 @@ public class MovieController {
             @RequestParam("keyword") String searchTerm,
             @RequestParam(defaultValue = "0") int page) {
 
-        log.info("Movie search request - term: '{}', page: {}", searchTerm, page);
+//        log.info("Movie search request - term: '{}', page: {}", searchTerm, page);
 
         Page<SearchResultDTO> results = movieService.searchMovies(searchTerm, page);
 
-        log.info("Search completed - term: '{}', found: {} movies",
-                searchTerm, results.getTotalElements());
+//        log.info("Search completed - term: '{}', found: {} movies",
+//                searchTerm, results.getTotalElements());
 
         return ApiResponseDTO.success(results);
     }
