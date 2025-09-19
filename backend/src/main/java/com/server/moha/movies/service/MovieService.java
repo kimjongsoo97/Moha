@@ -363,34 +363,47 @@ public class MovieService {
     /**
      * Object[] 한 행을 SearchResultDTO로 매핑
      */
-    // 검색 결과 매핑
     private SearchResultDTO mapToSearchResultDTO(Object[] row) {
         try {
+            // release_date 처리 (row[4])
             LocalDate releaseDate = null;
-            if (row[5] != null) {
-                if (row[5] instanceof java.sql.Date sqlDate) {
+            if (row[4] != null) {
+                if (row[4] instanceof java.sql.Date sqlDate) {
                     releaseDate = sqlDate.toLocalDate();
-                } else if (row[5] instanceof LocalDate ld) {
+                } else if (row[4] instanceof LocalDate ld) {
                     releaseDate = ld;
                 }
             }
 
+            // origin_country (Postgres text[] → String[])
+            String[] countries = new String[0];
+            if (row[5] != null) {
+                if (row[5] instanceof java.sql.Array sqlArray) {
+                    countries = (String[]) sqlArray.getArray();
+                } else if (row[5] instanceof String[]) {
+                    countries = (String[]) row[5];
+                } else if (row[5] instanceof String s) {
+                    // 혹시 단일 문자열로 내려오는 경우
+                    countries = new String[]{s};
+                }
+            }
+
+            // genres (STRING_AGG 결과는 단일 문자열)
             String[] genres = new String[0];
-            if (row[8] != null) {
-                genres = ((String) row[8]).split(",");
-                genres = Arrays.stream(genres)
+            if (row[7] != null) {
+                genres = Arrays.stream(((String) row[7]).split(","))
                         .map(String::trim)
                         .filter(s -> !s.isEmpty())
                         .toArray(String[]::new);
             }
 
             return new SearchResultDTO(
-                    ((Number) row[0]).longValue(),   // movieId (PK)
-                    (String) row[1],                 // title
-                    (String) row[2],                 // original_title
-                    (Boolean) row[3],                // adult
+                    ((Number) row[0]).longValue(), // movieId
+                    (String) row[1],               // title
+                    (String) row[2],               // original_title
+                    (Boolean) row[3],              // adult
                     releaseDate,
-                    (String[]) row[5],               // countries
+                    countries,
                     imageUrlService.poster((String) row[6]),
                     genres
             );
@@ -400,10 +413,11 @@ public class MovieService {
         }
     }
 
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
