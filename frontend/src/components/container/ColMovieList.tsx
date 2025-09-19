@@ -16,7 +16,6 @@ interface ColMovieListProps {
   wishlistedMovies: Set<string>;
   movieRatings: Record<string, number>;
   onWishlistToggle: (movieId: string) => void;
-  onRatingChange: (movieId: string, rating: number) => void;
   onMovieClick: (movieId: string) => void;
 }
 
@@ -25,7 +24,6 @@ export default function ColMovieList({
   wishlistedMovies,
   movieRatings,
   onWishlistToggle,
-  onRatingChange,
   onMovieClick,
 }: ColMovieListProps) {
   const navigate = useNavigate();
@@ -45,7 +43,6 @@ export default function ColMovieList({
               rating={movieRatings[movie.id] || movie.rating}
               isWishlisted={wishlistedMovies.has(movie.id)}
               onWishlistToggle={onWishlistToggle}
-              onRatingChange={onRatingChange}
               onClick={() => onMovieClick(movie.id)}
             />
           ))}

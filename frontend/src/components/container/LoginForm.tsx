@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Button from "../common/Button";
 import Input from "../common/Input";
 import { login, redirectToGoogleLogin } from "@/apis/authApi";
-import mohaLogo from '../../assets/mohaLogo.png'
-import { useUserStore } from '../../stores/userStore'
+import mohaLogo from "../../assets/mohaLogo.png";
+import { useUserStore } from "../../stores/userStore";
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -42,7 +42,7 @@ export default function LoginForm() {
   // };
 
   //개발환경
-    const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading) return;
 
@@ -58,10 +58,33 @@ export default function LoginForm() {
 
       console.log("✅ 로그인 응답 전체:", res);
       console.log("✅ 응답 데이터:", res.data);
+
+      //  개발환경용
+
+      const token = res?.data?.data?.token;
+      const expiresIn = res?.data?.expiresIn ?? 3600;
+      if (token) {
+        console.log("✅ 추출된 토큰:", token);
+        console.log("✅ 만료 시간(초):", expiresIn);
+        if (token) {
+          document.cookie = `AT=${token}; path=/;`;
+          localStorage.setItem("AT", token); // ✅ axios 인터셉터가 여기서 읽음
+        }
+        const expireDate = new Date();
+        expireDate.setSeconds(expireDate.getSeconds() + expiresIn);
+        console.log("✅ 계산된 만료 시각:", expireDate.toUTCString());
+
+        // 쿠키 세팅
+        document.cookie = `AT=${token}; path=/; expires=${expireDate.toUTCString()}`;
+        console.log("✅ 세팅 직후 document.cookie:", document.cookie);
+      } else {
+        console.warn("⚠️ 응답에 token 없음!");
+      }
+
       setLogin({
-          nickname: res.data.data.userInfo.nickname,
-          provider: res.data.data.userInfo.type,
-        });
+        nickname: res.data.data.userInfo.nickname,
+        provider: res.data.data.userInfo.type,
+      });
 
       alert("로그인이 완료되었습니다!");
       navigate("/");
@@ -85,87 +108,81 @@ export default function LoginForm() {
     <div className="max-w-md mx-auto mb-8 px-6 py-12">
       {/* 로고 */}
       <div className="flex justify-center mb-12 py-12">
-        <img
-          src={mohaLogo}
-          alt="로그인 페이지"
-          className="w-48"
-        />
+        <img src={mohaLogo} alt="로그인 페이지" className="w-48" />
       </div>
 
       {/* 로그인 폼 */}
       <form onSubmit={handleLogin} className="space-y-4">
-        <div className="space-y-4 mb-20"> 
-        {/* 이메일 입력 */}
-        <Input
-          type="email"
-          name="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="이메일"
-          required
-          disabled={isLoading}
-        />
+        <div className="space-y-4 mb-20">
+          {/* 이메일 입력 */}
+          <Input
+            type="email"
+            name="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="이메일"
+            required
+            disabled={isLoading}
+          />
 
-        {/* 비밀번호 입력 */}
-        <Input
-          type="password"
-          name="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="비밀번호"
-          required
-          disabled={isLoading}
-        />
+          {/* 비밀번호 입력 */}
+          <Input
+            type="password"
+            name="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="비밀번호"
+            required
+            disabled={isLoading}
+          />
         </div>
 
-      
+        {/* 소셜 로그인 버튼들 */}
+        <div className="space-y-6 ">
+          {/* 로그인 버튼 */}
+          <Button
+            type="submit"
+            text={isLoading ? "로그인 중..." : "로그인"}
+            variant="primary"
+            className="w-full font-bold py-4 px-6 rounded-full"
+            disabled={isLoading}
+          />
 
-      {/* 소셜 로그인 버튼들 */}
-      <div className="space-y-6 ">
-        {/* 로그인 버튼 */}
-        <Button
-          type="submit"
-          text={isLoading ? "로그인 중..." : "로그인"}
-          variant="primary"
-          className="w-full font-bold py-4 px-6 rounded-full"
-          disabled={isLoading}
-        />
+          <Button
+            onClick={handleGoogleLogin}
+            text="Google 로그인"
+            variant="secondary"
+            className="w-full font-bold py-4 px-6 rounded-full"
+          />
 
-        <Button
-          onClick={handleGoogleLogin}
-          text="Google 로그인"
-          variant="secondary"
-          className="w-full font-bold py-4 px-6 rounded-full"
-        />
-
-        <Button
-          onClick={handleSignUp}
-          text="회원가입"
-          variant="secondary"
-          className="w-full font-bold py-4 px-6 rounded-full"
-        />
-      </div>
-
-      {/* 추가 링크들 */}
-      <div className="text-center space-y-3">
-        <button
-          onClick={() => alert("비밀번호 찾기 기능을 준비 중입니다.")}
-          className="text-gray-600 hover:text-gray-800 text-sm cursor-pointer"
-        >
-          비밀번호를 잊으셨나요?
-        </button>
-        <div className="text-gray-500 text-xs">
-          <p>
-            계정이 없으신가요?
-            <button
-              onClick={handleSignUp}
-              className="text-blue-600 hover:text-blue-800 ml-1 cursor-pointer"
-            >
-              회원가입하기
-            </button>
-          </p>
+          <Button
+            onClick={handleSignUp}
+            text="회원가입"
+            variant="secondary"
+            className="w-full font-bold py-4 px-6 rounded-full"
+          />
         </div>
-      </div>
+
+        {/* 추가 링크들 */}
+        <div className="text-center space-y-3">
+          <button
+            onClick={() => alert("비밀번호 찾기 기능을 준비 중입니다.")}
+            className="text-gray-600 hover:text-gray-800 text-sm cursor-pointer"
+          >
+            비밀번호를 잊으셨나요?
+          </button>
+          <div className="text-gray-500 text-xs">
+            <p>
+              계정이 없으신가요?
+              <button
+                onClick={handleSignUp}
+                className="text-blue-600 hover:text-blue-800 ml-1 cursor-pointer"
+              >
+                회원가입하기
+              </button>
+            </p>
+          </div>
+        </div>
       </form>
     </div>
   );

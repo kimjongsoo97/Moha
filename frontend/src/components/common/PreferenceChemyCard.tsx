@@ -75,7 +75,7 @@ export default function PreferenceChemyCard({
           <h3 className={`font-bold ${textColor} text-lg`}>
             {personalityName}
           </h3>
-          <p className='text-custom-darkgray text-sm'z>{description}</p>
+          <p className='text-custom-darkgray text-sm'>{description}</p>
         </div>
       </div>
     </div>

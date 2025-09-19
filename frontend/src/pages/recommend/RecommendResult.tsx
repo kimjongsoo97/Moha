@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
-import recommendResultMoha from "../../assets/추천결과모하.png";
+import recommendResultMoha from "../../assets/추천결과모하2.png";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import Button from "../../components/common/Button";
 
@@ -103,21 +103,23 @@ export default function RecommendResult() {
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* 분석 결과 코멘트 */}
         <div className="text-center mb-8 border rounded-lg p-6">
-          <p className="text-custom-black text-md font-bold ">분석 결과</p>
+          <p className="text-custom-black text-md font-bold mb-12">분석 결과</p>
+          <div className="bg-gray-200 rounded-lg p-3 mx-12">
+            <p className="text-custom-darkgray text-sm leading-relaxed">
+              [한줄평 연결하기]
+            </p>
+          </div>
           <img
             src={recommendResultMoha}
             alt="영화 추천 결과"
             className="w-[70%] h-full object-cover object-top block mx-auto rounded-lg"
           />
-          <div className="bg-gray-200 rounded-lg p-3">
-            <p className="text-custom-darkgray text-sm leading-relaxed">
-              [한줄평 연결하기]
-            </p>
-          </div>
         </div>
 
-        <div className="text-xl font-bold text-custom-black mb-4 px-2">추천 영화 리스트</div>
-        
+        <div className="text-xl font-bold text-custom-black mb-4 px-2">
+          추천 영화 리스트
+        </div>
+
         {/* 국내영화 섹션 */}
         <RowMovieSection
           title="국내영화"
