@@ -41,7 +41,7 @@ public interface WishlistRepository extends JpaRepository<Wishlist, WishlistId> 
         WHERE w.user_id = :userId
           AND (
             CAST(:cursorCreatedAt AS timestamptz) IS NULL
-            OR (w.created_at, w.tmdb_movie_id) < (CAST(:cursorCreatedAt AS timestamptz), CAST(:cursorMovieId AS bigint))
+            OR (w.created_at, w.movie_id) < (CAST(:cursorCreatedAt AS timestamptz), CAST(:cursorMovieId AS bigint))
           )
         GROUP BY
           w.movie_id,
