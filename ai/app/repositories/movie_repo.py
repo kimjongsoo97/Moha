@@ -2,7 +2,7 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
-from app.schemas.movie_schemas import MovieSimple, MovieDetail, MovieRecommendation, MovieTogetherLiked
+from app.schemas.movie_schemas import MovieSimple, MovieRecommendation, MovieTogetherLiked
 from typing import List
 import numpy as np
 import logging

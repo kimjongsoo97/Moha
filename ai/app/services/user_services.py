@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
-from app.schemas.movie_schemas import MovieSimple, MovieDetail, MovieChemistryResponse, MovieRecommendation, MovieTogetherLiked
+from app.schemas.movie_schemas import MovieSimple, MovieChemistryResponse, MovieRecommendation, MovieTogetherLiked
 from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile, UserRatingDistribution
 from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
 from app.constants.genres import GENRES_MAP
@@ -275,24 +275,13 @@ class UserService:
             formatted_aggs.append(f"장르: {genre_name}, 평균 평점: {avg_rating:.1f}")
             
         return "사용자 장르별 평점 통계:\n" + "\n".join(formatted_aggs)
-      
+    
+    # TODO : 서비스 로직에 따라서 사용할 수 있어서, 남겨둠
     def _combine_embeddings(self, embedding1: np.ndarray, embedding2: np.ndarray) -> np.ndarray:
         """
         두 임베딩을 결합하여 공통 선호도 벡터를 생성합니다.
         """
         return (embedding1 + embedding2) / 2
-      
-    # TODO : MovieDetail 스키마에 맞게 수정해야함
-    def _format_movie_details(self, movies_data: List[MovieDetail]) -> str:
-        """
-        유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
-        """
-        formatted_movies = []
-        for movie in movies_data:
-            movie_id = movie.movie_id
-            movie_title = movie.movie_title
-            formatted_movies.append(f"영화 ID: {movie_id}, 영화 제목: {movie_title}")
-        return "유사한 영화의 상세 정보:\n" + "\n".join(formatted_movies)
     
     # ================================ #
     #  API: /api/v1/user/info          #

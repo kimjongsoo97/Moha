@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
-from app.schemas.movie_schemas import MovieRecommendResponse, MovieDetail, MovieSimple
+from app.schemas.movie_schemas import MovieRecommendResponse, MovieSimple
 from app.schemas.user_schemas import UserRecommendMovieRequest, UserRating
 from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE, COMBINED_TEXT_TEMPLATE
 from app.core.config import GMS_HEADER, GMS_API_URL
@@ -130,12 +130,12 @@ class MovieService:
             
         return "사용자 평점 데이터:\n" + "\n".join(formatted_ratings)
 
-    # TODO : MovieDetail 스키마에 맞게 수정해야함
-    def _format_movie_details(self, movies_data: List[MovieDetail]) -> str:
+    def _format_movie_details(self, movies_data: List[MovieSimple]) -> str:
         """유사한 영화의 상세 정보를 텍스트로 포맷팅"""
         formatted_movies = []
         for movie in movies_data:
-            movie_id = movie.movie_id
             movie_title = movie.movie_title
-            formatted_movies.append(f"영화 ID: {movie_id}, 영화 제목: {movie_title}")
+            movie_wishlisted = movie.wishlisted
+            movie_watched = movie.watched
+            formatted_movies.append(f"영화 제목: {movie_title}, 위시리스트 여부: {movie_wishlisted}, 시청 여부: {movie_watched}")
         return "유사한 영화의 상세 정보:\n" + "\n".join(formatted_movies)
