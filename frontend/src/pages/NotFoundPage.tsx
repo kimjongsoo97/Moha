@@ -1,6 +1,6 @@
 // frontend/src/pages/NotFoundPage.tsx
 
-import ErrorImage from "../assets/test-result-img/에러모하.png";
+import ErrorImage from "../assets/없어모하.png";
 
 export default function NotFound() {
   return (

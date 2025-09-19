@@ -66,6 +66,7 @@ export default function PreferenceTestPage() {
           <div className="mb-8">
             <QuestionSection 
               question={TEST_QUESTIONS[currentQuestion].question}
+              questionIndex={currentQuestion}
             />
             
             {/* 질문 선택지 */}

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import StarRating from '../common/StarRating';
 
 interface ColMovieListItemProps {
@@ -10,7 +9,6 @@ interface ColMovieListItemProps {
   rating: number;
   isWishlisted: boolean;
   onWishlistToggle: (id: string) => void;
-  onRatingChange: (id: string, rating: number) => void;
   onClick: () => void;
 }
 
@@ -23,7 +21,6 @@ export default function ColMovieListItem({
   rating,
   isWishlisted,
   onWishlistToggle,
-  onRatingChange,
   onClick
 }: ColMovieListItemProps) {
   return (
@@ -56,8 +53,8 @@ export default function ColMovieListItem({
         </div>
         
         <StarRating 
-          rating={rating}
-          onRatingChange={(newRating) => onRatingChange(id, newRating)}
+          initialRating={rating}
+          movieId={Number(id)}
           size="2xl"
           showScore={false}
         />

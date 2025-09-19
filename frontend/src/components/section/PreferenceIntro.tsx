@@ -18,7 +18,6 @@ export default function PreferenceIntro() {
       alt="영화취향테스트 시작"
       className="mx-auto w-[80%] block max-w-lg"
       />
-      <p>임시로 추천결과 모하로 넣어둠!!!</p>
     </div>
   );
 }
