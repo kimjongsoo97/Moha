@@ -8,7 +8,6 @@ import java.util.List;
 @Getter @Builder @AllArgsConstructor
 public class RatingListItemDTO {
     private Long movieId;
-    private Long tmdbMovieId;
     private String title;
     private String originalTitle;
     private String posterPath;

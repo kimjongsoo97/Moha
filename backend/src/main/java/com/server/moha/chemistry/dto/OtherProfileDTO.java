@@ -44,7 +44,7 @@ public class OtherProfileDTO {
     @AllArgsConstructor
     @Builder
     public static class Item {
-        private Long tmdbMovieId;
+        private Long movieId;
         private String title;
         private String posterPath;
     }

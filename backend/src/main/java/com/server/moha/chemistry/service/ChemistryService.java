@@ -223,7 +223,7 @@ public class ChemistryService {
                 .map(byId::get)
                 .filter(Objects::nonNull)
                 .map(m -> OtherProfileDTO.Item.builder()
-                        .tmdbMovieId(m.getMovieId())
+                        .movieId(m.getMovieId())
                         .title(m.getTitle())
                         .posterPath(imageUrlService.poster(m.getPosterPath()))
                         .build())
