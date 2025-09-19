@@ -45,9 +45,9 @@ app:
         backdrop: "/static/images/backdrop-default.jpg"
 
 level:
-  start: 12
+  start: 5
   linear: 6.5
-  quad: 1.5
+  quad: 1.0
   max-level: 30
 
 management:

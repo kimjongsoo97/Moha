@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = "level")
 public class LevelProperties {
-    private double start = 12.0;
+    private double start = 5.0;
     private double linear = 6.5;
-    private double quad = 1.5;
+    private double quad = 1.0;
     private int maxLevel = 30;
 
     public long required(int level) {
