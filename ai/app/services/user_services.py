@@ -120,11 +120,11 @@ class UserService:
         for movie in user_movies:
             if movie.movie_id in common_movie_ids:
                 recommended_movies.append(MovieRecommendation(
-                    movieId=int(movie.movie_id),
+                    movie_id=int(movie.movie_id),
                     title=movie.movie_title,
-                    posterPath=movie.poster_path or "",
+                    poster_path=movie.poster_path or "",
                     wishlisted=movie.wishlisted,
-                    watched=False  # MovieSimple에는 watched 필드가 없으므로 기본값
+                    watched=movie.watched
                 ))
         
         # 6개 이상 2의 배수로 제한
@@ -234,7 +234,7 @@ class UserService:
         
         formatted_movies = []
         for movie in movies:
-            formatted_movies.append(f"영화 ID: {movie.movieId}, 제목: {movie.title}")
+            formatted_movies.append(f"영화 ID: {movie.movie_id}, 제목: {movie.title}")
         return "추천 영화 목록:\n" + "\n".join(formatted_movies)
     
     def _format_together_liked_movies(self, movies: List[MovieTogetherLiked]) -> str:
@@ -246,7 +246,7 @@ class UserService:
         
         formatted_movies = []
         for movie in movies:
-            formatted_movies.append(f"영화 ID: {movie.movieId}, 제목: {movie.title}")
+            formatted_movies.append(f"영화 ID: {movie.movie_id}, 제목: {movie.title}")
         return "함께 본 영화 목록:\n" + "\n".join(formatted_movies)
     
     # TODO : 실제 텍스트 임베딩을 할 속성으로 변경해야합니다. Schema랑 Repo도 맞춰서 수정 예정
@@ -416,7 +416,23 @@ class UserService:
     def _genre_mapping_scoring(self, user_rating_genre_aggs: List[UserRatingAgg]):
         """
         영화 장르를 프로필에 사용되는 카테고리로 매핑 후, 평균 점수를 계산합니다.
+        데이터가 없으면 모든 장르를 0점으로 설정합니다.
         """
+        # 기본 장르 카테고리들
+        default_genres = {
+            "액션/모험": 0.0,
+            "판타지/SF": 0.0,
+            "드라마": 0.0,
+            "코미디/가족": 0.0,
+            "스릴러": 0.0,
+            "로맨스": 0.0,
+            "다큐멘터리": 0.0
+        }
+        
+        # 사용자 평점 데이터가 없으면 기본값 반환
+        if not user_rating_genre_aggs:
+            return default_genres
+            
         genre_total_scores = {}
         genre_counts = {}
 
@@ -425,10 +441,13 @@ class UserService:
             genre_total_scores[mapped_genre] = genre_total_scores.get(mapped_genre, 0) + row.avg_rating * row.count
             genre_counts[mapped_genre] = genre_counts.get(mapped_genre, 0) + row.count
 
-        genre_avg_scores = {
-            genre: round(genre_total_scores[genre] / genre_counts[genre],2)
-            for genre in genre_total_scores
-        }
+        # 계산된 장르 스코어와 기본 장르를 합침
+        genre_avg_scores = {}
+        for genre in default_genres:
+            if genre in genre_total_scores:
+                genre_avg_scores[genre] = round(genre_total_scores[genre] / genre_counts[genre], 2)
+            else:
+                genre_avg_scores[genre] = 0.0
 
         return genre_avg_scores
 

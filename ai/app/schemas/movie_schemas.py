@@ -1,7 +1,8 @@
 # ai/app/schemas/movie_schemas.py
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional
+from app.core.config import IMG_PREFIX
 
 class MovieSimple(BaseModel):
     """
@@ -12,6 +13,13 @@ class MovieSimple(BaseModel):
     poster_path: Optional[str] = Field(..., alias="posterPath")
     wishlisted: bool = Field(..., alias="wishlisted")
     watched: bool = Field(..., alias="watched")
+
+    @field_validator('poster_path', mode='before')
+    @classmethod
+    def add_img_prefix(cls, v):
+        if v and not v.startswith('http'):
+            return f"{IMG_PREFIX}{v}"
+        return v
 
     class Config:
         populate_by_name = True
@@ -35,6 +43,13 @@ class MovieDetail(BaseModel):
     movie_title: str = Field(..., alias="movieTitle")
     poster_path: Optional[str] = Field(..., alias="posterPath")
 
+    @field_validator('poster_path', mode='before')
+    @classmethod
+    def add_img_prefix(cls, v):
+        if v and not v.startswith('http'):
+            return f"{IMG_PREFIX}{v}"
+        return v
+
     class Config:
         populate_by_name = True
 
@@ -49,22 +64,36 @@ class MovieRecommendResponse(BaseModel):
         populate_by_name = True
     
 class MovieRecommendation(BaseModel):
-    movieId: int = Field(..., alias="movieId", description="영화 ID")
+    movie_id: int = Field(..., alias="movieId", description="영화 ID")
     title: str = Field(..., alias="title", description="영화 제목")
-    posterPath: str = Field(..., alias="posterPath", description="포스터 경로")
+    poster_path: str = Field(..., alias="posterPath", description="포스터 경로")
     wishlisted: bool = Field(..., alias="wishlisted", description="위시리스트 여부")
     watched: bool = Field(..., alias="watched", description="시청 여부")
+
+    @field_validator('poster_path', mode='before')
+    @classmethod
+    def add_img_prefix(cls, v):
+        if v and not v.startswith('http'):
+            return f"{IMG_PREFIX}{v}"
+        return v
 
     class Config:
         populate_by_name = True
 
 
 class MovieTogetherLiked(BaseModel):
-    movieId: int = Field(..., alias="movieId", description="영화 ID")
+    movie_id: int = Field(..., alias="movieId", description="영화 ID")
     title: str = Field(..., alias="title", description="영화 제목")
-    posterPath: str = Field(..., alias="posterPath", description="포스터 경로")
+    poster_path: str = Field(..., alias="posterPath", description="포스터 경로")
     wishlisted: bool = Field(..., alias="wishlisted", description="위시리스트 여부")
     watched: bool = Field(..., alias="watched", description="시청 여부")
+
+    @field_validator('poster_path', mode='before')
+    @classmethod
+    def add_img_prefix(cls, v):
+        if v and not v.startswith('http'):
+            return f"{IMG_PREFIX}{v}"
+        return v
 
     class Config:
         populate_by_name = True
