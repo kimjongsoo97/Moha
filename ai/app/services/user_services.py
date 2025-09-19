@@ -18,6 +18,7 @@ import logging
 import numpy as np
 import httpx
 import json
+from fastapi import HTTPException
 
 logger = logging.getLogger(__name__)
 
@@ -256,8 +257,13 @@ class UserService:
         
         # 1. 사용자 프로필 정보를 조회합니다.
         user_id = request.user_id
-        user_profile = await self.user_repo.get_user_profile(user_id)
-        user_profile_formatted = format_user_profile(user_profile)
+        try:
+            user_profile = await self.user_repo.get_user_profile(user_id)
+            user_profile_formatted = format_user_profile(user_profile)
+        except ValueError as e:
+            if "user_profile not found" in str(e):
+                raise HTTPException(status_code=404, detail="사용자 프로필을 찾을 수 없습니다")
+            raise HTTPException(status_code=500, detail=f"프로필 조회 중 오류 발생: {str(e)}")
 
         # 2. 사용자 레이팅 정보를 조회합니다.
         user_ratings = await self.user_repo.get_user_ratings(user_id)

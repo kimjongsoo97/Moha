@@ -28,8 +28,5 @@ async def get_recommend_movies(
     ## Raises:
         HTTPException: 추천 영화 검색 중 오류 발생
     """
-    try:
-        recommendations = await movie_service.get_recommend_movies(request)
-        return recommendations
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"추천 영화 검색 중 오류 발생: {str(e)}")
+    recommendations = await movie_service.get_recommend_movies(request)
+    return recommendations

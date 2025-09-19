@@ -28,11 +28,8 @@ async def get_user_chemistry(
     ## Raises:
         HTTPException: 궁합 분석 중 오류 발생
     """
-    try:
-        matching_movies = await user_service.get_matching_movies(request)
-        return matching_movies
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"궁합 분석 중 오류 발생: {str(e)}")
+    matching_movies = await user_service.get_matching_movies(request)
+    return matching_movies
 
 @router.post("/info", response_model=UserProfileResponse)
 @api_logger("user_profile", log_args=True)
@@ -52,8 +49,5 @@ async def update_user_profile(
     ## Raises:
         HTTPException: 프로필 업데이트 중 오류 발생
     """
-    try:
-        new_profile = await user_service.update_user_profile(request)
-        return new_profile
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"프로필 업데이트 중 오류 발생: {str(e)}")
+    new_profile = await user_service.update_user_profile(request)
+    return new_profile

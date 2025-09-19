@@ -6,10 +6,16 @@ import logging
 import traceback
 import asyncio
 from typing import Callable, Any
+from datetime import datetime
 from app.core.config import LOG_LEVEL
 
 logger = logging.getLogger(__name__)
 
+def _format_log_message(latency: float, func_type: str, func_name: str, status: str, detail: str = "") -> str:
+    return (
+        f"{latency:.3f}s | {func_type} {func_name} | "
+        f"{status} | {detail}"
+    )
 
 def api_logger(func_name: str = None, log_args: bool = False):
     """
@@ -26,42 +32,37 @@ def api_logger(func_name: str = None, log_args: bool = False):
             function_name = func_name or f"{func.__module__}.{func.__name__}"
             
             # 함수 인자 로깅 (선택적)
+            request_info = ""
             if log_args:
-                # 요청 파라미터를 더 자세히 로깅
-                request_info = ""
                 if args and hasattr(args[0], 'dict'):
-                    # Pydantic 모델인 경우
                     request_data = args[0].dict()
-                    request_info = f" - 요청: {request_data}"
+                    request_info = f"요청: {request_data}"
                 elif args:
-                    request_info = f" - args: {len(args)}"
+                    request_info = f"args: {len(args)}"
                 if kwargs:
-                    request_info += f" - kwargs: {list(kwargs.keys())}"
-                
-                logger.info(f"[API] {function_name} 시작{request_info}")
-            else:
-                logger.info(f"[API] {function_name} 시작")
+                    request_info += f" kwargs: {list(kwargs.keys())}"
+            
+            logger.info(_format_log_message(0.0, "API", function_name, "START", request_info.strip()))
             
             try:
                 result = await func(*args, **kwargs)
                 execution_time = time.time() - start_time
-                
-                logger.info(f"[API] {function_name} 완료 - 소요시간: {execution_time:.3f}초")
+                logger.info(_format_log_message(execution_time, "API", function_name, "COMPLETE"))
                 return result
                 
             except Exception as e:
                 execution_time = time.time() - start_time
-                
-                # 에러 로깅
-                logger.error(
-                    f"[API] {function_name} 실패 - 소요시간: {execution_time:.3f}초, "
-                    f"에러: {type(e).__name__}: {str(e)}"
-                )
-                
-                # 상세 에러 정보 (DEBUG 레벨에서만)
+                error_detail = f"에러: {type(e).__name__}: {str(e)}"
                 if LOG_LEVEL == 'DEBUG':
-                    logger.error(f"[API] {function_name} 스택 트레이스:\n{traceback.format_exc()}")
+                    error_detail += f"\n{traceback.format_exc()}"
                 
+                tb = traceback.extract_tb(e.__traceback__)
+                if tb:
+                    last_frame = tb[-1]
+                    error_location = f"{last_frame.filename}:{last_frame.lineno} in {last_frame.name}"
+                    error_detail += f" 에러 발생 위치: {error_location}"
+                
+                logger.error(_format_log_message(execution_time, "API", function_name, "FAILED", error_detail))
                 raise
         
         @functools.wraps(func)
@@ -69,32 +70,40 @@ def api_logger(func_name: str = None, log_args: bool = False):
             start_time = time.time()
             function_name = func_name or f"{func.__module__}.{func.__name__}"
             
+            request_info = ""
             if log_args:
-                logger.info(f"[API] {function_name} 시작 - args: {len(args)}, kwargs: {list(kwargs.keys())}")
-            else:
-                logger.info(f"[API] {function_name} 시작")
+                if args and hasattr(args[0], 'dict'):
+                    request_data = args[0].dict()
+                    request_info = f"요청: {request_data}"
+                elif args:
+                    request_info = f"args: {len(args)}"
+                if kwargs:
+                    request_info += f" kwargs: {list(kwargs.keys())}"
+            
+            logger.info(_format_log_message(0.0, "API", function_name, "START", request_info.strip()))
             
             try:
                 result = func(*args, **kwargs)
                 execution_time = time.time() - start_time
-                
-                logger.info(f"[API] {function_name} 완료 - 소요시간: {execution_time:.3f}초")
+                logger.info(_format_log_message(execution_time, "API", function_name, "COMPLETE"))
                 return result
                 
             except Exception as e:
                 execution_time = time.time() - start_time
-                
-                logger.error(
-                    f"[API] {function_name} 실패 - 소요시간: {execution_time:.3f}초, "
-                    f"에러: {type(e).__name__}: {str(e)}"
-                )
-                
+                error_detail = f"에러: {type(e).__name__}: {str(e)}"
                 if LOG_LEVEL == 'DEBUG':
-                    logger.error(f"[API] {function_name} 스택 트레이스:\n{traceback.format_exc()}")
+                    error_detail += f"\n{traceback.format_exc()}"
                 
+                tb = traceback.extract_tb(e.__traceback__)
+                if tb:
+                    last_frame = tb[-1]
+                    error_location = f"{last_frame.filename}:{last_frame.lineno} in {last_frame.name}"
+                    error_detail += f" 에러 발생 위치: {error_location}"
+                
+                logger.error(_format_log_message(execution_time, "API", function_name, "FAILED", error_detail))
+                raise
                 raise
         
-        # 함수가 async인지 확인
         if asyncio.iscoroutinefunction(func):
             return async_wrapper
         else:
@@ -117,29 +126,27 @@ def service_logger(service_name: str = None, log_args: bool = False):
             start_time = time.time()
             function_name = f"{service_name}.{func.__name__}" if service_name else f"{func.__module__}.{func.__name__}"
             
+            request_info = ""
             if log_args:
-                logger.info(f"[SERVICE] {function_name} 시작 - args: {len(args)}, kwargs: {list(kwargs.keys())}")
-            else:
-                logger.info(f"[SERVICE] {function_name} 시작")
+                request_info = f"args: {len(args)}"
+                if kwargs:
+                    request_info += f" kwargs: {list(kwargs.keys())}"
+            
+            logger.info(_format_log_message(0.0, "SERVICE", function_name, "START", request_info.strip()))
             
             try:
                 result = await func(*args, **kwargs)
                 execution_time = time.time() - start_time
-                
-                logger.info(f"[SERVICE] {function_name} 완료 - 소요시간: {execution_time:.3f}초")
+                logger.info(_format_log_message(execution_time, "SERVICE", function_name, "COMPLETE"))
                 return result
                 
             except Exception as e:
                 execution_time = time.time() - start_time
-                
-                logger.error(
-                    f"[SERVICE] {function_name} 실패 - 소요시간: {execution_time:.3f}초, "
-                    f"에러: {type(e).__name__}: {str(e)}"
-                )
-                
+                error_detail = f"에러: {type(e).__name__}: {str(e)}"
                 if LOG_LEVEL == 'DEBUG':
-                    logger.error(f"[SERVICE] {function_name} 스택 트레이스:\n{traceback.format_exc()}")
+                    error_detail += f"\n{traceback.format_exc()}"
                 
+                logger.error(_format_log_message(execution_time, "SERVICE", function_name, "FAILED", error_detail))
                 raise
         
         @functools.wraps(func)
@@ -147,29 +154,27 @@ def service_logger(service_name: str = None, log_args: bool = False):
             start_time = time.time()
             function_name = f"{service_name}.{func.__name__}" if service_name else f"{func.__module__}.{func.__name__}"
             
+            request_info = ""
             if log_args:
-                logger.info(f"[SERVICE] {function_name} 시작 - args: {len(args)}, kwargs: {list(kwargs.keys())}")
-            else:
-                logger.info(f"[SERVICE] {function_name} 시작")
+                request_info = f"args: {len(args)}"
+                if kwargs:
+                    request_info += f" kwargs: {list(kwargs.keys())}"
+            
+            logger.info(_format_log_message(0.0, "SERVICE", function_name, "START", request_info.strip()))
             
             try:
                 result = func(*args, **kwargs)
                 execution_time = time.time() - start_time
-                
-                logger.info(f"[SERVICE] {function_name} 완료 - 소요시간: {execution_time:.3f}초")
+                logger.info(_format_log_message(execution_time, "SERVICE", function_name, "COMPLETE"))
                 return result
                 
             except Exception as e:
                 execution_time = time.time() - start_time
-                
-                logger.error(
-                    f"[SERVICE] {function_name} 실패 - 소요시간: {execution_time:.3f}초, "
-                    f"에러: {type(e).__name__}: {str(e)}"
-                )
-                
+                error_detail = f"에러: {type(e).__name__}: {str(e)}"
                 if LOG_LEVEL == 'DEBUG':
-                    logger.error(f"[SERVICE] {function_name} 스택 트레이스:\n{traceback.format_exc()}")
+                    error_detail += f"\n{traceback.format_exc()}"
                 
+                logger.error(_format_log_message(execution_time, "SERVICE", function_name, "FAILED", error_detail))
                 raise
         
         if asyncio.iscoroutinefunction(func):
@@ -194,29 +199,27 @@ def repository_logger(repo_name: str = None, log_args: bool = False):
             start_time = time.time()
             function_name = f"{repo_name}.{func.__name__}" if repo_name else f"{func.__module__}.{func.__name__}"
             
+            request_info = ""
             if log_args:
-                logger.info(f"[REPO] {function_name} 시작 - args: {len(args)}, kwargs: {list(kwargs.keys())}")
-            else:
-                logger.info(f"[REPO] {function_name} 시작")
+                request_info = f"args: {len(args)}"
+                if kwargs:
+                    request_info += f" kwargs: {list(kwargs.keys())}"
+            
+            logger.info(_format_log_message(0.0, "REPO", function_name, "START", request_info.strip()))
             
             try:
                 result = await func(*args, **kwargs)
                 execution_time = time.time() - start_time
-                
-                logger.info(f"[REPO] {function_name} 완료 - 소요시간: {execution_time:.3f}초")
+                logger.info(_format_log_message(execution_time, "REPO", function_name, "COMPLETE"))
                 return result
                 
             except Exception as e:
                 execution_time = time.time() - start_time
-                
-                logger.error(
-                    f"[REPO] {function_name} 실패 - 소요시간: {execution_time:.3f}초, "
-                    f"에러: {type(e).__name__}: {str(e)}"
-                )
-                
+                error_detail = f"에러: {type(e).__name__}: {str(e)}"
                 if LOG_LEVEL == 'DEBUG':
-                    logger.error(f"[REPO] {function_name} 스택 트레이스:\n{traceback.format_exc()}")
+                    error_detail += f"\n{traceback.format_exc()}"
                 
+                logger.error(_format_log_message(execution_time, "REPO", function_name, "FAILED", error_detail))
                 raise
         
         @functools.wraps(func)
@@ -224,29 +227,27 @@ def repository_logger(repo_name: str = None, log_args: bool = False):
             start_time = time.time()
             function_name = f"{repo_name}.{func.__name__}" if repo_name else f"{func.__module__}.{func.__name__}"
             
+            request_info = ""
             if log_args:
-                logger.info(f"[REPO] {function_name} 시작 - args: {len(args)}, kwargs: {list(kwargs.keys())}")
-            else:
-                logger.info(f"[REPO] {function_name} 시작")
+                request_info = f"args: {len(args)}"
+                if kwargs:
+                    request_info += f" kwargs: {list(kwargs.keys())}"
+            
+            logger.info(_format_log_message(0.0, "REPO", function_name, "START", request_info.strip()))
             
             try:
                 result = func(*args, **kwargs)
                 execution_time = time.time() - start_time
-                
-                logger.info(f"[REPO] {function_name} 완료 - 소요시간: {execution_time:.3f}초")
+                logger.info(_format_log_message(execution_time, "REPO", function_name, "COMPLETE"))
                 return result
                 
             except Exception as e:
                 execution_time = time.time() - start_time
-                
-                logger.error(
-                    f"[REPO] {function_name} 실패 - 소요시간: {execution_time:.3f}초, "
-                    f"에러: {type(e).__name__}: {str(e)}"
-                )
-                
+                error_detail = f"에러: {type(e).__name__}: {str(e)}"
                 if LOG_LEVEL == 'DEBUG':
-                    logger.error(f"[REPO] {function_name} 스택 트레이스:\n{traceback.format_exc()}")
+                    error_detail += f"\n{traceback.format_exc()}"
                 
+                logger.error(_format_log_message(execution_time, "REPO", function_name, "FAILED", error_detail))
                 raise
         
         if asyncio.iscoroutinefunction(func):
