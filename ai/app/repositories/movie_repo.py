@@ -2,12 +2,9 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
-from app.schemas.movie_schemas import MovieSimple, MovieDetail, MovieRecommendation, MovieTogetherLiked
+from app.schemas.movie_schemas import MovieSimple, MovieRecommendation, MovieTogetherLiked
 from typing import List
 import numpy as np
-import logging
-
-logger = logging.getLogger(__name__)
 
 class MovieRepository:
     def __init__(self, db: AsyncSession):
@@ -165,7 +162,6 @@ class MovieRepository:
         Returns:
             List[MovieTogetherLiked]: 함께 본 영화 정보 리스트
         """
-        logger.info(f"[repo] get_together_liked_movies start user_id={user_id}, partner_user_id={partner_user_id}, min_rating={min_rating}")
         
         query = text("""
             SELECT 
@@ -193,7 +189,6 @@ class MovieRepository:
                 "min_rating": min_rating
             })
             rows = result.fetchall()
-            logger.info(f"[repo] get_together_liked_movies fetched count={len(rows)}")
             
             return [
                 MovieTogetherLiked(
@@ -206,5 +201,4 @@ class MovieRepository:
                 for row in rows
             ]
         except Exception as e:
-            logger.error(f"[repo] get_together_liked_movies failed user_id={user_id}, partner_user_id={partner_user_id}: {e}", exc_info=True)
             raise

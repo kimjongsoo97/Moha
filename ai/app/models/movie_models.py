@@ -19,35 +19,32 @@ class MoviesMovies(Base):
     __tablename__ = 'movies'
     __table_args__ = {'schema': 'movies'}
 
-    movie_id: Mapped[BigInteger] = mapped_column(BigInteger, primary_key=True) # ERD: bigserial -> movie_id
-    tmdb_movie_id: Mapped[BigInteger] = mapped_column(BigInteger, unique=True, nullable=False) # ERD: bigserial -> tmdb_movie_id (unique, not null)
-    title: Mapped[str] = mapped_column(Text) # ERD: text
-    original_title: Mapped[str] = mapped_column(Text) # ERD: text
-    overview: Mapped[str] = mapped_column(Text) # ERD: text
-    adult: Mapped[bool] = mapped_column(Boolean) # ERD: boolean
-    release_date: Mapped[date] = mapped_column(Date) # ERD: date
-    origin_country: Mapped[list[str]] = mapped_column(ARRAY(Text)) # ERD: text[] -> ARRAY(Text)
-    runtime: Mapped[int] = mapped_column(Integer) # ERD: int
-    director: Mapped[str] = mapped_column(Text) # ERD: text
-    vote_count: Mapped[int] = mapped_column(Integer) # ERD: int
-    poster_path: Mapped[str] = mapped_column(Text) # ERD: text
-    backdrop_path: Mapped[str] = mapped_column(Text) # ERD: text
-    keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=True) # ERD: text[]
+    movie_id: Mapped[int] = mapped_column(Integer, primary_key=True) # SERIAL -> Integer
+    tmdb_movie_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=True)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    original_title: Mapped[str] = mapped_column(Text, nullable=False)
+    overview: Mapped[str] = mapped_column(Text, nullable=True)
+    adult: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    release_date: Mapped[date] = mapped_column(Date, nullable=True)
+    origin_country: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=True)
+    runtime: Mapped[int] = mapped_column(Integer, nullable=True)
+    director: Mapped[str] = mapped_column(Text, nullable=True)
+    vote_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    poster_path: Mapped[str] = mapped_column(Text, nullable=True)
+    backdrop_path: Mapped[str] = mapped_column(Text, nullable=True)
+    keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, nullable=True)
     
-    # ERD에 status, attempt_count, last_attempted_at 추가
-    status: Mapped[str] = mapped_column(String(20), default="processed") # ERD: varchar(20)
-    attempt_count: Mapped[int] = mapped_column(Integer, default=0) # ERD: int
-    last_attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True) # ERD: timestamptz
+    status: Mapped[str] = mapped_column(String(20), default="pending", nullable=True)
+    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=True)
+    last_attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     
-    movie_vector: Mapped[VECTOR] = mapped_column(VECTOR(128)) # ERD: vector(128)
+    movie_vector: Mapped[VECTOR] = mapped_column(VECTOR(128), nullable=True)
     
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False) # ERD: timestamptz
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False) # ERD: timestamptz
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     # Relationship
-    genres: Mapped[list["MoviesMovieGenre"]] = relationship(back_populates="movie")
-    # keywords (매핑 테이블) 관련 ERD가 없어 주석 처리하거나, 필요하다면 추가적인 정보가 필요
-    # ratings와 wishlist는 user_models에서 참조하므로 그대로 유지
+    genres: Mapped[list["MoviesMovieGenres"]] = relationship(back_populates="movie")
     ratings: Mapped[list["AppUserRating"]] = relationship(back_populates="movie")
     wishlist: Mapped[list["AppWishlist"]] = relationship(back_populates="movie")
 
@@ -57,25 +54,22 @@ class MoviesGenres(Base):
     __tablename__ = 'genres'
     __table_args__ = {'schema': 'movies'}
 
-    genre_id: Mapped[int] = mapped_column(Integer, primary_key=True) # ERD: serial -> genre_id
-    tmdb_genre_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=False) # ERD: int (not null)
-    genre_name: Mapped[str] = mapped_column(Text, nullable=False) # ERD: text (not null)
+    genre_id: Mapped[int] = mapped_column(Integer, primary_key=True) # SERIAL
+    tmdb_genre_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=True)
+    genre_name: Mapped[str] = mapped_column(Text, nullable=False)
     
     # Relationship
-    movies: Mapped[list["MoviesMovieGenre"]] = relationship(back_populates="genre")
-    users: Mapped[list["AppUserGenre"]] = relationship(back_populates="genre")
+    movies: Mapped[list["MoviesMovieGenres"]] = relationship(back_populates="genre")
 
 
-class MoviesMovieGenre(Base):
-    """영화-장르 매핑 테이블 (movies.movie_genre)"""
-    __tablename__ = 'movie_genre'
+class MoviesMovieGenres(Base):
+    """영화-장르 매핑 테이블 (movies.movie_genres)"""
+    __tablename__ = 'movie_genres'
     __table_args__ = {'schema': 'movies'}
     
-    # ERD: movie_id가 FK
-    movie_id: Mapped[BigInteger] = mapped_column(
-        BigInteger, ForeignKey('movies.movies.movie_id'), primary_key=True
+    movie_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey('movies.movies.movie_id'), primary_key=True
     )
-    # ERD: genre_id가 FK
     genre_id: Mapped[int] = mapped_column(
         Integer, ForeignKey('movies.genres.genre_id'), primary_key=True
     )

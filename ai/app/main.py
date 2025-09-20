@@ -1,9 +1,16 @@
 # ai/app/main.py
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from fastapi import HTTPException
 from app.apis.v1 import movie_routers, user_routers
 from app.core.config import API_V1_STR, LOG_LEVEL, SPRING_URL
+from app.core.exception_handlers import (
+    validation_exception_handler, 
+    http_exception_handler, 
+    general_exception_handler
+)
 from logging.handlers import RotatingFileHandler
 import logging
 import uvicorn
@@ -19,33 +26,30 @@ log_path = os.path.join(log_dir, 'app.log')
 root_logger = logging.getLogger()
 root_logger.setLevel(getattr(logging, LOG_LEVEL.upper(), logging.INFO))
 
-def _has_handler(target_logger: logging.Logger, handler_type) -> bool:
-    return any(isinstance(h, handler_type) for h in target_logger.handlers)
+# 기존 핸들러 제거 (uvicorn 기본 핸들러 등과의 중복 방지)
+for handler in root_logger.handlers[:]:
+    root_logger.removeHandler(handler)
 
-formatter = logging.Formatter('%(levelname)s - %(asctime)s - %(name)s - %(message)s')
+formatter = logging.Formatter('%(levelname)s | %(asctime)s | %(name)s | %(message)s')
 
 # 파일 핸들러
-if not _has_handler(root_logger, RotatingFileHandler):
-    file_handler = RotatingFileHandler(
-        log_path,
-        maxBytes=5 * 1024 * 1024,
-        backupCount=3,
-        encoding='utf-8'
-    )
-    file_handler.setFormatter(formatter)
-    root_logger.addHandler(file_handler)
+file_handler = RotatingFileHandler(
+    log_path,
+    maxBytes=5 * 1024 * 1024,
+    backupCount=3,
+    encoding='utf-8'
+)
+file_handler.setFormatter(formatter)
+root_logger.addHandler(file_handler)
 
 # 콘솔 핸들러
-if not _has_handler(root_logger, logging.StreamHandler):
-    stream_handler = logging.StreamHandler()
-    stream_handler.setFormatter(formatter)
-    root_logger.addHandler(stream_handler)
+stream_handler = logging.StreamHandler()
+stream_handler.setFormatter(formatter)
+root_logger.addHandler(stream_handler)
 
-# uvicorn/fastapi 로거 루트 전파
-for name in ["uvicorn", "uvicorn.error", "uvicorn.access", "fastapi"]:
-    lg = logging.getLogger(name)
-    lg.setLevel(getattr(logging, LOG_LEVEL.upper(), logging.INFO))
-    lg.propagate = True
+# Uvicorn 액세스 로거 비활성화 (커스텀 미들웨어에서 처리)
+logging.getLogger("uvicorn.access").handlers = []
+logging.getLogger("uvicorn.access").propagate = False
 
 # ----------------------------------------
 # FastAPI 앱 생성
@@ -61,6 +65,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 예외 핸들러 등록
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(Exception, general_exception_handler)
 
 # 라우터 등록
 app.include_router(movie_routers.router, prefix=f"{API_V1_STR}/movies", tags=["movies"])

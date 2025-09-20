@@ -4,10 +4,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
-from app.schemas.movie_schemas import MovieRecommendResponse, MovieDetail, MovieSimple
+from app.schemas.movie_schemas import MovieRecommendResponse, MovieSimple
 from app.schemas.user_schemas import UserRecommendMovieRequest, UserRating
 from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE, COMBINED_TEXT_TEMPLATE
 from app.core.config import GMS_HEADER, GMS_API_URL
+from app.services.utils.formatting import format_user_ratings, format_movie_details
 from typing import List
 import logging
 import httpx
@@ -47,7 +48,7 @@ class MovieService:
             user_ratings = await self.user_repo.get_user_ratings(user_id)
             
             # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
-            formatted_ratings = self._format_user_ratings(user_ratings)
+            formatted_ratings = format_user_ratings(user_ratings)
             combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment, formatted_ratings=formatted_ratings)
             
             # 3. 결합된 텍스트를 임베딩 벡터로 변환합니다.
@@ -57,7 +58,7 @@ class MovieService:
             similar_movies = await self.movie_repo.search_similar_movies(user_id, user_embedding, top_k)
             
             # 5. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
-            formatted_movie_details = self._format_movie_details(similar_movies)
+            formatted_movie_details = format_movie_details(similar_movies)
             
             user_prompt = RECOMMEND_COMMENT_PROMPT_TEMPLATE.format(formatted_ratings=formatted_ratings,
                                                       comment=comment,
@@ -118,24 +119,3 @@ class MovieService:
             logger.error(f"영화 추천 생성 중 오류 발생: {e}", exc_info=True)
             raise
 
-    # TODO : 실제 텍스트 임베딩을 할 속성으로 변경해야합니다. Schema랑 Repo도 맞춰서 수정 예정
-    def _format_user_ratings(self, ratings_data: List[UserRating]) -> str:
-        """사용자 평점 데이터를 텍스트로 포매팅합니다."""
-        
-        formatted_ratings = []
-        for rating_info in ratings_data:
-            movie_id = rating_info.tmdb_movie_id
-            rating_score = rating_info.rating
-            formatted_ratings.append(f"영화 ID: {movie_id}, 평점: {rating_score}")
-            
-        return "사용자 평점 데이터:\n" + "\n".join(formatted_ratings)
-
-    # TODO : MovieDetail 스키마에 맞게 수정해야함
-    def _format_movie_details(self, movies_data: List[MovieDetail]) -> str:
-        """유사한 영화의 상세 정보를 텍스트로 포맷팅"""
-        formatted_movies = []
-        for movie in movies_data:
-            movie_id = movie.movie_id
-            movie_title = movie.movie_title
-            formatted_movies.append(f"영화 ID: {movie_id}, 영화 제목: {movie_title}")
-        return "유사한 영화의 상세 정보:\n" + "\n".join(formatted_movies)

@@ -33,6 +33,8 @@ class UserRating(BaseModel):
     user_id: int = Field(..., alias="userId")
     tmdb_movie_id: int = Field(..., alias="tmdbMovieId")
     rating: int
+    movie_title: str = Field(..., alias="movieTitle")
+    genres: list[str] = Field(default_factory=list, alias="genres")
 
     class Config:
         populate_by_name = True
