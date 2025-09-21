@@ -9,29 +9,44 @@ export default function Recommend() {
   const navigate = useNavigate();
   const [inputValue, setInputValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const [loading, setLoading] = useState(false); 
 
 // Recommend.tsx
 const handleRecommendation = async () => {
+    if (loading) return;
+    setLoading(true);
+
   try {
     const res = await getLevel();
     const level = res.data.data?.level;
 
-    if (level === 1) {
-      // 레벨 1 → 그냥 이동
-      navigate("/recommend/result");
-    } else if (level >= 2) {
-      // 레벨 2 이상 → comment 값 같이 넘기기
-      navigate("/recommend/result", {
-        state: { comment: inputValue }, 
-      });
-    } else {
+    if (level == null || level < 1) {
       alert("유효하지 않은 레벨입니다.");
+      return;
     }
-  } catch (err) {
-    console.error("추천 처리 중 에러:", err);
-    alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
-  }
-};
+
+    const commentToUse = inputValue.trim();
+
+    const { data: result } = await postComment(commentToUse);
+
+          const payload = {
+        inputs: { comment: commentToUse, level },
+        result,
+        ts: Date.now(),
+      };
+      sessionStorage.setItem("recommend:last", JSON.stringify(payload));
+            
+      navigate("/recommend/result", {
+        replace: true,
+        state: { inputs: payload.inputs, result: payload.result },
+      });
+    } catch (err) {
+      console.error("추천 처리 중 에러:", err);
+      alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
   const charCount = inputValue.length;
