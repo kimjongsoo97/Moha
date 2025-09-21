@@ -22,6 +22,7 @@ export default function StarRating({
   showComment = false,
   onRatingChange, // 선택적 prop
 }: StarRatingProps) {
+  
   const { isLogin } = useUserStore();
 
   // 1. 내부에서 별점 상태를 직접 관리합니다.
