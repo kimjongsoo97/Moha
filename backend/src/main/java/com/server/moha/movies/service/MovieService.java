@@ -177,6 +177,7 @@ public class MovieService {
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
         dto.setOverview(movie.getOverview());
+        dto.setDirector(movie.getDirector());
         dto.setAdult(movie.getAdult());
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setCountries(movie.getCountries());
@@ -205,6 +206,9 @@ public class MovieService {
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
         dto.setAdult(movie.getAdult());
+        dto.setOverview(movie.getOverview());
+        dto.setDirector(movie.getDirector());
+        dto.setRuntime(movie.getRuntime());
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setCountries(movie.getCountries());
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
@@ -214,7 +218,7 @@ public class MovieService {
                         .map(Genre::getGenreName)
                         .toArray(String[]::new)
         );
-
+        dto.setKeywords(movie.getKeywords());
         // 유저 Rating 조회
         UserRatingId ratingId = new UserRatingId(userId, movieId);
         userRatingRepository.findByUserRatingId(ratingId)
@@ -238,7 +242,7 @@ public class MovieService {
                             ((Number) row[4]).doubleValue()   // similarity_score
                     ))
                     .collect(Collectors.toList());
-
+                    dto.setSimilarMovies(similarMovies);
         } catch (Exception e) {
             dto.setSimilarMovies(new ArrayList<>());
             log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
