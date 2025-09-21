@@ -387,18 +387,20 @@ public class MovieService {
                 } else if (row[5] instanceof String[]) {
                     countries = (String[]) row[5];
                 } else if (row[5] instanceof String s) {
-                    // 혹시 단일 문자열로 내려오는 경우
                     countries = new String[]{s};
                 }
             }
 
-            // genres (STRING_AGG 결과는 단일 문자열)
+            // genres (Postgres text[] → String[])
             String[] genres = new String[0];
             if (row[7] != null) {
-                genres = Arrays.stream(((String) row[7]).split(","))
-                        .map(String::trim)
-                        .filter(s -> !s.isEmpty())
-                        .toArray(String[]::new);
+                if (row[7] instanceof java.sql.Array sqlArray) {
+                    genres = (String[]) sqlArray.getArray();
+                } else if (row[7] instanceof String[]) {
+                    genres = (String[]) row[7];
+                } else if (row[7] instanceof String s) {
+                    genres = new String[]{s};
+                }
             }
 
             return new SearchResultDTO(
