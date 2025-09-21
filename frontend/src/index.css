@@ -1,16 +1,30 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  img,
+  svg {
+    /* Chrome/Edge/Safari */
+    -webkit-user-drag: none;
+    /* 표준/Firefox 텍스트 드래그 방지용 */
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    /* iOS Safari 길게 눌러 저장 메뉴 방지 */
+    -webkit-touch-callout: none;
+  }
+}
+
 /* Custom scrollbar hide utility */
 @layer utilities {
   .scrollbar-hide {
-    -ms-overflow-style: none;  /* Internet Explorer 10+ */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none; /* Internet Explorer 10+ */
+    scrollbar-width: none; /* Firefox */
   }
   .scrollbar-hide::-webkit-scrollbar {
-    display: none;  /* Safari and Chrome */
+    display: none; /* Safari and Chrome */
   }
 
   /* Horizontal List utility for movie lists */
@@ -21,33 +35,43 @@
     scroll-snap-type: x proximity;
     touch-action: pan-x;
     overscroll-behavior-x: contain;
-    
+
     /* Mobile: hide scrollbars */
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  
+
   .hlist::-webkit-scrollbar {
     height: 0;
   }
-  
+
   /* Desktop: show styled scrollbars */
   @media (min-width: 1024px) {
     .hlist {
       scrollbar-width: thin;
     }
-    
+
     .hlist::-webkit-scrollbar {
       height: 8px;
     }
-    
+
     .hlist::-webkit-scrollbar-track {
       background: rgba(0, 0, 0, 0.06);
     }
-    
+
     .hlist::-webkit-scrollbar-thumb {
       background: rgba(0, 0, 0, 0.3);
       border-radius: 9999px;
     }
+  }
+
+  /* 필요시 드래그 허용 */
+  .drag {
+    -webkit-user-drag: auto;
+    user-select: auto;
+    -webkit-user-select: auto;
+    -moz-user-select: auto;
+    -ms-user-select: auto;
+    -webkit-touch-callout: default;
   }
 }
