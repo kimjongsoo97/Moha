@@ -2,6 +2,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AppRoutes } from "./router";
 import type React from "react";
 import { useGoogleAnalytics } from "./hooks/useGoogleAnalytics";
+import "./index.css";
 
 const LayoutWithAnalytics = ({ children }: { children: React.ReactNode }) => {
   useGoogleAnalytics();
