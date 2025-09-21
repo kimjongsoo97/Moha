@@ -2,7 +2,6 @@
 
 import logging
 import traceback
-from datetime import datetime
 from fastapi import Request, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError

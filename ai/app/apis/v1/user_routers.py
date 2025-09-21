@@ -1,10 +1,10 @@
 # ai/app/apis/v1/user.py
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends
 from app.core.dependencies import get_user_service
 from app.services.user_services import UserService
 from app.schemas.user_schemas import UserChemistryRequest, UserProfileRequest, UserProfileResponse
-from app.schemas.movie_schemas import MovieRecommendResponse, MovieChemistryResponse
+from app.schemas.movie_schemas import MovieChemistryResponse
 from app.utils.logging_decorators import api_logger
 
 router = APIRouter()

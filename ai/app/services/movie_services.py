@@ -5,7 +5,7 @@ from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
 from app.schemas.movie_schemas import MovieRecommendResponse, MovieSimple
-from app.schemas.user_schemas import UserRecommendMovieRequest, UserRating
+from app.schemas.user_schemas import UserRecommendMovieRequest
 from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE, COMBINED_TEXT_TEMPLATE
 from app.core.config import GMS_HEADER, GMS_API_URL
 from app.services.utils.formatting import format_user_ratings, format_movie_details

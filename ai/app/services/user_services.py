@@ -1,11 +1,12 @@
 # ai/app/services/user_services.py
 
+from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
-from app.schemas.movie_schemas import MovieSimple, MovieChemistryResponse, MovieRecommendation, MovieTogetherLiked
-from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile, UserRatingDistribution
+from app.schemas.movie_schemas import MovieChemistryResponse, MovieRecommendation, MovieTogetherLiked
+from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse
 from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
 from app.constants.genres import GENRES_MAP
 from app.core.config import GMS_HEADER, GMS_API_URL
@@ -13,12 +14,11 @@ from app.services.utils.formatting import (
     format_user_ratings, format_user_rating_aggs, format_recommended_movies, 
     format_together_liked_movies, format_user_profile, format_user_ratings_distribution
 )
-from typing import List, Dict
+from typing import List
 import logging
 import numpy as np
 import httpx
 import json
-from fastapi import HTTPException
 
 logger = logging.getLogger(__name__)
 
@@ -227,14 +227,6 @@ class UserService:
             llm_data = {}
         
         return llm_data.get("comment", "추천 이유를 불러올 수 없습니다")
-    
-    
-    # TODO : 서비스 로직에 따라서 사용할 수 있어서, 남겨둠
-    def _combine_embeddings(self, embedding1: np.ndarray, embedding2: np.ndarray) -> np.ndarray:
-        """
-        두 임베딩을 결합하여 공통 선호도 벡터를 생성합니다.
-        """
-        return (embedding1 + embedding2) / 2
     
     # ================================ #
     #  API: /api/v1/user/info          #

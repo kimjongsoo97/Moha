@@ -1,6 +1,6 @@
 # ai/app/apis/v1/movie_router.py
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends
 from app.core.dependencies import get_movie_service
 from app.services.movie_services import MovieService
 from app.schemas.movie_schemas import MovieRecommendResponse
