@@ -21,9 +21,7 @@ export default function MyPageEditForm() {
         const data = res.data.data;
 -
 
-        console.log("@@@@@@@@@@@해쉬태그 주세요 @@@@@@@")
-      console.log(JSON.stringify(hashtags))
-      console.log("@@@@@@@@@@@@@")
+      console.log('해시태그', JSON.stringify(hashtags))
 
         setEmail(data.email);
         setHashtags(data.hashtags || {});
@@ -60,8 +58,7 @@ export default function MyPageEditForm() {
   };
 
   return (
-    <>
-      <h1 className="text-xl font-bold text-center mb-8">정보 수정하기</h1>
+    <div className="w-full max-w-lg mx-auto px-6 py-12">
 
       {/* 이메일 */}
       <div className="mb-6">
@@ -109,6 +106,6 @@ export default function MyPageEditForm() {
           className="w-full font-bold py-4 px-6 rounded-full"
         />
       </div>
-    </>
+    </div>
   );
 }

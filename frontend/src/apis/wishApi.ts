@@ -2,6 +2,7 @@ import api from '@/apis'
 
 const BASE_URL="/v1/wishlist"
 
+//찜 리스트
 export async function getWishlist(size: number = 20, cursor?: string) {
   return api.get(`${BASE_URL}/me`, {
     params: {
@@ -10,9 +11,13 @@ export async function getWishlist(size: number = 20, cursor?: string) {
     }
   });
 }
+
+// 찜 추가
 export async function addWish(movieId:number){
     return api.post(`${BASE_URL}/${movieId}`)
 }
+
+// 찜 삭제
 export async function deleteWish(movieId:number){
     return api.delete(`${BASE_URL}/${movieId}`)
 
