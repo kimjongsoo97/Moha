@@ -54,7 +54,7 @@ class MovieRepository:
             for row in rows
         ]
     
-    async def search_similar_movies_all(self, user_id: int, embedding_vector: np.ndarray, top_k: int) -> List[MovieSimple]:
+    async def search_similar_movies_all(self, user_id: int, embedding_vector: np.ndarray, top_k: int = 50) -> List[MovieSimple]:
         """
         임베딩 벡터를 기반으로 유사한 영화를 검색합니다.
         본 영화와 안 본 영화 모두 포함합니다. (궁합 추천용)

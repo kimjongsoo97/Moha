@@ -104,16 +104,14 @@ class UserService:
         두 사용자의 교집합을 통한 함께 볼 추천 영화를 반환합니다.
         6개 이상 2의 배수로 제한합니다.
         """
-        # 충분한 수의 영화를 검색하기 위해 큰 값으로 설정
-        search_limit = 50
         
         # 사용자 A의 추천 영화 검색
         user_embedding = await self._get_user_embedding(user_id)
-        user_movies = await self.movie_repo.search_similar_movies_all(user_id, user_embedding, top_k=search_limit)
+        user_movies = await self.movie_repo.search_similar_movies_all(user_id, user_embedding)
         
         # 사용자 B의 추천 영화 검색
         partner_embedding = await self._get_user_embedding(partner_user_id)
-        partner_movies = await self.movie_repo.search_similar_movies_all(partner_user_id, partner_embedding, top_k=search_limit)
+        partner_movies = await self.movie_repo.search_similar_movies_all(partner_user_id, partner_embedding)
         
         # 교집합 찾기
         user_movie_ids = {movie.movie_id for movie in user_movies}
@@ -127,7 +125,7 @@ class UserService:
                 recommended_movies.append(MovieRecommendation(
                     movie_id=int(movie.movie_id),
                     title=movie.movie_title,
-                    poster_path=movie.poster_path or "",
+                    poster_path=movie.poster_path,
                     wishlisted=movie.wishlisted,
                     watched=movie.watched
                 ))
