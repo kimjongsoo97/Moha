@@ -51,7 +51,7 @@ export default function MyPageEditForm() {
         hashtags,
         showMyRating,
       });
-      navigate("/mypage");
+      navigate("/mypage/profile");
     } catch (err) {
       console.error("프로필 저장 실패:", err);
     }
