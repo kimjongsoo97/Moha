@@ -27,7 +27,8 @@ export default function Input({ type = 'text', className = '', autoComplete, onC
     <div className="relative w-full">
       <input
         type={inputType}
-        className={`${className} w-full px-4 py-3 border-b-2 border-custom-lightgray focus:outline-none focus:border-custom-darkgray text-sm`}
+        disabled={props.disabled} 
+        className={`${className} w-full px-4 py-3 border-b-2 border-custom-lightgray focus:outline-none focus:border-custom-darkgray text-sm disabled:text-custom-darkgray disabled:bg-gray-200`}
          autoComplete={isPassword ? 'new-password' : autoComplete || undefined}
         {...props}
         onChange={handleInputChange}

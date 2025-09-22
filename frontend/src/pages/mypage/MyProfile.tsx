@@ -1,12 +1,12 @@
 // frontend/src/pages/mypage/MyProfile.tsx
 
-import { type ReactElement, useEffect, useState } from "react";
+import { type ReactElement, useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
 import PageHeader from "../../components/layout/PageHeader";
 import RowMovieList from "../../components/common/movieList/RowMovieList";
-import { getMyProfile } from "@/apis/profileApi";
+import { getMyProfile, analysisProfile } from "@/apis/profileApi";
 
 interface UserData {
   nickname: string;
@@ -27,25 +27,27 @@ export default function MyProfile() {
   const [loading, setLoading] = useState(false);
   const [userData, setUserData] = useState<any | null>(null);
 
-  // API 호출
-  useEffect(() => {
-    async function fetchMyProfile() {
-      setLoading(true);
-      try {
-        const res = await getMyProfile();
+  // 🔹 1️⃣ 재사용 가능한 fetch 함수
+  const fetchMyProfile = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await getMyProfile();
       if (res.data.success) {
         setUserData(res.data.data);
         console.log("userData", res.data.data);
       }
     } catch (e) {
-        console.log("프로필 로드 실패", e);
-        navigate("/login", { replace: true });
-      } finally {
-        setLoading(false);
-      }
+      console.log("프로필 로드 실패", e);
+      navigate("/login", { replace: true });
+    } finally {
+      setLoading(false);
     }
+  }, [navigate]);
+
+  // 🔹 2️⃣ 최초 로딩 시 한 번만 실행
+  useEffect(() => {
     fetchMyProfile();
-  }, []);
+  }, [fetchMyProfile]);
 
   if (loading) return <div className="p-4">로딩 중…</div>;
   if (!userData) return <div className="p-4">데이터가 없습니다.</div>;
@@ -198,10 +200,28 @@ export default function MyProfile() {
   const handleEditProfile = () => navigate("/mypage/edit");
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
   const handleProfileSave = () => navigate("/mypage/edit");
-  const handleUpdateProfile = () => navigate("/mypage/edit");
+ // 1️⃣ MyProfile 컴포넌트 안쪽
+const handleUpdateProfile = async () => {
+  try {
+    setLoading(true); // 로딩 스피너 표시 (선택)
+    const res = await analysisProfile();
+    if (res.data.success) {
+      // 재분석이 끝났으면 프로필을 다시 조회
+      await fetchMyProfile();   
+      alert("프로필이 갱신되었습니다.");
+    } else {
+      alert("프로필 갱신 실패");
+    }
+  } catch (e) {
+    console.error("프로필 갱신 에러", e);
+    alert("프로필 갱신 중 오류가 발생했습니다.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
-    <div className="bg-white items-center">
+    <div className="bg-white w-full items-center mx-4">
       <PageHeader title="마이페이지" onBackClick={() => navigate(-1)} />
       <div className="pt-[80px]">
         {/* 상단 버튼들 */}
@@ -209,7 +229,8 @@ export default function MyProfile() {
           {/* 왼쪽 : 프로필 갱신하기 */}
           <button
             onClick={handleUpdateProfile}
-            className="w-auto text-sm text-white py-1 px-2 rounded-md bg-custom-red hover:bg-custom-redhover transition"
+            disabled={!userData?.canRefresh}
+            className="w-auto text-sm text-white py-1 px-2 rounded-md bg-custom-red hover:bg-custom-redhover transition disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
             프로필 갱신하기
           </button>

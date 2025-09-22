@@ -9,9 +9,9 @@ import DeleteForm from '../../components/container/DeleteForm';
  */
 export default function DeleteAccount() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white w-full">
       <PageHeader title="회원 탈퇴" />
-      <div className="max-w-2xl mx-auto px-4 pt-[76px] pb-6">
+      <div className="w-full mx-auto px-4 pt-[76px] pb-6">
         <DeleteForm />
       </div>
     </div>
