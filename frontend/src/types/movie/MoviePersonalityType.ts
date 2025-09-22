@@ -9,7 +9,7 @@ export interface MoviePersonalityType {
   imagePath: string;
   recommendedMovies: {
     id?: string;
-    movieId?: string;
+    movieId?: string | number;
     title: string;
     posterUrl: string;
   }[];

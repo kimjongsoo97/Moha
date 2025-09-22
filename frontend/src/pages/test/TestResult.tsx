@@ -36,18 +36,18 @@ export default function PreferenceTestResultPage() {
     answers.forEach((answer, index) => {
       const isA = answer === 'A';
       switch (index) {
-        case 0: isA ? (scores.artist += 2) : (scores.blockbuster += 2); break;
-        case 1: isA ? (scores.romantic += 2) : (scores.action += 2); break;
-        case 2: isA ? (scores.detective += 2) : (scores.romantic += 2); break;
-        case 3: isA ? (scores.romantic += 2) : (scores.fantasy += 2); break;
-        case 4: isA ? (scores.detective += 2) : (scores.comedy += 2); break;
-        case 5: isA ? (scores.romantic += 2) : (scores.action += 2); break;
-        case 6: isA ? (scores.artist += 2) : (scores.comedy += 2); break;
-        case 7: isA ? (scores.detective += 2) : (scores.comedy += 2); break;
-        case 8: isA ? (scores.artist += 2) : (scores.comedy += 2); break;
-        case 9: isA ? (scores.detective += 2) : (scores.comedy += 2); break;
-        case 10: isA ? (scores.artist += 2) : (scores.comedy += 2); break;
-        case 11: isA ? (scores.detective += 2) : (scores.blockbuster += 2); break;
+        case 0:  isA ? (scores.artist += 2)      : (scores.blockbuster += 2); break;
+        case 1:  isA ? (scores.romantic += 2)    : (scores.action += 2); break;
+        case 2:  isA ? (scores.artist += 2)      : (scores.detective += 2); break;
+        case 3:  isA ? (scores.romantic += 2)    : (scores.fantasy += 2); break;
+        case 4:  isA ? (scores.detective += 2)   : (scores.twist += 2); break;
+        case 5:  isA ? (scores.romantic += 2)    : (scores.action += 2); break;
+        case 6:  isA ? (scores.artist += 2)      : (scores.comedy += 2); break;
+        case 7:  isA ? (scores.twist += 2)       : (scores.comedy += 2); break;
+        case 8:  isA ? (scores.detective += 2)   : (scores.comedy += 2); break;
+        case 9:  isA ? (scores.artist += 2)      : (scores.comedy += 2); break;
+        case 10: isA ? (scores.fantasy += 2)     : (scores.blockbuster += 2); break;
+        case 11: isA ? (scores.detective += 2)   : (scores.blockbuster += 2); break;
         default: break;
       }
     });
@@ -65,7 +65,7 @@ export default function PreferenceTestResultPage() {
 
   const recommendedMovies = result.recommendedMovies.map(movie => ({
     ...movie,
-    id: movie.id || movie.movieId || ''
+    id: String(movie.id || movie.movieId || '')
   }));
 
   const defaultOneLiner = useMemo(() => {
@@ -105,10 +105,11 @@ export default function PreferenceTestResultPage() {
 
     const payload = {
       type: (result as any)?.code || (result?.id?.toUpperCase?.() ?? 'A1'),
-      profileUrl: profileUrlFromStore || '/assets/profile-default.png',
+      profileUrl: result.imagePath || '/assets/profile-default.png',
       hashtag: defaultHashtags,
       oneLiner: defaultOneLiner,
     };
+    
 
     try {
       await postOnboardingResult(payload);

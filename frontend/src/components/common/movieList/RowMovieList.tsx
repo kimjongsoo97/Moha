@@ -4,7 +4,7 @@ import RowMovieCard from './RowMovieCard';
 
 interface Movie {
   id?: string;
-  movieId?: string;
+  movieId?: string | number;
   title: string;
   posterUrl: string;
 }
@@ -51,7 +51,7 @@ export default function RowMovieList({ movies, onMovieClick, className = '', hid
           title={movie.title ?? "제목 없음"} // title이 없으면 기본값
           url={movie.posterUrl ?? "/default-poster.png"} // posterUrl 없으면 대체 이미지
           onClick={() => {
-            const id = movie.id || movie.movieId;
+            const id = movie.id || String(movie.movieId);
             console.log('Movie clicked:', movie, 'ID:', id);
             if (id) {
               onMovieClick(id);
