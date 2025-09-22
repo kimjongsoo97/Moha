@@ -52,12 +52,12 @@ export default function MatchingInputPage() {
   }, [inputValue]);
 
   return (
-    <div className="min-h-screen bg-white pt-16">
+    <div className="w-full min-h-screen bg-white pt-16">
       <PageHeader title="영화 궁합" />
       <div className="w-full px-4 py-8">
         {/* 이미지와 텍스트 */}
         <div className="text-center mb-8">
-          <div className="w-full mb-2 rounded-lg overflow-hidden">
+          <div className="w-full max-w-[400px] mx-auto mb-2 rounded-lg overflow-hidden">
             <img
               src={friendMatchMoha}
               alt="친구와 궁합보기"
