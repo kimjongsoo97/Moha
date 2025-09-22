@@ -5,16 +5,22 @@ import Checkbox from "../common/Checkbox";
 import { useUserStore } from "@/stores/userStore";
 import { deleteUser } from "@/apis/userApi";
 
-export default function DeleteForm() {
+interface DeleteFormProps {
+  email: string; // 전달받을 이메일
+}
+
+export default function DeleteForm({ email }: DeleteFormProps) {
   const navigate = useNavigate();
   const logout = useUserStore((state) => state.logout);
+  const nowUser = useUserStore();
   const [password, setPassword] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [inputEmail, setInputEmail] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleDeleteAccount = async() => {
+  const handleDeleteAccount = async () => {
     if (!confirmDelete) {
       alert("탈퇴 확인을 체크해주세요.");
       return;
@@ -44,6 +50,9 @@ export default function DeleteForm() {
     }
   };
 
+  // 버튼 활성화 조건: 체크박스가 true 이고 입력값이 email과 동일
+  const deleteBtnDisabled = !confirmDelete || inputEmail.trim() !== email;
+
   return (
     <div className="mx-auto w-full mt-[80px] space-y-10">
       {/* 경고 메시지 */}
@@ -66,28 +75,6 @@ export default function DeleteForm() {
         </div>
       </div>
 
-      {/* 비밀번호 입력 */}
-      {/* <div className="space-y-2 mb-6">
-        <label className="block text-sm text-gray-600 font-medium">비밀번호 확인</label>
-        <div className="relative">
-          <input
-            type={showPassword ? 'text' : 'password'}
-            name="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full py-3 px-0 text-xl bg-transparent border-0 border-b-2 border-gray-200 focus:border-gray-400 focus:outline-none focus:ring-0 transition-colors"
-            placeholder="비밀번호를 입력해주세요"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-0 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          >
-            <i className={`ri-eye-${showPassword ? 'line' : 'off-line'} text-xl`}></i>
-          </button>
-        </div>
-      </div> */}
-
       {/* 확인 체크박스 */}
       <div className="mb-8">
         <Checkbox
@@ -97,24 +84,37 @@ export default function DeleteForm() {
           onChange={(e) => setConfirmDelete(e.target.checked)}
         />
       </div>
-
-      {/* 탈퇴 버튼 */}
+      {/* 이메일 입력 (체크박스 true일 때만 활성화) */}
+      <div className="space-y-2 mb-12">
+        <label className="block text-sm text-gray-600 font-medium">
+          이메일 확인
+        </label>
+        <input
+          type="text"
+          value={inputEmail}
+          onChange={(e) => setInputEmail(e.target.value)}
+          disabled={!confirmDelete} // ✅ 체크박스가 true여야 입력 가능
+          className={`w-full py-3 px-0 text-xl bg-transparent border-0 border-b-2
+            ${
+              confirmDelete
+                ? "border-gray-200 focus:border-gray-400"
+                : "border-gray-100 text-gray-400"
+            }
+            focus:outline-none focus:ring-0 transition-colors`}
+          placeholder="가입한 이메일 주소를 입력해주세요."
+        />
+      </div>
+      {/* 탈퇴 버튼 (조건이 만족될 때만 활성화) */}
       <div className="space-y-3">
+
         <Button
           onClick={handleDeleteAccount}
           text="계정 탈퇴하기"
-          disabled={!confirmDelete}
+          disabled={deleteBtnDisabled || loading} // ✅ 조건 미충족 시 비활성화
           variant="danger"
           className="w-full font-bold py-4 px-6 rounded-full"
         />
       </div>
-
-      {/* 도움말
-      <div className="mt-6 text-center">
-        <p className="text-xs text-gray-500">
-          계정 탈퇴에 문제가 있으시면 고객센터로 문의해주세요.
-        </p>
-      </div> */}
     </div>
   );
 }

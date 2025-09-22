@@ -22,7 +22,7 @@ export default function MyPageEditForm() {
       try {
         const res = await getProfile();
         const data = res.data.data;
-        -console.log("해시태그", JSON.stringify(hashtags));
+        console.log("해시태그", JSON.stringify(hashtags));
 
         setEmail(data.email);
         setHashtags(data.hashtags || {});
@@ -92,7 +92,11 @@ export default function MyPageEditForm() {
   };
 
   const handleChangePassword = () => navigate('/mypage/editPassword');
-  const handleDeleteAccount = () => navigate('/mypage/delete');
+ const handleDeleteAccount = () => {
+  navigate("/mypage/delete", {
+    state: { email },   // ✅ email 전달
+  });
+};
 
   return (
     <div className="w-full mx-auto px-6 py-12">
