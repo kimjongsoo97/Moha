@@ -1,192 +1,269 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import PageHeader from '../../components/layout/PageHeader';
-import FilterBar from '../../components/section/FilterBar';
-import ColMovieList from '../../components/container/ColMovieList';
-import { deleteWish, getWishlist } from '@/apis/wishApi';
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import PageHeader from "../../components/layout/PageHeader";
+import FilterBar from "../../components/section/FilterBar";
+import ColMovieList from "../../components/container/ColMovieList";
+import { deleteWish, getWishlist, addWish } from "@/apis/wishApi";
+import { getRatedList, postRatings } from "@/apis/ratingsApi";
+import ColMovieListSkeleton from "@/components/common/skeleton/ColMovieSkeleton";
 
 export default function Wishlist() {
   const navigate = useNavigate();
-  const [selectedGenres, setSelectedGenres] = useState<string[]>(['전체']);
+  const [selectedGenres, setSelectedGenres] = useState<string[]>(["전체"]);
   const [movieRatings, setMovieRatings] = useState<Record<string, number>>({});
   const [wishlistedMovies, setWishlistedMovies] = useState<Set<string>>(new Set());
   const [ratingMovies, setRatingMovies] = useState<any[]>([]);
 
   const [movies, setMovies] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [hasNext, setHasNext] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [wlNextCursor, setWlNextCursor] = useState<string | null>(null);
+  const [wlHasNext, setWlHasNext] = useState(false);
+  const [rtNextCursor, setRtNextCursor] = useState<string | null>(null);
+  const [rtHasNext, setRtHasNext] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'wishlist' | 'ratings'>('wishlist');
+  const [activeTab, setActiveTab] = useState<"wishlist" | "ratings">("wishlist");
 
-  const genres = [
-    '전체', '로맨스', '추리', '액션', '코미디',
-    '드라마', '스릴러', 'SF', '판타지', '애니메이션'
-  ];
+  const genres = ["전체", "로맨스", "액션", "코미디", "드라마", "스릴러", "SF", "판타지", "애니메이션"];
 
-const fetchWishlist = async (cursor?: string | null) => {
-  setLoading(true);
-  try {
-    const res = await getWishlist(20, cursor);
-    if (res.data.success) {
-      const { content, meta } = res.data.data;
+  const norm = (s: string) => s?.toLowerCase().trim();
+  const intersects = (movieGenres: string[] = [], selected: string[]) => {
+    if (!movieGenres.length) return false;
+    const set = new Set(movieGenres.map(norm));
+    return selected.some((g) => set.has(norm(g)));
+  };
 
-      const mappedMovies = content.map((m: any) => ({
-        id: String(m.movieId ?? m.tmdbMovieId),
+  const fetchWishlist = useCallback(async (cursor?: string | null) => {
+    const paging = Boolean(cursor);
+    paging ? setLoadingMore(true) : setLoading(true);
+    try {
+      const res = await getWishlist(20, cursor);
+      if (!res?.data?.success) return;
+
+      const { content = [], meta = {} } = res.data.data ?? {};
+      const mapped = content.map((m: any) => ({
+        id: String(m.movieId ?? m.tmdbMovieId ?? m.id),
         title: m.title,
-        posterUrl: m.posterPath,
-        country: m.originCountry?.join(', ') || '',
-        releaseYear: m.releaseDate?.split('-')[0] || '',
-        rating: m.myRating ?? 0,
+        posterUrl: m.posterPath ?? m.poster ?? "",
+        country: m.countries ?? [],
+        releaseYear: (m.releaseDate ?? m.releasedAt ?? "").split("-")[0] || "",
+        rating: m.myRating ?? m.rating ?? 0,
+        genres: m.genres ?? m.genreNames ?? [],
       }));
-// 별점 탭 데이터 가져오기
-const fetchRatings = async () => {
-  setLoading(true);
-  try {
-    const res = await getRatedMovies(); // ⭐️ 별점 API
-    if (res.data.success) {
-      const mapped = res.data.data.map((m: any) => ({
-        id: String(m.movieId),
+
+      setMovies((prev) => (cursor ? [...prev, ...mapped] : mapped));
+
+      setWishlistedMovies((prev) => {
+        const next = new Set(prev);
+        for (const m of mapped) next.add(m.id);
+        return next;
+      });
+
+      setWlNextCursor(meta.nextCursor ?? null);
+      setWlHasNext(Boolean(meta.hasNext));
+    } catch (e) {
+      console.error("위시리스트 불러오기 실패:", e);
+    } finally {
+      paging ? setLoadingMore(false) : setLoading(false);
+    }
+  }, []);
+
+  // 별점 탭 데이터 가져오기
+  const fetchRatings = useCallback(async (cursor?: string | null) => {
+    const paging = Boolean(cursor);
+    paging ? setLoadingMore(true) : setLoading(true);
+    try {
+      const res = await getRatedList(20, cursor);
+      if (!res?.data?.success) return;
+
+      const { content = [], meta = {} } = res.data.data ?? {};
+      const mapped = content.map((m: any) => ({
+        id: String(m.movieId ?? m.tmdbMovieId ?? m.id),
         title: m.title,
-        posterUrl: m.posterPath,
-        country: m.originCountry?.join(', ') || '',
-        releaseYear: m.releaseDate?.split('-')[0] || '',
-        rating: m.myRating ?? 0,
+        posterUrl: m.posterPath ?? m.poster ?? "",
+        country: m.countries ?? [],
+        releaseYear: (m.releaseDate ?? m.releasedAt ?? "").split("-")[0] || "",
+        rating: m.myRating ?? m.rating ?? 0,
+        genres: m.genres ?? m.genreNames ?? [],
+        wishlisted: m.wishlisted,
       }));
-      setRatingMovies(mapped);
+
+      setRatingMovies((prev) => (cursor ? [...prev, ...mapped] : mapped));
+      setRtNextCursor(meta.nextCursor ?? null);
+      setRtHasNext(Boolean(meta.hasNext));
+    } catch (e) {
+      console.error("평가 영화 불러오기 실패:", e);
+    } finally {
+      paging ? setLoadingMore(false) : setLoading(false);
     }
-  } finally {
-    setLoading(false);
-  }
-};
-
-
-      // 영화 리스트 세팅 (cursor 있으면 이어붙임)
-      setMovies((prev) => (cursor ? [...prev, ...mappedMovies] : mappedMovies));
-
-      // 페이지네이션 정보
-      setNextCursor(meta.nextCursor);
-      setHasNext(meta.hasNext);
-
-      // 위시리스트된 영화 ID 세팅
-      setWishlistedMovies(
-        new Set(mappedMovies.map((m: any) => m.id))
-      );
-    }
-  } catch (e) {
-    console.error('위시리스트 불러오기 실패:', e);
-  } finally {
-    setLoading(false);
-  }
-};  
-
-  // useEffect(() => {
-  //   fetchWishlist(null); // 첫 로딩
-  // }, []);
+  }, []);
 
   useEffect(() => {
-  if (activeTab === 'wishlist') fetchWishlist(null);
-  else fetchRatings();
-}, [activeTab]);
+    if (activeTab === "wishlist") fetchWishlist(null);
+    else fetchRatings(null);
+  }, [activeTab, fetchWishlist, fetchRatings]);
+
+  useEffect(() => {
+    setSelectedGenres(["전체"]);
+  }, [activeTab]);
 
   const handleGenreClick = (genre: string) => {
-    if (genre === '전체') {
-      setSelectedGenres(['전체']);
-    } else {
-      const newGenres = selectedGenres.includes('전체')
-        ? [genre]
-        : selectedGenres.includes(genre)
-          ? selectedGenres.filter(g => g !== genre)
-          : [...selectedGenres.filter(g => g !== '전체'), genre];
-      setSelectedGenres(newGenres.length === 0 ? ['전체'] : newGenres);
+    if (genre === "전체") return setSelectedGenres(["전체"]);
+    const hasAll = selectedGenres.includes("전체");
+    const exists = selectedGenres.includes(genre);
+    const base = hasAll ? [] : selectedGenres;
+    const next = exists ? base.filter((g) => g !== genre) : [...base, genre];
+    setSelectedGenres(next.length ? next : ["전체"]);
+  };
+
+  const handleWishlistToggle = async (movieId: string) => {
+    const movie = activeTab === "wishlist" ? movies.find((m) => m.id === movieId) : ratingMovies.find((m) => m.id === movieId);
+    // wishlist 탭이면 무조건 wishlisted = true, ratings 탭이면 필드값을 신뢰
+    const isWishlisted = activeTab === "wishlist" ? true : Boolean(movie?.wishlisted);
+
+    try {
+      if (isWishlisted) {
+        if (!window.confirm("정말 삭제하시겠습니까?")) return;
+
+        await deleteWish(Number(movieId));
+
+        if (activeTab === "wishlist") {
+          setMovies((prev) => prev.filter((m) => m.id !== movieId));
+        } else {
+          setRatingMovies((prev) => prev.map((m) => (m.id === movieId ? { ...m, wishlisted: false } : m)));
+        }
+      } else {
+        await addWish(Number(movieId));
+
+        if (activeTab === "ratings") {
+          setRatingMovies((prev) => prev.map((m) => (m.id === movieId ? { ...m, wishlisted: true } : m)));
+        } else {
+          setMovies((prev) => prev.map((m) => (m.id === movieId ? { ...m, wishlisted: true } : m)));
+        }
+      }
+    } catch (e) {
+      console.error("위시 토글 실패:", e);
+      alert("위시리스트 처리에 실패했습니다.");
     }
   };
 
-const handleWishlistToggle = async (movieId: string) => {
-  // 안내 문구 띄우기
-  const confirmDelete = window.confirm("정말 삭제하시겠습니까?");
-  if (!confirmDelete) return;
+  const handleRatingChange = async (movieId: string, newRating: number) => {
+    try {
+      const res = await postRatings(Number(movieId), newRating);
+      const payload = res?.data?.data;
+      if (!payload) return;
 
-  try {
-    await deleteWish(Number(movieId)); // 서버에서 삭제
-    setWishlistedMovies((prev) => {
-      const updated = new Set(prev);
-      updated.delete(movieId);
-      return updated;
-    });
-    setMovies((prev) => prev.filter((m) => m.id !== movieId)); // 리스트에서도 제거
-    console.log("위시리스트 삭제 성공:", movieId);
-  } catch (e) {
-    console.error("위시리스트 삭제 실패:", e);
-    alert("삭제에 실패했습니다. 다시 시도해주세요.");
-  }
-};
+      const { action, rating } = payload as {
+        action: "CREATED" | "UPDATED" | "DELETED";
+        movieId: number;
+        rating: number | null;
+      };
 
-  const handleRatingChange = (movieId: string, rating: number) => {
-    setMovieRatings(prev => ({
-      ...prev,
-      [movieId]: rating
-    }));
+      if (action === "DELETED") {
+        setMovieRatings((prev) => {
+          const { [movieId]: _, ...rest } = prev;
+          return rest;
+        });
+
+        if (activeTab === "ratings") {
+          setRatingMovies((prev) => prev.filter((m) => m.id !== String(movieId)));
+        } else if (activeTab === "wishlist") {
+          setMovies((prev) => prev.map((m) => (m.id === String(movieId) ? { ...m, rating: 0 } : m)));
+        }
+      } else {
+        const nextRating = Number(rating ?? 0);
+
+        setMovieRatings((prev) => ({ ...prev, [movieId]: nextRating }));
+
+        if (activeTab === "wishlist") {
+          setMovies((prev) => prev.map((m) => (m.id === String(movieId) ? { ...m, rating: nextRating } : m)));
+        } else if (activeTab === "ratings") {
+          setRatingMovies((prev) => {
+            const idx = prev.findIndex((m) => m.id === String(movieId));
+            if (idx >= 0) {
+              const copy = [...prev];
+              copy[idx] = { ...copy[idx], rating: nextRating };
+              return copy;
+            }
+            return prev;
+          });
+        }
+      }
+    } catch (e) {
+      console.error("별점 저장 실패:", e);
+      alert("평가 저장에 실패했습니다.");
+    }
   };
 
   const handleMovieClick = (movieId: string) => {
     navigate(`/movie/${movieId}`);
-    console.log(movieId)
+    console.log(movieId);
   };
 
+  const displayed = activeTab === "wishlist" ? movies : ratingMovies;
+  const filtered = selectedGenres.length === 1 && selectedGenres[0] === "전체" ? displayed : displayed.filter((m) => intersects(m.genres, selectedGenres));
+
+  const handleLoadMore = () => {
+    if (activeTab === "wishlist") {
+      if (wlHasNext && wlNextCursor) fetchWishlist(wlNextCursor);
+    } else {
+      if (rtHasNext && rtNextCursor) fetchRatings(rtNextCursor);
+    }
+  };
+
+  const showLoadMore = activeTab === "wishlist" ? wlHasNext && !!wlNextCursor : rtHasNext && !!rtNextCursor;
+
   return (
-     <div className="min-h-screen flex flex-col items-center justify-start bg-white">
+    <div className="flex flex-col items-center justify-start w-full min-h-screen">
       <PageHeader title="내 영화 목록" onBackClick={() => navigate(-1)} />
-      <div style={{ marginTop: '80px' }}>
+      <div className="mt-16 w-full flex-col">
         {/* 탭 영역 */}
-        <div className="flex border-b border-gray-200">
+        <div className="flex border-b w-full border-gray-200">
           <button
-            className={`px-6 py-3 font-semibold transition-colors 
-              ${activeTab === 'wishlist'
-                ? 'border-b-2 border-custom-red text-custom-red'
-                : 'text-gray-500 hover:text-gray-700'}`}
-            onClick={() => setActiveTab('wishlist')}
+            className={`px-7 py-3 font-semibold transition-colors flex gap-1 items-center
+              ${activeTab === "wishlist" ? "border-b-2 border-grayscale-50 text-grayscale-50" : "text-grayscale-30 hover:text-grayscale-40"}`}
+            onClick={() => setActiveTab("wishlist")}
           >
-            찜목록 
-            <i className="ri-bookmark-line text-lg"></i>
+            찜 목록
+            <i className="ri-bookmark-line text-base"></i>
           </button>
           <button
-            className={`px-6 py-3 font-semibold transition-colors 
-              ${activeTab === 'ratings'
-                ?'border-b-2 border-custom-red text-custom-red'
-                : 'text-gray-500 hover:text-gray-700'}`}
-            onClick={() => setActiveTab('ratings')}
+            className={`px-7 py-3 font-semibold transition-colors flex gap-1 items-center
+              ${activeTab === "ratings" ? "border-b-2 border-grayscale-50 text-grayscale-50" : "text-grayscale-30 hover:text-grayscale-40"}`}
+            onClick={() => setActiveTab("ratings")}
           >
-            이전 평가 영화 
-            <i className="ri-user-star-line text-lg"></i>
+            이전 평가 영화
+            <i className="ri-user-star-line text-base"></i>
           </button>
         </div>
-        <FilterBar 
-          genres={genres}
-          selectedGenres={selectedGenres}
-          onGenreClick={handleGenreClick}
-        />
+        <FilterBar genres={genres} selectedGenres={selectedGenres} onGenreClick={handleGenreClick} variant="scroll" />
 
-        {loading && <p className="text-center">로딩 중...</p>}
-
-        <ColMovieList
-          movies={movies}
-          wishlistedMovies={wishlistedMovies}
-          movieRatings={movieRatings}
-          onWishlistToggle={handleWishlistToggle}
-          onRatingChange={handleRatingChange}
-          onMovieClick={handleMovieClick}
-        />
+        {loading ? (
+          <ColMovieListSkeleton rows={4} />
+        ) : (
+          <ColMovieList
+            movies={filtered}
+            wishlistedMovies={wishlistedMovies}
+            movieRatings={movieRatings}
+            onWishlistToggle={handleWishlistToggle}
+            onRatingChange={handleRatingChange}
+            onMovieClick={handleMovieClick}
+            mode={activeTab}
+          />
+        )}
 
         {/* 더보기 버튼 */}
-        {hasNext && nextCursor && (
+        {showLoadMore && !loading && (
           <div className="text-center py-4">
-            <button
-              className="px-4 py-2 bg-gray-200 rounded"
-              onClick={() => fetchWishlist(nextCursor)}
-            >
-              더 보기
-            </button>
+            {loadingMore ? (
+              <div className="max-w-3xl mx-auto">
+                <ColMovieListSkeleton rows={2} />
+              </div>
+            ) : (
+              <button className="px-4 py-2 bg-gray-200 rounded" onClick={handleLoadMore}>
+                더 보기
+              </button>
+            )}
           </div>
         )}
       </div>
