@@ -1,12 +1,11 @@
 // frontend/src/pages/matching/MatchingProfile.tsx
+
 import { useState, useEffect, type ReactElement } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
-import BottomNavigation from "../../components/layout/BottomNavigation";
-import Footer from "../../components/layout/Footer";
 import { getProfile } from "@/apis/chemistryApi";
 
 
@@ -224,10 +223,10 @@ export default function MatchingProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-custom-white pt-16">
+    <div className="min-h-screen bg-custom-white pt-16 w-full">
       <PageHeader title="친구 프로필" />
 
-      <div className="max-w-md mx-auto px-4 pb-20">
+      <div className="mx-auto px-4 pb-20 w-full">
         {/* 프로필 카드 */}
         <ProfileCard
           userProfile={userProfile}
