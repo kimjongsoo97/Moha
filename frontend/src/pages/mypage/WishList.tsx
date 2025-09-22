@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import FilterBar from "../../components/section/FilterBar";
 import ColMovieList from "../../components/container/ColMovieList";
-import { deleteWish, getWishlist } from "@/apis/wishApi";
+import { deleteWish, getWishlist, addWish } from "@/apis/wishApi";
 import { getRatedList, postRatings } from "@/apis/ratingsApi";
 
 export default function Wishlist() {
@@ -81,6 +81,7 @@ export default function Wishlist() {
         releaseYear: (m.releaseDate ?? m.releasedAt ?? "").split("-")[0] || "",
         rating: m.myRating ?? m.rating ?? 0,
         genres: m.genres ?? m.genreNames ?? [],
+        wishlisted: m.wishlisted,
       }));
 
       setRatingMovies((prev) => (cursor ? [...prev, ...mapped] : mapped));
@@ -108,18 +109,33 @@ export default function Wishlist() {
   };
 
   const handleWishlistToggle = async (movieId: string) => {
-    if (!window.confirm("정말 삭제하시겠습니까?")) return;
+    const movie = activeTab === "wishlist" ? movies.find((m) => m.id === movieId) : ratingMovies.find((m) => m.id === movieId);
+    // wishlist 탭이면 무조건 wishlisted = true, ratings 탭이면 필드값을 신뢰
+    const isWishlisted = activeTab === "wishlist" ? true : Boolean(movie?.wishlisted);
+
     try {
-      await deleteWish(Number(movieId));
-      setWishlistedMovies((prev) => {
-        const s = new Set(prev);
-        s.delete(movieId);
-        return s;
-      });
-      setMovies((prev) => prev.filter((m) => m.id !== movieId));
+      if (isWishlisted) {
+        if (!window.confirm("정말 삭제하시겠습니까?")) return;
+
+        await deleteWish(Number(movieId));
+
+        if (activeTab === "wishlist") {
+          setMovies((prev) => prev.filter((m) => m.id !== movieId));
+        } else {
+          setRatingMovies((prev) => prev.map((m) => (m.id === movieId ? { ...m, wishlisted: false } : m)));
+        }
+      } else {
+        await addWish(Number(movieId));
+
+        if (activeTab === "ratings") {
+          setRatingMovies((prev) => prev.map((m) => (m.id === movieId ? { ...m, wishlisted: true } : m)));
+        } else {
+          setMovies((prev) => prev.map((m) => (m.id === movieId ? { ...m, wishlisted: true } : m)));
+        }
+      }
     } catch (e) {
-      console.error("위시리스트 삭제 실패:", e);
-      alert("삭제에 실패했습니다. 다시 시도해주세요.");
+      console.error("위시 토글 실패:", e);
+      alert("위시리스트 처리에 실패했습니다.");
     }
   };
 

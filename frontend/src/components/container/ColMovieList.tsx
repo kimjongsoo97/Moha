@@ -9,6 +9,7 @@ interface Movie {
   releaseYear: string;
   rating: number;
   genres?: string[];
+  wishlisted?: boolean;
 }
 
 type Mode = "wishlist" | "ratings";
@@ -41,7 +42,7 @@ export default function ColMovieList({ movies, wishlistedMovies, movieRatings, o
               releaseYear={movie.releaseYear}
               rating={movieRatings[movie.id] ?? movie.rating}
               genres={movie.genres || []}
-              isWishlisted={wishlistedMovies.has(movie.id)}
+              isWishlisted={movie.wishlisted !== undefined ? movie.wishlisted : wishlistedMovies.has(movie.id)}
               onWishlistToggle={onWishlistToggle}
               onClick={() => onMovieClick(movie.id)}
               onRatingChange={onRatingChange}
