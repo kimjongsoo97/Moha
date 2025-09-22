@@ -75,6 +75,10 @@ public class Movie extends BaseTimeEntity {
     private ZonedDateTime lastAttemptedAt;
 
 
+    @Column(name = "genre_cache")
+    @JdbcTypeCode(SqlTypes.ARRAY)   // Postgres text[] 매핑
+    private String[] genreCache;
+
     // 장르 매핑 (movie_id <-> genre_id 기반)
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

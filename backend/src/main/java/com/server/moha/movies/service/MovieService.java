@@ -135,7 +135,7 @@ public class MovieService {
     // 비회원 기준
     @Transactional(readOnly = true)
     public MovieDetailDTO getMovieDetail(Long movieId) {
-        Movie movie = movieRepository.findByMovieIdWithGenres(movieId)
+        Movie movie = movieRepository.findByMovieId(movieId)
                 .orElseThrow(() -> new CustomException(ErrorCode.MOVIE_NOT_FOUND));
 
         // 먼저 기본 DTO 생성
@@ -185,12 +185,7 @@ public class MovieService {
         dto.setRuntime(movie.getRuntime());
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
         dto.setBackdropPath(imageUrlService.backdrop(movie.getBackdropPath()));
-
-        dto.setGenres(
-                movie.getGenres().stream()
-                        .map(Genre::getGenreName)
-                        .toArray(String[]::new)
-        );
+        dto.setGenres(movie.getGenreCache() != null ? movie.getGenreCache() : new String[0]);
         return dto;
     }
 
@@ -198,9 +193,8 @@ public class MovieService {
     @Transactional(readOnly = true)
     public MovieDetailDTO getMovieDetailWithUserInfo(Long userId, Long movieId) {
         // 영화 + 장르
-        Movie movie = movieRepository.findByMovieIdWithGenres(movieId)
+        Movie movie = movieRepository.findByMovieId(movieId)
                 .orElseThrow(() -> new CustomException(ErrorCode.MOVIE_NOT_FOUND));
-
         MovieDetailDTO dto = new MovieDetailDTO();
         dto.setMovieId(movie.getMovieId());
         dto.setTitle(movie.getTitle());
@@ -213,11 +207,7 @@ public class MovieService {
         dto.setCountries(movie.getCountries());
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
         dto.setBackdropPath(imageUrlService.backdrop(movie.getBackdropPath()));
-        dto.setGenres(
-                movie.getGenres().stream()
-                        .map(Genre::getGenreName)
-                        .toArray(String[]::new)
-        );
+        dto.setGenres(movie.getGenreCache() != null ? movie.getGenreCache() : new String[0]);
         dto.setKeywords(movie.getKeywords());
         // 유저 Rating 조회
         UserRatingId ratingId = new UserRatingId(userId, movieId);

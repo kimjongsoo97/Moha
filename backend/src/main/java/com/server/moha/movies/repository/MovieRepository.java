@@ -45,8 +45,8 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
 
     // 장르와 함께 영화 조회 (성능 최적화)
     // 상세보기 에서 사용
-    @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId = :movieId")
-    Optional<Movie> findByMovieIdWithGenres(@Param("movieId") Long movieId);
+    @Query("SELECT m FROM Movie m WHERE m.movieId = :movieId")
+    Optional<Movie> findByMovieId(@Param("movieId") Long movieId);
 
 
     //일일 기준 찜 많은 순으로 보기
@@ -67,59 +67,59 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
 
 
 
-//레이팅 많은 순 조회
-@Query("""
-           SELECT m
-           FROM Movie m
-           JOIN UserRating ur ON ur.userRatingId.movieId = m.movieId
-           WHERE ur.createdAt >= :startDate
-           GROUP BY m
-           ORDER BY COUNT(ur.userRatingId.movieId) DESC
-        """)
-Page<Movie> findTopMoviesByRatingCountWithinPeriod(
-        @Param("startDate") OffsetDateTime startDate,
-        Pageable pageable
-);
+    //레이팅 많은 순 조회
+    @Query("""
+               SELECT m
+               FROM Movie m
+               JOIN UserRating ur ON ur.userRatingId.movieId = m.movieId
+               WHERE ur.createdAt >= :startDate
+               GROUP BY m
+               ORDER BY COUNT(ur.userRatingId.movieId) DESC
+            """)
+    Page<Movie> findTopMoviesByRatingCountWithinPeriod(
+            @Param("startDate") OffsetDateTime startDate,
+            Pageable pageable
+    );
 
 
 
 
-// PostgreSQL용 네이티브 쿼리 (실제 테이블 구조에 맞게 수정)
-// PostgreSQL용 네이티브 쿼리 (genre_cache 활용)
-@Query(value = """
-        SELECT m.movie_id,
-               m.title,
-               m.original_title,
-               m.adult, 
-               m.release_date,
-               m.origin_country,
-               m.poster_path,
-               m.genre_cache
-        FROM movies.movies m
-        WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-           OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-           OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-           OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-        ORDER BY 
-            CASE 
-                WHEN LOWER(m.title) = LOWER(:searchTerm) THEN 1
-                WHEN LOWER(m.original_title) = LOWER(:searchTerm) THEN 2
-                WHEN LOWER(m.title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 3
-                WHEN LOWER(m.original_title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 4
-                ELSE 5
-            END,
-            m.title ASC
-        """,
-        countQuery = """
-        SELECT COUNT(*)
-        FROM movies.movies m
-        WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-           OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
-           OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-           OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-        """,
-        nativeQuery = true)
-Page<Object[]> searchMoviesWithGenresNative(@Param("searchTerm") String searchTerm, Pageable pageable);
+
+    // PostgreSQL용 네이티브 쿼리 (genre_cache 활용)
+    @Query(value = """
+            SELECT m.movie_id,
+                   m.title,
+                   m.original_title,
+                   m.adult, 
+                   m.release_date,
+                   m.origin_country,
+                   m.poster_path,
+                   m.genre_cache
+            FROM movies.movies m
+            WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+               OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+               OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+               OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+            ORDER BY 
+                CASE 
+                    WHEN LOWER(m.title) = LOWER(:searchTerm) THEN 1
+                    WHEN LOWER(m.original_title) = LOWER(:searchTerm) THEN 2
+                    WHEN LOWER(m.title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 3
+                    WHEN LOWER(m.original_title) LIKE LOWER(CONCAT(:searchTerm, '%')) THEN 4
+                    ELSE 5
+                END,
+                m.title ASC
+            """,
+            countQuery = """
+            SELECT COUNT(*)
+            FROM movies.movies m
+            WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+               OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+               OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+               OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
+            """,
+            nativeQuery = true)
+    Page<Object[]> searchMoviesWithGenresNative(@Param("searchTerm") String searchTerm, Pageable pageable);
 
 
     //상세보기 기준으로 가장 비슷한 벡터값의 아이디, 제목, 포스터 가져오기
