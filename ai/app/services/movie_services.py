@@ -48,7 +48,7 @@ class MovieService:
             user_ratings = await self.user_repo.get_user_ratings(user_id)
             
             # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
-            formatted_ratings = format_user_ratings(user_ratings)
+            formatted_ratings = format_user_ratings(user_ratings[:2])
             combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment, formatted_ratings=formatted_ratings)
             
             # 3. 결합된 텍스트를 임베딩 벡터로 변환합니다.
