@@ -169,7 +169,8 @@ export default function MovieDetail() {
         <div className="mb-6 text-center">
           <h3 className="text-lg font-bold mb-3">평점을 남겨보세요</h3>
           <div className="flex justify-center">
-         <StarRating
+          <StarRating
+            key={id}
             initialRating={movieData.myRating}
             movieId={Number(id)}
             onRatingChange={setCurrentRating}
