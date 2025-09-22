@@ -1,11 +1,12 @@
 # ai/app/services/user_services.py
 
+from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
-from app.schemas.movie_schemas import MovieSimple, MovieChemistryResponse, MovieRecommendation, MovieTogetherLiked
-from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile, UserRatingDistribution
+from app.schemas.movie_schemas import MovieChemistryResponse, MovieRecommendation, MovieTogetherLiked
+from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse
 from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
 from app.constants.genres import GENRES_MAP
 from app.core.config import GMS_HEADER, GMS_API_URL
@@ -13,12 +14,11 @@ from app.services.utils.formatting import (
     format_user_ratings, format_user_rating_aggs, format_recommended_movies, 
     format_together_liked_movies, format_user_profile, format_user_ratings_distribution
 )
-from typing import List, Dict
+from typing import List
 import logging
 import numpy as np
 import httpx
 import json
-from fastapi import HTTPException
 
 logger = logging.getLogger(__name__)
 
@@ -104,16 +104,14 @@ class UserService:
         두 사용자의 교집합을 통한 함께 볼 추천 영화를 반환합니다.
         6개 이상 2의 배수로 제한합니다.
         """
-        # 충분한 수의 영화를 검색하기 위해 큰 값으로 설정
-        search_limit = 50
         
         # 사용자 A의 추천 영화 검색
         user_embedding = await self._get_user_embedding(user_id)
-        user_movies = await self.movie_repo.search_similar_movies_all(user_id, user_embedding, top_k=search_limit)
+        user_movies = await self.movie_repo.search_similar_movies_all(user_id, user_embedding)
         
         # 사용자 B의 추천 영화 검색
         partner_embedding = await self._get_user_embedding(partner_user_id)
-        partner_movies = await self.movie_repo.search_similar_movies_all(partner_user_id, partner_embedding, top_k=search_limit)
+        partner_movies = await self.movie_repo.search_similar_movies_all(partner_user_id, partner_embedding)
         
         # 교집합 찾기
         user_movie_ids = {movie.movie_id for movie in user_movies}
@@ -127,7 +125,7 @@ class UserService:
                 recommended_movies.append(MovieRecommendation(
                     movie_id=int(movie.movie_id),
                     title=movie.movie_title,
-                    poster_path=movie.poster_path or "",
+                    poster_path=movie.poster_path,
                     wishlisted=movie.wishlisted,
                     watched=movie.watched
                 ))
@@ -229,14 +227,6 @@ class UserService:
             llm_data = {}
         
         return llm_data.get("comment", "추천 이유를 불러올 수 없습니다")
-    
-    
-    # TODO : 서비스 로직에 따라서 사용할 수 있어서, 남겨둠
-    def _combine_embeddings(self, embedding1: np.ndarray, embedding2: np.ndarray) -> np.ndarray:
-        """
-        두 임베딩을 결합하여 공통 선호도 벡터를 생성합니다.
-        """
-        return (embedding1 + embedding2) / 2
     
     # ================================ #
     #  API: /api/v1/user/info          #

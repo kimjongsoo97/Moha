@@ -3,10 +3,8 @@
 
 import time
 import logging
-from datetime import datetime
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
-# from app.utils.logging_decorators import log_error # This import is no longer needed here
 
 logger = logging.getLogger(__name__)
 
