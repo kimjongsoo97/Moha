@@ -102,26 +102,40 @@ class UserService:
     async def _get_recommended_movies_together(self, user_id: int, partner_user_id: int) -> List[MovieRecommendation]:
         """
         두 사용자의 교집합을 통한 함께 볼 추천 영화를 반환합니다.
-        6개 이상 2의 배수로 제한합니다.
+        교집합 없으면 각자 6개씩 합쳐서 반환합니다.
+        결과는 6개 이상 2의 배수로 제한합니다.
         """
-        
-        # 사용자 A의 추천 영화 검색
+        # 사용자 A 추천
         user_embedding = await self._get_user_embedding(user_id)
         user_movies = await self.movie_repo.search_similar_movies_all(user_id, user_embedding)
         
-        # 사용자 B의 추천 영화 검색
+        # 사용자 B 추천
         partner_embedding = await self._get_user_embedding(partner_user_id)
         partner_movies = await self.movie_repo.search_similar_movies_all(partner_user_id, partner_embedding)
-        
+
         # 교집합 찾기
-        user_movie_ids = {movie.movie_id for movie in user_movies}
-        partner_movie_ids = {movie.movie_id for movie in partner_movies}
-        common_movie_ids = user_movie_ids.intersection(partner_movie_ids)
-        
-        # 교집합 영화들을 MovieRecommendation 형태로 변환
-        recommended_movies = []
-        for movie in user_movies:
-            if movie.movie_id in common_movie_ids:
+        user_movie_ids = {m.movie_id for m in user_movies}
+        partner_movie_ids = {m.movie_id for m in partner_movies}
+        common_movie_ids = user_movie_ids & partner_movie_ids
+
+        recommended_movies: List[MovieRecommendation] = []
+
+        if common_movie_ids:  # 교집합 있으면 그걸로
+            for movie in user_movies:
+                if movie.movie_id in common_movie_ids:
+                    recommended_movies.append(MovieRecommendation(
+                        movie_id=int(movie.movie_id),
+                        title=movie.movie_title,
+                        poster_path=movie.poster_path,
+                        wishlisted=movie.wishlisted,
+                        watched=movie.watched
+                    ))
+        else:  # 교집합 없으면 각각 6개씩 합치기
+            user_top = user_movies[:6]
+            partner_top = partner_movies[:6]
+            combined = user_top + partner_top
+
+            for movie in combined:
                 recommended_movies.append(MovieRecommendation(
                     movie_id=int(movie.movie_id),
                     title=movie.movie_title,
@@ -129,7 +143,6 @@ class UserService:
                     wishlisted=movie.wishlisted,
                     watched=movie.watched
                 ))
-        
         # 6개 이상 2의 배수로 제한
         return self._limit_to_even_count(recommended_movies, min_count=6)
     
