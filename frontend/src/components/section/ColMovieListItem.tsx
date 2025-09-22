@@ -1,4 +1,5 @@
 import StarRating from "../common/StarRating";
+import PosterPlaceholder from "@/assets/common/movie_poster_placeholder.svg?react";
 
 interface ColMovieListItemProps {
   id: string;
@@ -10,16 +11,17 @@ interface ColMovieListItemProps {
   isWishlisted: boolean;
   onWishlistToggle: (id: string) => void;
   onClick: () => void;
-  genres: string[];
+  genres?: string[];
   onRatingChange?: (id: string, newRating: number) => void;
 }
 
 export default function ColMovieListItem({ id, title, posterUrl, country, releaseYear, rating, isWishlisted, onWishlistToggle, onClick, genres, onRatingChange }: ColMovieListItemProps) {
   const visibleCountry = country.length > 0 ? (country.indexOf("KR") >= 0 ? "국내" : "국외") : null;
+  const url = posterUrl === "/static/images/poster-default.jpg" ? null : posterUrl;
   return (
     <div className="flex p-4 border-b border-gray-100 bg-white">
       <div className="w-16 h-24 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0 cursor-pointer" onClick={onClick}>
-        <img src={posterUrl} alt={title} className="w-full h-full object-cover object-top" />
+        {url !== null ? <img src={posterUrl} alt={title} className="w-full h-full object-cover object-top" /> : <PosterPlaceholder className="w-full h-full object-cover object-top" />}
       </div>
 
       <div className="flex-1 ml-3 flex flex-col justify-between">
