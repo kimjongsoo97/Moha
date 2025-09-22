@@ -54,10 +54,10 @@ export default function MatchingInputPage() {
   return (
     <div className="min-h-screen bg-white pt-16">
       <PageHeader title="영화 궁합" />
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="w-full px-4 py-8">
         {/* 이미지와 텍스트 */}
         <div className="text-center mb-8">
-          <div className="w-auto max-w-md mx-auto mb-2 rounded-lg overflow-hidden">
+          <div className="w-full mb-2 rounded-lg overflow-hidden">
             <img
               src={friendMatchMoha}
               alt="친구와 궁합보기"
@@ -72,7 +72,7 @@ export default function MatchingInputPage() {
 
         {/* 입력 필드 */}
         <div className="mb-6">
-          <p className="text-custom-black py-1">추가 정보 입력</p>
+          
           <textarea
             ref={textareaRef}
             value={inputValue}
