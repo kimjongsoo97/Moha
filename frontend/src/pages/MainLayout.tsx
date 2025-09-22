@@ -7,7 +7,7 @@ export default function MainLayout() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen flex flex-col min-w-[320px] mx-auto max-w-4xl relative shadow-md bg-white">
+    <div className="min-h-screen flex flex-col min-w-[320px] mx-auto max-w-3xl relative shadow-md bg-white">
       {/* flex-grow를 사용하여 main 영역이 남은 공간을 모두 채우도록 함 */}
       <main className="flex-grow pb-20 flex items-center">
         {/* pb-20은 BottomNavigation의 높이만큼 콘텐츠 하단에 여백을 줌 */}

@@ -24,7 +24,7 @@ interface PageHeaderProps {
 export default function PageHeader({ title, onBackClick, className = "", rightContent, showBackButton = true }: PageHeaderProps) {
   return (
     <header className={`fixed top-0 left-0 right-0 h-[60px] z-50 ${className}`}>
-      <div className="max-w-4xl mx-auto px-4 h-full flex items-center justify-between relative bg-white border-b border-gray-200">
+      <div className="max-w-3xl mx-auto px-4 h-full flex items-center justify-between relative bg-white border-b border-gray-200">
         {/* 좌측 백버튼 */}
         {showBackButton && (
           <div className="flex items-center w-10">
