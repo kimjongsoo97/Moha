@@ -3,15 +3,14 @@
 import PageHeader from '../../components/layout/PageHeader';
 import PasswordForm from '../../components/container/PasswordForm';
 
-
 /**
  * 비밀번호를 변경하는 페이지입니다.
  */
 export default function ChangePassword() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white w-full">
       <PageHeader title="비밀번호 변경" />
-      <div className="max-w-2xl mx-auto px-4 pt-[76px] pb-6">
+      <div className="w-full mx-auto pt-[76px] pb-6">
         <PasswordForm />
       </div>
     </div>

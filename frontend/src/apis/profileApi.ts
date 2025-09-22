@@ -9,10 +9,6 @@ export async function getMyProfile() {
 
 
 //내 프로필 재분석
-
-
-// export async function getMovieList(page: number = 0, size: number = 20) {
-//   return api.get(`${BASE_URL}`, {
-//     params: { page, size },
-//   });
-// }
+export async function analysisProfile() {
+    return api.post(`${BASE_URL}/analysis`);
+}

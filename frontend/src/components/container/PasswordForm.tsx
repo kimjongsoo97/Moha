@@ -1,46 +1,62 @@
 // frontend/src/components/container/PasswordForm.tsx
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Button from '../common/Button';
-import Input from '../common/Input';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Button from "../common/Button";
+import Input from "../common/Input";
+import { changePassword } from "@/apis/userApi";
 
 export default function PasswordForm() {
   const navigate = useNavigate();
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleChangePassword = () => {
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      alert('모든 필드를 입력해주세요.');
+  const handleChangePassword = async () => {
+    if (!currentPassword || !newPassword || !newPasswordConfirm) {
+      alert("모든 필드를 입력해주세요.");
       return;
     }
-    
-    if (newPassword !== confirmPassword) {
-      alert('새 비밀번호가 일치하지 않습니다.');
+
+    if (newPassword !== newPasswordConfirm) {
+      alert("새 비밀번호가 일치하지 않습니다.");
       return;
     }
-    
+
     if (newPassword.length < 8) {
-      alert('새 비밀번호는 8자 이상이어야 합니다.');
+      alert("새 비밀번호는 8자 이상이어야 합니다.");
       return;
     }
-    
+
     // 비밀번호 변경 로직
-    alert('비밀번호가 성공적으로 변경되었습니다.');
-    navigate('/mypage');
+    setIsLoading(true);
+    try {
+      const res = await changePassword({
+        currentPassword,
+        newPassword,
+        newPasswordConfirm,
+      });
+      // alert('비밀번호가 성공적으로 변경되었습니다.');
+      navigate("/mypage/profile");
+    } catch (e) {
+      console.log("비밀번호 변경 실패:", e);
+    } finally {
+      setIsLoading(false);
+    }
+    // alert('비밀번호가 성공적으로 변경되었습니다.');
+    // navigate('/mypage');
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 relative">
-
-      <div className="max-w-md mx-auto">
-
+    <div className="mx-auto pt-28 py-6 w-full relative">
+      <div className="mx-auto px-4">
         <div className="space-y-8">
           {/* 현재 비밀번호 */}
           <div className="space-y-2">
-            <label className="block text-sm text-gray-600 font-medium">현재 비밀번호</label>
+            <label className="block text-sm text-gray-600 font-medium">
+              현재 비밀번호
+            </label>
             <Input
               type="password"
               name="currentPassword"
@@ -52,7 +68,9 @@ export default function PasswordForm() {
 
           {/* 새 비밀번호 */}
           <div className="space-y-2">
-            <label className="block text-sm text-gray-600 font-medium">새 비밀번호</label>
+            <label className="block text-sm text-gray-600 font-medium">
+              새 비밀번호
+            </label>
             <Input
               type="password"
               name="newPassword"
@@ -64,14 +82,24 @@ export default function PasswordForm() {
 
           {/* 비밀번호 확인 */}
           <div className="space-y-2">
-            <label className="block text-sm text-gray-600 font-medium">비밀번호 확인</label>
+            <label className="block text-sm text-gray-600 font-medium">
+              비밀번호 확인
+            </label>
             <Input
               type="password"
-              name="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              name="newPasswordConfirm"
+              value={newPasswordConfirm}
+              onChange={(e) => setNewPasswordConfirm(e.target.value)}
               placeholder="비밀번호를 한 번 더 입력해주세요"
             />
+            {/* 안내문 영역 고정 */}
+            <div className="min-h-[20px]">
+              {newPasswordConfirm && newPassword !== newPasswordConfirm ? (
+                <p className="text-xs text-red-500 mt-1">
+                  새 비밀번호가 일치하지 않습니다.
+                </p>
+              ) : null}
+            </div>
           </div>
         </div>
 
@@ -79,8 +107,20 @@ export default function PasswordForm() {
           <Button
             onClick={handleChangePassword}
             text="변경하기"
-            variant="primary"
-          className="w-full font-bold py-4 px-6 rounded-full"
+            variant={
+              newPassword &&
+              newPasswordConfirm &&
+              newPassword === newPasswordConfirm
+                ? "primary"
+                : "secondary"
+            }
+            className="w-full font-bold py-4 px-6 rounded-full"
+            disabled={
+              !currentPassword ||
+              !newPassword ||
+              !newPasswordConfirm ||
+              newPassword !== newPasswordConfirm
+            }
           />
         </div>
 
