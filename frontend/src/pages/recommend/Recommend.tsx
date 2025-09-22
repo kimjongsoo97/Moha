@@ -3,21 +3,59 @@ import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import recommendMoha from "../../assets/추천모하.png";
 import Button from "../../components/common/Button";
+import { getLevel, postComment } from "@/apis/recommandationApi";
+import { useUserStore } from "@/stores/userStore";
 
 export default function Recommend() {
   const navigate = useNavigate();
   const [inputValue, setInputValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [loading, setLoading] = useState(false); 
+  const nickname = useUserStore((s) => s.user?.nickname) ?? "";
+  // Recommend.tsx
+  const handleRecommendation = async () => {
+    if (loading) return;
+    setLoading(true);
 
-  const handleRecommendation = () => {
-    navigate("/recommend/result");
+  try {
+    const res = await getLevel();
+    const level = res.data.data?.level;
+
+    if (level == null || level < 1) {
+      alert("유효하지 않은 레벨입니다.");
+      return;
+    }
+
+    const commentToUse = inputValue.trim();
+
+    const { data: result } = await postComment(commentToUse);
+
+          const payload = {
+        inputs: { comment: commentToUse, level },
+        result,
+        ts: Date.now(),
+      };
+      sessionStorage.setItem("recommend:last", JSON.stringify(payload));
+            
+      navigate("/recommend/result", {
+        replace: true,
+        state: { inputs: payload.inputs, result: payload.result },
+      });
+    } catch (err) {
+      console.error("추천 처리 중 에러:", err);
+      alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
+    } finally {
+      setLoading(false);
+    }
   };
+
 
   const charCount = inputValue.length;
   const isOverLimit = charCount > 100;
 
   // textarea 내용 변경 시 높이 자동 조정
   useEffect(() => {
+    
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto"; // 초기화
@@ -25,27 +63,27 @@ export default function Recommend() {
   }, [inputValue]);
 
   return (
-    <div className="min-h-screen bg-white pt-16">
+    <div className="w-full min-h-screen bg-white pt-16">
       <PageHeader title="영화 추천받기" showBackButton={false} />
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="w-full mx-auto px-4 py-8">
         {/* 이미지와 텍스트 */}
-        <div className="text-center mb-8">
-          <div className="w-auto max-w-md mx-auto mb-2 rounded-lg overflow-hidden">
+        <div className="w-full text-center mb-8">
+          <div className="w-full  mx-auto mb-2 rounded-lg overflow-hidden">
             <img
               src={recommendMoha}
-              alt="영화 추천"
-              className="w-full h-full object-cover object-top"
+              alt="영화 추천" 
+              className="w-full max-w-[400px] mx-auto h-full object-cover object-top"
             />
           </div>
           <p className="text-custom-darkgray text-lg font-bold">
-            <span className="text-red-500">[닉네임]</span>님과 <br />딱 맞는
+            <span className="text-red-500">{nickname}</span>님과 <br />딱 맞는
             영화 추천받기
           </p>
         </div>
 
         {/* 입력 필드 */}
         <div className="mb-6">
-          <p className="text-custom-black py-1">추가 정보 입력</p>
+          
           <textarea
             ref={textareaRef}
             value={inputValue}
@@ -66,9 +104,9 @@ export default function Recommend() {
         {/* 추천받기 버튼 */}
         <Button
           onClick={handleRecommendation}
-          text="추천 결과 보기"
-          disabled={isOverLimit}
-          variant={isOverLimit ? "disabled" : "primary"}
+          text={loading ? "처리 중..." : "추천 결과 보기"}   // ✅ 로딩 텍스트
+          disabled={isOverLimit || loading}                  // ✅ 로딩/초과 시 비활성
+          variant={isOverLimit || loading ? "disabled" : "primary"}
         />
       </div>
     </div>

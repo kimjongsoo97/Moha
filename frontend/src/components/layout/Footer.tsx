@@ -1,15 +1,13 @@
+import Logo from "@/assets/moha_logo.svg?react";
 
 export default function Footer() {
   return (
-    <footer className="bg-custom-lightgray py-8 px-4 mt-auto pb-20">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-4">
-          <h3 className="text-lg font-bold mb-2">영화 추천 서비스</h3>
-          <p className="text-gray-600 text-sm">당신만을 위한 개인화된 영화 추천</p>
-        </div>
-        <div className="text-center text-xs text-gray-500 space-y-1">
-          <p>© 2024 Movie Recommendation Service</p>
-          <p>개인정보처리방침 | 이용약관 | 고객센터</p>
+    <footer className="py-8 px-4 mt-auto pb-20">
+      <div className="max-w-3xl mx-auto">
+        <hr className="mb-6" />
+        <div className=" flex flex-col gap-3 text-center mb-10">
+          <span className="text-sm text-gray-400">ⓒ 2025 Mohacinema All Rights Reserved.</span>
+          <Logo className="mx-auto h-5 w-auto text-grayscale-40" draggable={false} aria-label="MohaCinema" role="img" />
         </div>
       </div>
     </footer>

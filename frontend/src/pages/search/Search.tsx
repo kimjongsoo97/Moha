@@ -99,23 +99,7 @@ const handleWishlistToggle = async (movieId: string) => {
   }
 };
 
-  // 평점 변경 + 서버 반영
-  const handleRatingChange = async (movieId: string, rating: number) => {
-    console.log("movieId:",movieId)
-    console.log("rating:",rating)
-    setMovieRatings(prev => ({
-      ...prev,
-      [movieId]: rating
-    }));
-      console.log("rating:",rating)
-    try {
-      await postRatings(Number(movieId), rating);
-      
-      console.log("평점 저장 성공:", movieId, rating);
-    } catch (e) {
-      console.error("평점 저장 실패:", e);
-    }
-  };
+
 
   const clearSearch = () => setSearchQuery('');
   const handleMovieClick = (movieId: string) => {
@@ -166,7 +150,6 @@ const handleWishlistToggle = async (movieId: string) => {
                   rating={currentRating}
                   isWishlisted={wishlistedMovies.has(movieId)}
                   onWishlistToggle={() => handleWishlistToggle(movieId)}
-                  onRatingChange={(newRating) => handleRatingChange(movieId, newRating)}
                   onClick={() => handleMovieClick(movieId)}
                 />
               </div>

@@ -4,11 +4,14 @@ import FilterBar from "../section/FilterBar";
 import Button from "../common/Button";
 import Input from "../common/Input";
 import Checkbox from "../common/Checkbox";
-import { getProfile,patchProfile } from "@/apis/userApi";
+import { getProfile, patchProfile } from "@/apis/userApi";
+import { checkNickname } from "@/apis/authApi";
 
 export default function MyPageEditForm() {
   const navigate = useNavigate();
   const [nickname, setNickname] = useState("");
+  const [originalNickname, setOriginalNickname] = useState("");
+  const [isNicknameDuplicated, setIsNicknameDuplicated] = useState(false);
   const [email, setEmail] = useState("");
   const [availableHashtags, setAvailableHashtags] = useState<string[]>([]);
   const [hashtags, setHashtags] = useState<Record<string, boolean>>({});
@@ -19,22 +22,19 @@ export default function MyPageEditForm() {
       try {
         const res = await getProfile();
         const data = res.data.data;
--
-
-        console.log("@@@@@@@@@@@해쉬태그 주세요 @@@@@@@")
-      console.log(JSON.stringify(hashtags))
-      console.log("@@@@@@@@@@@@@")
+        -console.log("해시태그", JSON.stringify(hashtags));
 
         setEmail(data.email);
         setHashtags(data.hashtags || {});
         setNickname(data.nickname);
+        setOriginalNickname(data.nickname);
         setShowMyRating(data.showMyRating ?? true);
 
         // 해시태그 목록(키만 뽑아서 배열로)
         setAvailableHashtags(Object.keys(data.hashtags || {}));
-        
       } catch (err) {
         console.error("프로필 불러오기 실패:", err);
+        navigate('/login');
       }
     })();
   }, []);
@@ -45,24 +45,57 @@ export default function MyPageEditForm() {
       [tag]: !prev[tag],
     }));
   };
+
+  // 닉네임 중복 확인 
+  const handleNicknameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newNickname = e.target.value;
+    setNickname(newNickname);
+
+    if (newNickname && newNickname !== originalNickname) {
+      try {
+        const res = await checkNickname(newNickname);
+        // NOTE: available: true => 사용 가능, false => 중복
+        setIsNicknameDuplicated(!res.data.data.available);
+      } catch (err) {
+        console.error("닉네임 중복 확인 실패:", err);
+        // 에러 발생 시 일단 중복으로 처리하여 저장을 막는 것이 안전할 수 있습니다.
+        setIsNicknameDuplicated(true);
+      }
+    } else {
+      // 닉네임이 비어있거나 원래 닉네임과 같으면 중복이 아님
+      setIsNicknameDuplicated(false);
+    }
+  };
+
   // 프로필 변경후 저장하는곳
   const handleSave = async () => {
+    if (!nickname.trim()) {
+      alert("닉네임을 입력해주세요.");
+      return;
+    }
+
+    if (isNicknameDuplicated) {
+      alert("이미 사용 중인 닉네임입니다. 다른 닉네임을 사용해주세요.");
+      return;
+    }
+
     try {
       await patchProfile({
         nickname,
         hashtags,
         showMyRating,
       });
-      navigate("/mypage");
+      navigate("/mypage/profile");
     } catch (err) {
       console.error("프로필 저장 실패:", err);
     }
   };
 
-  return (
-    <>
-      <h1 className="text-xl font-bold text-center mb-8">정보 수정하기</h1>
+  const handleChangePassword = () => navigate('/mypage/editPassword');
+  const handleDeleteAccount = () => navigate('/mypage/delete');
 
+  return (
+    <div className="w-full mx-auto px-6 py-12">
       {/* 이메일 */}
       <div className="mb-6">
         <p className="font-bold mb-2">이메일</p>
@@ -72,12 +105,20 @@ export default function MyPageEditForm() {
       {/* 닉네임 */}
       <div className="mb-6">
         <p className="font-bold mb-2">닉네임</p>
-        <Input
-          type="text"
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
-          placeholder="닉네임을 입력하세요"
-        />
+        <div className="relative">
+          <Input
+            type="text"
+            value={nickname}
+            onChange={handleNicknameChange}
+            placeholder="닉네임을 입력하세요"
+            className={isNicknameDuplicated ? "pr-40 border-red-500" : ""} 
+          />
+          {isNicknameDuplicated && (
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-red-500 whitespace-nowrap">
+              이미 사용중인 닉네임입니다
+            </span>
+          )}
+        </div>
       </div>
 
       {/* 해시태그 */}
@@ -105,10 +146,29 @@ export default function MyPageEditForm() {
         <Button
           onClick={handleSave}
           text="저장하기"
-          variant="primary"
+          variant={isNicknameDuplicated? "secondary":"primary"}
           className="w-full font-bold py-4 px-6 rounded-full"
         />
+                <div className="flex space-x-3">
+          <Button
+            onClick={handleChangePassword}
+            text="비밀번호 변경하기"
+            variant="secondary"
+            className="w-auto font-bold py-4 px-6 rounded-full"
+            // className="w-auto flex-1 bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium"
+          />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              onClick={handleDeleteAccount}
+              className="text-sm text-gray-500 hover:text-gray-700 underline"
+            >
+              탈퇴하기
+            </button>
+          </div>
+
       </div>
-    </>
+    </div>
   );
 }

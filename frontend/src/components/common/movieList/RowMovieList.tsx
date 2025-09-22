@@ -38,14 +38,18 @@ interface RowMovieListProps {
  * @returns {JSX.Element} 영화 리스트 컴포넌트
  */
 export default function RowMovieList({ movies, onMovieClick, className = '', hideRank }: RowMovieListProps) {
+  if (!Array.isArray(movies) || movies.length === 0) {
+    return <p className="text-gray-500">영화 데이터가 없습니다.</p>;
+  }
+
   return (
     <div className={`flex space-x-3 ${className}`}>
       {movies.map((movie, index) => (
         <RowMovieCard
-          key={movie.id}
-          title={movie.title}
-          url={movie.posterUrl}
-          onClick={() => onMovieClick(movie.id)}
+          key={movie.id ?? index} // id가 없으면 index로 fallback
+          title={movie.title ?? "제목 없음"} // title이 없으면 기본값
+          url={movie.posterUrl ?? "/default-poster.png"} // posterUrl 없으면 대체 이미지
+          onClick={() => movie.id && onMovieClick(movie.id)}
           rank={index + 1}
           hideRank={hideRank}
         />

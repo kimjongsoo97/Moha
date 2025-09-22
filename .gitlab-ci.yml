@@ -64,6 +64,7 @@ build-fe:
   script:
     - cd frontend
     - echo "VITE_API_URL=$API_URL" > .env
+    - echo "VITE_GA4_MEASUREMENT_ID" > .env
     - npm ci
     - npm run build
   artifacts:

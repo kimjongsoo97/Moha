@@ -1,11 +1,14 @@
-import BackButton from '../../components/common/BackButton';
+import { useNavigate } from 'react-router-dom';
+import PageHeader from '../../components/layout/PageHeader';
 import MyPageEditForm from '../../components/container/MyPageEditForm';
 
-export default function EditProfile() {
+export default function MypageEdit() {
+  const navigate = useNavigate();
+
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-2xl mx-auto px-4 py-6 relative">
-        <BackButton />
+    <div className="min-h-screen w-full bg-white">
+      <PageHeader title="정보 수정" onBackClick={() => navigate(-1)} />
+      <div className="mx-auto pt-[80px] w-full py-12">
         <MyPageEditForm />
       </div>
     </div>

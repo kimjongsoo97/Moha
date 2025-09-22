@@ -1,3 +1,5 @@
+// frontend/src/pages/movie/MovieDetail.tsx
+
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import StarRating from "../../components/common/StarRating";
@@ -5,13 +7,12 @@ import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import Button from "../../components/common/Button";
 import { getMovieDetail } from "@/apis/movieApi";
-import { postRatings } from "@/apis/ratingsApi";
 import { addWish, deleteWish } from "@/apis/wishApi"; 
 
 export default function MovieDetail() {
   const navigate = useNavigate();
   const { id } = useParams(); // 라우터에서 넘어온 {tmdbMovieId}
-  const [rating, setRating] = useState(0);
+  const [currentRating, setCurrentRating] = useState(0);
   const [showFullSummary, setShowFullSummary] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(false);
@@ -35,10 +36,15 @@ export default function MovieDetail() {
         const res = await getMovieDetail(Number(id)); // tmdbMovieId 사용
         if (res.data.success) {
           setMovieData(res.data.data);
+          // API가 userRating을 준다고 가정
+          setCurrentRating(res.data.data.userRating || 0); 
+          setIsFavorite(res.data.data.isWished || false);
+          console.log('영화 정보', res.data.data);
         }
       } catch (e) {
         console.error("영화 상세 불러오기 실패:", e);
       } finally {
+        
         setLoading(false);
       }
     }
@@ -64,9 +70,9 @@ export default function MovieDetail() {
   const handleSimilarMovieClick = (movieId: string) =>
     navigate(`/movie/${movieId}`);
 
-  if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">로딩 중...</div>;
-  }
+  // if (loading) {
+  //   return <div className="min-h-screen flex items-center justify-center">로딩 중...</div>;
+  // }
 
   if (!movieData) {
     return <div className="min-h-screen flex items-center justify-center">영화 정보를 불러올 수 없습니다.</div>;
@@ -77,15 +83,6 @@ export default function MovieDetail() {
       ? movieData.overview.substring(0, 150) + "..."
       : movieData.overview;
 
-  const handleRatingChange = async (newRating: number) => {
-    setRating(newRating);
-    try {
-      await postRatings(Number(id), newRating);
-      console.log("평점 저장 성공:", newRating);
-    } catch (e) {
-      console.error("평점 저장 실패:", e);
-    }
-  };
   // Header button
   const favoriteButtonForHeader = (
     <button
@@ -116,25 +113,8 @@ export default function MovieDetail() {
     </button>
   );
 
-  // 한 줄 평 매핑
-  const ratingComments = [
-    { score: 0.5, text: "최악이에요, 팝콘도 태운 맛" },
-    { score: 1.0, text: "정말 별로예요, 눅눅한 팝콘 같아요" },
-    { score: 1.5, text: "끝까지 힘들었어요, 밍밍한 팝콘 수준" },
-    { score: 2.0, text: "아쉬웠어요, 식은 팝콘 느낌" },
-    { score: 2.5, text: "그냥 그랬어요, 평범한 팝콘 한 컵" },
-    { score: 3.0, text: "볼만했어요, 따끈한 팝콘처럼 무난" },
-    { score: 3.5, text: "꽤 괜찮아요, 고소한 팝콘 같았어요" },
-    { score: 4.0, text: "재밌게 봤어요, 갓 튀긴 팝콘 느낌" },
-    { score: 4.5, text: "정말 좋았어요, 버터 듬뿍 팝콘" },
-    { score: 5.0, text: "최고예요, 인생 최고의 팝콘!" },
-  ];
-  const currentComment = ratingComments.reduce((prev, curr) => {
-    return rating >= curr.score ? curr.text : prev;
-  }, "평점을 선택해주세요");
-
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white w-full">
       <PageHeader
         title={movieData.title}
         className={`transition-opacity duration-300 ${
@@ -144,8 +124,8 @@ export default function MovieDetail() {
       />
 
       {/* 포스터 영역 */}
-      <div className="relative max-w-lg mx-auto">
-        <div className="w-full max-w-lg mx-auto bg-gray-200 overflow-hidden aspect-[2/3]">
+      <div className="relative mx-auto">
+        <div className="w-full mx-auto bg-gray-200 overflow-hidden aspect-[2/3]">
           <img
             src={movieData.posterPath}
             alt={movieData.title}
@@ -184,20 +164,25 @@ export default function MovieDetail() {
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="mx-auto px-4 py-6 w-full">
         {/* 평점 */}
         <div className="mb-6 text-center">
           <h3 className="text-lg font-bold mb-3">평점을 남겨보세요</h3>
           <div className="flex justify-center">
-         <StarRating
-            rating={rating}
-            onRatingChange={handleRatingChange}
+          <StarRating
+            key={id}
+            initialRating={movieData.myRating}
+            movieId={Number(id)}
+            onRatingChange={setCurrentRating}
             size="3xl"
             showScore={false}
+            showComment={true}
           />
 
           </div>
-          <p className="text-gray-700 mt-2">{currentComment}</p>
+
+          {/* <p className="text-gray-700 mt-2">{currentComment}</p> */}
+
         </div>
         <hr />
 
@@ -217,6 +202,8 @@ export default function MovieDetail() {
           <p className="text-gray-700 leading-relaxed text-sm">
             {showFullSummary ? movieData.overview : truncatedSummary}
           </p>
+
+          <p></p>
           {movieData.overview && movieData.overview.length > 150 && (
             <div className="text-center mt-2">
               <Button
@@ -239,7 +226,6 @@ export default function MovieDetail() {
         </div>
 
         <hr className="my-8 border-gray-300" />
-
         {/* 비슷한 영화 */}
         <RowMovieSection
           title="비슷한 영화"

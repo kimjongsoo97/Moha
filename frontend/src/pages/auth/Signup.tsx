@@ -3,7 +3,7 @@ import SignupForm from '../../components/container/SignupForm';
 
 export default function SignUpPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="w-full min-h-screen bg-white">
       <SignupForm />
     </div>
   );
