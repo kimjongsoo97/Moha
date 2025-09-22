@@ -104,9 +104,9 @@ export default function Recommend() {
         {/* 추천받기 버튼 */}
         <Button
           onClick={handleRecommendation}
-          text="추천 결과 보기"
-          disabled={isOverLimit}
-          variant={isOverLimit ? "disabled" : "primary"}
+          text={loading ? "처리 중..." : "추천 결과 보기"}   // ✅ 로딩 텍스트
+          disabled={isOverLimit || loading}                  // ✅ 로딩/초과 시 비활성
+          variant={isOverLimit || loading ? "disabled" : "primary"}
         />
       </div>
     </div>
