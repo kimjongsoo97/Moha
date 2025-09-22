@@ -22,9 +22,9 @@ export const RECOMMENDED_MOVIES = {
     { movieId: 69147, title: "멀홀랜드 드라이브", posterUrl: toPosterUrl("/gRS4yRRuhQmg2kBZPPIpzUpljwc.jpg") },
     { movieId: 47673, title: "사이버 스토커", posterUrl: toPosterUrl("/8uLPyhXJ3qkew0Nbb0y9DGG24uu.jpg") },
     { movieId: 27882, title: "퍼스트 카우", posterUrl: toPosterUrl("/3nosCmwejfK1q7STjLdSePwBYfS.jpg") },
-    { movieId: 31357, title: "아멜리에", posterUrl: toPosterUrl("/aKx1ARwG55zZ0GpRvU2WrGrCG9o.jpg") },
-    { movieId: 51162, title: "하우스 오브 구찌", posterUrl: toPosterUrl("/oJBnYlR8Y6Ubr5aXzYhFzPfuXgm.jpg") },
-    { movieId: 62075, title: "위대한 개츠비", posterUrl: toPosterUrl("/pVt2sZqGL5lXQ84o1gOSuK9kO2b.jpg") }
+    { movieId: 33070, title: "아멜리에: 하늘을 사랑한 여인", posterUrl: toPosterUrl("/4c7QMp7JZl70K8x5oJuY40mckWx.jpg.jpg") },
+    { movieId: 51162, title: "하우스 오브 구찌", posterUrl: toPosterUrl("/AqpsDP7Mqi0EugpxSJ4UnV6mjrt.jpg.jpg") },
+    { movieId: 17327, title: "위대한 개츠비", posterUrl: toPosterUrl("/cUDjfu74ef8KFveJJ7OJnEaQe1H.jpg") }
   ],
   blockbuster: [
     { movieId: 53866, title: "어벤져스: 엔드게임", posterUrl: toPosterUrl("/z7ilT5rNN9kDo8JZmgyhM6ej2xv.jpg") },
@@ -60,8 +60,8 @@ export const RECOMMENDED_MOVIES = {
     { movieId: 68673, title: "킹스맨: 골든 서클", posterUrl: toPosterUrl("/fq0WdmuL6JnBSH3jD2rszcOex68.jpg") },
     { movieId: 26664, title: "아토믹 블론드", posterUrl: toPosterUrl("/qaC3A1hSdW3DMXYukjwGR8i9iVg.jpg") },
     { movieId: 69587, title: "익스트랙션", posterUrl: toPosterUrl("/rCcL0gv0frDkGLktAbmaAsz7TX6.jpg") },
-    { movieId: 99861, title: "매드 맥스: 분노의 도로", posterUrl: toPosterUrl("/mL1Z2cgE7qZt3mG6f5z0GGVtHtk.jpg") },
-    { movieId: 597, title: "터미네이터 2: 심판의 날", posterUrl: toPosterUrl("/5M0j0B18abtBI5gi2RhfjjurTqb.jpg") }
+    { movieId: 19816, title: "매드맨", posterUrl: toPosterUrl("/c6ZouvwSkBPnmKVjeBDwdA44Tx8.jpg") },
+    { movieId: 14809, title: "터미네이터 2", posterUrl: toPosterUrl("/nDVUiEqoeXaDQuM81KkUVNviYIm.jpg") }
   ],
   fantasy: [
     { movieId: 14765, title: "반지의 제왕: 왕의 귀환", posterUrl: toPosterUrl("/n8BPIRqvj1SdTRND828ANXhmSng.jpg") },
@@ -69,7 +69,7 @@ export const RECOMMENDED_MOVIES = {
     { movieId: 45593, title: "인터스텔라", posterUrl: toPosterUrl("/evoEi8SBSvIIEveM3V6nCJ6vKj8.jpg") },
     { movieId: 63947, title: "어메이징 스파이더맨 2", posterUrl: toPosterUrl("/eYaFLrKuEdzrGw6XG5ZTVciH28v.jpg") },
     { movieId: 64051, title: "아바타: 물의 길", posterUrl: toPosterUrl("/u2aVXft5GLBQnjzWVNda7sdDpdu.jpg") },
-    { movieId: 120, title: "반지의 제왕: 반지 원정대", posterUrl: toPosterUrl("/oJ4M7anivZLxYk+...jpg") },
+    { movieId: 14763, title: "반지의 제왕: 반지원정대", posterUrl: toPosterUrl("/r18JdjImbWDRwkbVDIzWoLQqkCo.jpg") },
     { movieId: 121, title: "해리 포터와 마법사의 돌", posterUrl: toPosterUrl("/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg") }
   ],
   comedy: [
