@@ -80,22 +80,34 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="w-full bg-white">
       {/* Hero Section */}
-      <div className="flex justify-center py-2 px-4">
-        <div className="relative w-full max-w-md bg-custom-sky rounded-lg flex justify-center aspect-[8/7] items-center">
+      <div className="px-4 py-4">
+        {/* 배경을 카드(wrapper)에 깔고 반응형 비율로 줄어듦 */}
+        <div
+          className="relative w-full mx-auto overflow-hidden rounded-xl bg-[#080603]
+                    max-w-5xl max-[639px]:aspect-[1] sm:aspect-[5/4] md:aspect-[4/3] lg:aspect-[16/10]"
+        >
+          {/* 이미지: 잘라내지 않고 비율 유지 + 주변은 배경색이 보임 */}
           <img
             src={mohaMainImage}
             alt="Moha Main"
-            className="w-full h-full object-cover rounded-lg"
+            className="absolute inset-0 w-full h-full object-contain"
           />
-          <div className="absolute bottom-2 left-2 text-white text-sm px-3 py-1">
-            취향과 상황을 분석해
-            <br />
-            <span className="font-bold">
-              나에게 딱 맞는 <br /> 영화 추천
-            </span>{" "}
-            받기
+
+          {/* 가독성용 그라데이션 (옵션) */}
+          <div className="absolute inset-0 pointer-events-none
+                          bg-gradient-to-b from-black/40 via-transparent to-transparent
+                          md:bg-gradient-to-r md:from-black/55 md:via-transparent md:to-transparent" />
+
+          {/* 텍스트: 왼쪽 상단 */}
+          <div className="absolute text-white top-[7%] left-[7%] md:top-[8%] md:left-[7%]">
+            {/* 보조 문구: 13px ~ 16px 사이에서 카드 폭에 맞춰 유동 */}
+            <p className="opacity-90 text-[clamp(13px,2.8vw,16px)]">지금 이순간,</p>
+            {/* 타이틀: 20px ~ 34px 사이에서 유동 (모바일에서도 크게 보이도록 하한↑) */}
+            <p className="mt-1 font-extrabold leading-tight text-[clamp(20px,7vw,34px)]">
+              나를 위한 영화 추천
+            </p>
           </div>
         </div>
       </div>

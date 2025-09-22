@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
+import Checkbox from '../common/Checkbox';
+import { useUserStore } from '@/stores/userStore';  
+import {deleteUser} from '@/apis/userApi';
 
 export default function DeleteForm() {
   const navigate = useNavigate();
+  const logout = useUserStore((state) => state.logout);
   const [password, setPassword] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  
   const [showPassword, setShowPassword] = useState(false);
 
   const handleDeleteAccount = () => {
-    if (!password) {
-      alert('비밀번호를 입력해주세요.');
-      return;
-    }
 
     if (!confirmDelete) {
       alert('탈퇴 확인을 체크해주세요.');
@@ -26,13 +27,14 @@ export default function DeleteForm() {
 
     if (finalConfirm) {
       // 계정 삭제 로직
+      logout();
       alert('계정이 성공적으로 삭제되었습니다.');
       navigate('/');
     }
   };
 
   return (
-    <div className="max-w-md mx-auto">
+    <div className="mx-auto w-full">
 
       {/* 경고 메시지 */}
       <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
@@ -41,7 +43,7 @@ export default function DeleteForm() {
             <i className="ri-error-warning-line text-red-500"></i>
           </div>
           <div className="ml-3">
-            <h3 className="text-sm font-medium text-red-900 mb-1">
+            <h3 className="text-sm font-md text-red-900 mb-1">
               계정 탈퇴 시 주의사항
             </h3>
             <ul className="text-xs text-red-700 space-y-1">
@@ -55,7 +57,7 @@ export default function DeleteForm() {
       </div>
 
       {/* 비밀번호 입력 */}
-      <div className="space-y-2 mb-6">
+      {/* <div className="space-y-2 mb-6">
         <label className="block text-sm text-gray-600 font-medium">비밀번호 확인</label>
         <div className="relative">
           <input
@@ -74,22 +76,16 @@ export default function DeleteForm() {
             <i className={`ri-eye-${showPassword ? 'line' : 'off-line'} text-xl`}></i>
           </button>
         </div>
-      </div>
+      </div> */}
 
       {/* 확인 체크박스 */}
       <div className="mb-8">
-        <label className="flex items-start space-x-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={confirmDelete}
-            onChange={(e) => setConfirmDelete(e.target.checked)}
-            className="mt-1"
-          />
-          <span className="text-sm text-gray-700 leading-relaxed">
-            위 주의사항을 모두 확인했으며, 계정 탈퇴에 동의합니다. 삭제된
-            데이터는 복구할 수 없음을 이해합니다.
-          </span>
-        </label>
+        <Checkbox
+          id="confirmDelete"
+          label="위 주의사항을 모두 확인했으며, 계정 탈퇴에 동의합니다."
+          checked={confirmDelete}
+          onChange={(e) => setConfirmDelete(e.target.checked)}
+        />
       </div>
 
       {/* 탈퇴 버튼 */}
@@ -97,7 +93,7 @@ export default function DeleteForm() {
         <Button
           onClick={handleDeleteAccount}
           text="계정 탈퇴하기"
-          disabled={!password || !confirmDelete}
+          disabled={ !confirmDelete}
           variant="danger"
           className="w-full font-bold py-4 px-6 rounded-full"
         />

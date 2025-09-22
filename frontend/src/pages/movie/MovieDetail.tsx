@@ -1,3 +1,5 @@
+// frontend/src/pages/movie/MovieDetail.tsx
+
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import StarRating from "../../components/common/StarRating";
@@ -68,9 +70,9 @@ export default function MovieDetail() {
   const handleSimilarMovieClick = (movieId: string) =>
     navigate(`/movie/${movieId}`);
 
-  if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">로딩 중...</div>;
-  }
+  // if (loading) {
+  //   return <div className="min-h-screen flex items-center justify-center">로딩 중...</div>;
+  // }
 
   if (!movieData) {
     return <div className="min-h-screen flex items-center justify-center">영화 정보를 불러올 수 없습니다.</div>;
@@ -112,7 +114,7 @@ export default function MovieDetail() {
   );
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white w-full">
       <PageHeader
         title={movieData.title}
         className={`transition-opacity duration-300 ${
@@ -122,8 +124,8 @@ export default function MovieDetail() {
       />
 
       {/* 포스터 영역 */}
-      <div className="relative max-w-lg mx-auto">
-        <div className="w-full max-w-lg mx-auto bg-gray-200 overflow-hidden aspect-[2/3]">
+      <div className="relative mx-auto">
+        <div className="w-full mx-auto bg-gray-200 overflow-hidden aspect-[2/3]">
           <img
             src={movieData.posterPath}
             alt={movieData.title}
@@ -162,12 +164,13 @@ export default function MovieDetail() {
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="mx-auto px-4 py-6 w-full">
         {/* 평점 */}
         <div className="mb-6 text-center">
           <h3 className="text-lg font-bold mb-3">평점을 남겨보세요</h3>
           <div className="flex justify-center">
-         <StarRating
+          <StarRating
+            key={id}
             initialRating={movieData.myRating}
             movieId={Number(id)}
             onRatingChange={setCurrentRating}

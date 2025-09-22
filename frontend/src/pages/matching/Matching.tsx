@@ -14,7 +14,7 @@ import { getEmail } from "@/apis/chemistryApi";
 interface UserProfile {
   nickname: string;
   email: string;
-  profileImage: string;
+  profileUrl: string;
   hashtags: string[];
 }
 
@@ -60,7 +60,7 @@ export default function CompatibilityPage() {
         const user: UserProfile = {
           nickname: response.data.data.nickname,
           email: response.data.data.email,
-          profileImage: response.data.data.profileImage || "",
+          profileUrl: response.data.data.profileUrl || "",
           hashtags: response.data.data.hashtags || [],
         };
         setSearchResult(user);
@@ -94,9 +94,9 @@ export default function CompatibilityPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pt-16">
+    <div className="w-full bg-white pt-16">
       <PageHeader title="친구 찾기" />
-      <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="w-full mx-auto px-4 py-6">
         {/* 검색 영역 */}
         <SearchBar
           value={searchEmail}
@@ -107,18 +107,18 @@ export default function CompatibilityPage() {
         />
 
         {/* 검색 결과 */}
-        <div className="mb-6">
+        <div className="w-full mb-6">
           {!isSearching && !searchResult && !notFound && (
             <div>
               <img
                 src={findFriendMoha}
                 alt="친구 검색"
-                className="mx-auto w-[80%] block max-w-lg"
+                className="w-full max-w-[400px] mx-auto block max-w-lg"
               />
               <p className="text-center text-custom-darkgray mb-16">
                 영화 궁합을 보고 싶은 <br /> 친구의 이메일을 검색해주세요!
               </p>
-              <div className="max-w-md mx-auto">
+              <div className="w-full mx-auto">
                 <Button
                   onClick={handleSearch}
                   text="친구찾기"
@@ -133,12 +133,12 @@ export default function CompatibilityPage() {
               <img
                 src={emptyMoha}
                 alt="친구 검색 결과 없음"
-                className="mx-auto w-[80%] block max-w-lg"
+                className="w-full max-w-[400px] mx-auto block max-w-lg"
               />
               <p className="text-center text-custom-darkgray mb-16">
                 해당 유저를 찾을 수 없어요. <br /> 이메일을 다시 한 번 확인해주세요.
               </p>
-              <div className="max-w-md mx-auto">
+              <div className="w-full mx-auto">
                 <Button
                   onClick={handleSearch}
                   text="친구찾기"

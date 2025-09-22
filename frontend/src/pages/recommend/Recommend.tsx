@@ -63,16 +63,16 @@ export default function Recommend() {
   }, [inputValue]);
 
   return (
-    <div className="min-h-screen bg-white pt-16">
+    <div className="w-full min-h-screen bg-white pt-16">
       <PageHeader title="영화 추천받기" showBackButton={false} />
       <div className="w-full mx-auto px-4 py-8">
         {/* 이미지와 텍스트 */}
         <div className="w-full text-center mb-8">
-          <div className="w-auto w-full mx-auto mb-2 rounded-lg overflow-hidden">
+          <div className="w-full  mx-auto mb-2 rounded-lg overflow-hidden">
             <img
               src={recommendMoha}
-              alt="영화 추천"
-              className="w-full h-full object-cover object-top"
+              alt="영화 추천" 
+              className="w-full max-w-[400px] mx-auto h-full object-cover object-top"
             />
           </div>
           <p className="text-custom-darkgray text-lg font-bold">

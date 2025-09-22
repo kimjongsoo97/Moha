@@ -1,93 +1,49 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import ServiceDescriptionModal from '../../components/modal/ServiceDescriptionModal';
-import Button from '../../components/common/Button';
+import { useNavigate } from "react-router-dom";
+import Button from "../../components/common/Button";
 
 export default function SignUpSuccessPage() {
   const navigate = useNavigate();
-  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
-  // 페이지 로드 시 애니메이션 효과
-  useEffect(() => {
-    // 3초 후 자동으로 홈으로 이동하는 타이머 (선택사항)
-    // const timer = setTimeout(() => {
-    //   navigate('/');
-    // }, 3000);
-    // return () => clearTimeout(timer);
-  }, [navigate]);
-
-  const handleServiceDescription = () => {
-    setIsServiceModalOpen(true);
-  };
-
-  const handleMovieRating = () => {
-    // 영화 평가 페이지로 이동
-    navigate('/');
-    // 또는 영화 평가 전용 페이지가 있다면
-    // navigate('/movie/rating');
-  };
-
-  const handlePreferenceTest = () => {
-    navigate('/onboarding');
+  const handleGoLogin = () => {
+    navigate("/login");
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="w-full bg-white">
       <div className="max-w-md mx-auto px-6 py-16 flex flex-col items-center justify-center min-h-screen">
-        
         {/* 성공 아이콘 */}
         <div className="mb-12">
-          <div className="w-32 h-32 rounded-full border-4 border-black bg-gray-200 flex items-center justify-center relative">
-            {/* X 표시 (와이어프레임에 맞춰) */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-16 h-1 bg-black transform rotate-45 absolute"></div>
-              <div className="w-16 h-1 bg-black transform -rotate-45 absolute"></div>
-            </div>
-          </div>
+            <div className="w-32 h-32 flex items-center justify-center overflow-hidden">
+          <img
+            src="/src/assets/test-result-img/로맨스모하.png"
+            alt="회원가입 완료"
+            className="w-full h-full object-cover"
+          />
+        </div>
+          
         </div>
 
         {/* 환영 메시지 */}
         <div className="text-center mb-16">
           <h1 className="text-3xl font-bold text-black mb-4">
-            모하씨네마에 오신걸 환영합니다!
+            회원가입이 완료되었습니다!
           </h1>
           <p className="text-lg text-gray-600">
-            가입이 완료되었어요
+            이제 로그인 후 서비스를 이용할 수 있습니다.<br/>
+            다양한 영화를 평가하고 친구들과의 궁합을 맞춰보세요!
           </p>
         </div>
 
-        {/* 액션 버튼들 */}
-        <div className="w-full space-y-4">
+        {/* 로그인 버튼 */}
+        <div className="w-full">
           <Button
-            onClick={handleServiceDescription}
-            text="서비스 설명 보기"
+            onClick={handleGoLogin}
+            text="로그인 하러가기"
             variant="primary"
-            className="py-4 px-6 rounded-full text-lg"
+            className="w-full py-4 px-6 rounded-full text-lg"
           />
-          
-          <Button
-            onClick={handleMovieRating}
-            text="영화 평가하러 가기"
-            variant="primary"
-            className="py-4 px-6 rounded-full text-lg"
-          />
-        </div>
-
-        {/* 추가 안내 메시지 */}
-        <div className="text-center mt-8">
-          <p className="text-sm text-gray-500">
-            이제 다양한 영화를 평가하고<br />
-            친구들과 취향을 비교해보세요!
-          </p>
         </div>
       </div>
-
-      {/* Service Description Modal */}
-      <ServiceDescriptionModal
-        isOpen={isServiceModalOpen}
-        onClose={() => setIsServiceModalOpen(false)}
-        onStartTest={handlePreferenceTest}
-      />
     </div>
   );
 }

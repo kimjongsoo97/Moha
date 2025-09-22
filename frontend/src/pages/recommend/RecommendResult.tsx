@@ -123,7 +123,7 @@ export default function RecommendResult() {
   }
 
   return (
-    <div className="min-h-screen bg-white pt-16">
+    <div className="w-full bg-white pt-16">
       <PageHeader title="영화 추천 결과" />
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* 분석 결과 코멘트 */}
@@ -133,10 +133,10 @@ export default function RecommendResult() {
           <img
             src={recommendResultMoha}
             alt="영화 추천 결과"
-            className="w-[70%] h-full object-cover object-top block mx-auto rounded-lg"
+            className="w-full max-w-[400px] mx-auto h-full object-cover object-top block mx-auto rounded-lg"
           />
-          <div className="bg-gray-200 rounded-lg p-3">
-            <p className="text-custom-darkgray text-sm leading-relaxed">{comment}</p>
+          <div className="bg-[#F5F5F5]  md:px-10 px-6 py-6 rounded-lg p-3">
+            <p className="text-[#888888] text-sm leading-relaxed">{comment}</p>
           </div>
         </div>
 

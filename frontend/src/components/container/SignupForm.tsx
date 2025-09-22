@@ -16,57 +16,44 @@ export default function SignupForm() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [isDuple, setIsDuple] = useState(false);
+  const [isDuple, setIsDuple] = useState<boolean | null>(null); // 닉네임 중복
+  const [isValidEmail, setIsValidEmail] = useState<boolean | null>(null); // 이메일 유효성
 
   const setLogin = useUserStore((state) => state.setLogin);
 
+  // 입력값 변경
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
+
+    if (name === "email") {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      setIsValidEmail(emailRegex.test(value));
+    }
   };
 
+  // 회원가입 처리
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      !formData.email.trim() ||
-      !formData.password.trim() ||
-      !formData.nickname.trim()
-    ) {
-      alert("모든 필드를 입력해주세요.");
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      alert("비밀번호가 일치하지 않습니다.");
-      return;
-    }
-
-    if (formData.password.length < 8 || formData.password.length > 64) {
-      alert("비밀번호는 8자 이상 64자 이하이어야 합니다.");
-      return;
-    }
-
     setIsLoading(true);
     try {
-      // JSON 요청 전송
       const res = await signup({
         email: formData.email,
         password: formData.password,
         confirmPassword: formData.confirmPassword,
         nickname: formData.nickname,
-        type: "USER", // 필요 시 선택값/하드코딩
+        type: "USER",
       });
 
       console.log("회원가입 성공:", res.data);
-      // #### 핵심: 회원가입 성공 시 전역 상태 업데이트
       if (res.data?.success) {
         setLogin({
           nickname: formData.nickname,
-          provider: "LOCAL", // 이메일 가입이므로 LOCAL
+          provider: "LOCAL",
         });
       }
       alert("회원가입이 완료되었습니다!");
@@ -79,29 +66,26 @@ export default function SignupForm() {
     }
   };
 
+  // 닉네임 중복 확인
   const nickNameCheck = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const nickname = e.target.value.trim();
     setFormData((prev) => ({
       ...prev,
-      nickname, // 입력 값은 기존 상태에도 반영
+      nickname,
     }));
 
-    if (!nickname) return; // 값이 없으면 API 호출 X
+    if (!nickname) {
+      setIsDuple(null);
+      return;
+    }
 
     try {
       const res = await checkNickname(nickname);
       console.log("닉네임 중복 확인 결과:", res.data);
 
-      // ✅ API 응답 구조에 맞춰 로직 작성
-      // 예: { success: true, data: { available: true } }
       if (res.data?.success) {
         const available = res.data?.data?.available;
-        if (!available) {
-          setIsDuple(true);
-        } else {
-          console.log("사용 가능한 닉네임입니다.");
-          setIsDuple(false);
-        }
+        setIsDuple(!available);
       }
     } catch (err) {
       console.error("닉네임 중복 확인 실패:", err);
@@ -113,33 +97,56 @@ export default function SignupForm() {
     nickNameCheck(e);
   };
 
-  const isPasswordMismatch = !!(
-    formData.email &&
+  // 비밀번호 불일치 여부
+  const isPasswordMismatch =
     formData.password &&
     formData.confirmPassword &&
-    (formData.password !== formData.confirmPassword || isDuple)
-  );
+    formData.password !== formData.confirmPassword;
+
+  // 비밀번호 길이 유효성
+  const isPasswordLengthInvalid =
+    formData.password.length > 0 &&
+    (formData.password.length < 8 || formData.password.length > 16);
+
+  // 가입 버튼 비활성화 조건
+  const isFormInvalid =
+    !formData.email.trim() ||
+    !formData.nickname.trim() ||
+    !formData.password.trim() ||
+    !formData.confirmPassword.trim() ||
+    !isValidEmail ||
+    isDuple !== false || // 닉네임이 반드시 사용 가능해야 함
+    isPasswordMismatch ||
+    isPasswordLengthInvalid;
 
   return (
-    <div className="max-w-md mx-auto px-6 py-16">
+    <div className="w-full mx-auto px-6 py-16">
       {/* 로고 */}
       <div className="flex justify-center mb-12">
         <img src={mohaLogo} alt="모하 로고" className="w-48" />
       </div>
-      <div>{isDuple ? "중복" : "사용가능"}</div>
 
       {/* 회원가입 폼 */}
       <form onSubmit={handleSignUp} className="space-y-6 mb-12">
-        <Input
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleInputChange}
-          placeholder="이메일"
-          required
-          disabled={isLoading}
-        />
+        {/* 이메일 */}
+        <div>
+          <Input
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleInputChange}
+            placeholder="이메일"
+            required
+            disabled={isLoading}
+          />
+          {isValidEmail === false && (
+            <p className="mt-1 text-sm text-red-500">
+              올바른 이메일 형식이 아닙니다.
+            </p>
+          )}
+        </div>
 
+        {/* 닉네임 */}
         <div className="relative">
           <Input
             type="text"
@@ -149,42 +156,65 @@ export default function SignupForm() {
             placeholder="닉네임"
             required
             disabled={isLoading}
-            className="pr-40" // 오른쪽 공간 확보
+            className="pr-40"
           />
-          {isDuple && (
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-red-500 whitespace-nowrap">
-              이미 사용중인 닉네임입니다
+          {isDuple !== null && (
+            <span
+              className={`absolute right-3 top-1/2 -translate-y-1/2 text-sm whitespace-nowrap ${
+                isDuple ? "text-red-500" : "text-green-500"
+              }`}
+            >
+              {isDuple ? "이미 사용중" : "사용 가능"}
             </span>
           )}
         </div>
 
-        <Input
-          type="password"
-          name="password"
-          value={formData.password}
-          onChange={handleInputChange}
-          placeholder="비밀번호"
-          required
-          minLength={6}
-          disabled={isLoading}
-        />
+        {/* 비밀번호 */}
+        <div>
+          <Input
+            type="password"
+            name="password"
+            value={formData.password}
+            onChange={handleInputChange}
+            placeholder="비밀번호 (8~16자)"
+            required
+            minLength={8}
+            maxLength={16}
+            disabled={isLoading}
+          />
+          {isPasswordLengthInvalid && (
+            <p className="mt-1 text-sm text-red-500">
+              비밀번호는 8~16자여야 합니다.
+            </p>
+          )}
+        </div>
 
-        <Input
-          type="password"
-          name="confirmPassword"
-          value={formData.confirmPassword}
-          onChange={handleInputChange}
-          placeholder="비밀번호 확인"
-          required
-          disabled={isLoading}
-        />
+        {/* 비밀번호 확인 */}
+        <div>
+          <Input
+            type="password"
+            name="confirmPassword"
+            value={formData.confirmPassword}
+            onChange={handleInputChange}
+            placeholder="비밀번호 확인"
+            required
+            minLength={8}
+            maxLength={16}
+            disabled={isLoading}
+          />
+          {isPasswordMismatch && (
+            <p className="mt-1 text-sm text-red-500">
+              비밀번호가 일치하지 않습니다.
+            </p>
+          )}
+        </div>
 
         <div className="pt-8">
           <Button
             type="submit"
             text={isLoading ? "가입 중..." : "가입하기"}
-            disabled={isLoading || isPasswordMismatch}
-            variant={isPasswordMismatch ? "secondary" : "primary"}
+            disabled={isLoading || isFormInvalid}
+            variant={isFormInvalid ? "secondary" : "primary"}
             className="w-full py-4"
           />
         </div>
