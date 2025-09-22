@@ -214,7 +214,7 @@ export default function Wishlist() {
   const showLoadMore = activeTab === "wishlist" ? wlHasNext && !!wlNextCursor : rtHasNext && !!rtNextCursor;
 
   return (
-    <div className="flex flex-col items-center justify-start w-full">
+    <div className="flex flex-col items-center justify-start w-full min-h-screen">
       <PageHeader title="내 영화 목록" onBackClick={() => navigate(-1)} />
       <div className="mt-16 w-full flex-col">
         {/* 탭 영역 */}
