@@ -80,7 +80,7 @@ export default function ProfileCard({
             </h2>
             <div className=" mt-6">
               <ProgressBar
-                current={ratingCount - (level * level + level) - 1}
+                current={ratingCount - (level * level + 2 * level - 2)}
                 total={level * 2 + 5}
                 showNumbers={false}
                 heightClass="h-3"
