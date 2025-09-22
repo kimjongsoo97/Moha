@@ -307,7 +307,7 @@ public class MovieService {
             // 검색 결과가 없는 경우
             if (results.isEmpty()) {
                 log.info("No movies found for search term: '{}'", cleanedSearchTerm);
-                throw new CustomException(ErrorCode.SEARCH_NOT_FOUND);
+                return new PageImpl<>(Collections.emptyList(), pageable, 0); // ✅ 빈 페이지 반환
             }
             List<SearchResultDTO> searchResults = convertToSearchResultDTO(results.getContent());
 
