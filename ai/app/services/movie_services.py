@@ -29,7 +29,7 @@ class MovieService:
     # ================================ #
     #  API: /api/v1/movie/reco/me      #
     # ================================ #
-    async def get_recommend_movies(self, request: UserRecommendMovieRequest, top_k: int = 10) -> MovieRecommendResponse:
+    async def get_recommend_movies(self, request: UserRecommendMovieRequest, top_k: int = 20) -> MovieRecommendResponse:
         """
         사용자 ID와 코멘트를 기반으로 추천 영화를 반환합니다.
         
@@ -64,20 +64,27 @@ class MovieService:
               user_preference_vector += rating.movie_vector * weight
 
             norm = np.linalg.norm(user_preference_vector)
-            if norm > 0:
-                user_preference_vector = user_preference_vector / norm
-            
-            similar_movies_prepared = await self.movie_repo.search_similar_movies(user_id,user_preference_vector,top_k)
+            user_preference_vector_l2 = user_preference_vector / norm
+            similar_movies_prepared = await self.movie_repo.search_similar_movies(user_id, user_preference_vector_l2, top_k)
 
+            # 6. 결과 정리 및 중복제거
             result = similar_movies_realtime + similar_movies_prepared
+            seen = set()
+            unique_result = []
+            for m in result:
+                if m.movie_id not in seen:
+                    seen.add(m.movie_id)
+                    unique_result.append(m)
+            unique_result.sort(key=lambda x: (getattr(x, 'vote_count', 0), str(getattr(x, 'release_date', '') or '')), reverse=True)
+            result = unique_result[:20]
             
-            # 6. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
+            # 7. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
             formatted_movie_details = format_movie_details(result)
             user_prompt = RECOMMEND_COMMENT_PROMPT_TEMPLATE.format(formatted_ratings=formatted_ratings,
                                                       comment=comment,
                                                       formatted_movie_details=formatted_movie_details)
 
-            # 6. GMS API를 활용하여 영화 추천 이유를 생성합니다.
+            # 8. GMS API를 활용하여 영화 추천 이유를 생성합니다.
             url = GMS_API_URL
             headers = GMS_HEADER
             
@@ -105,7 +112,7 @@ class MovieService:
                     logger.error(f"요청/파싱 에러: {exc}")
                     llm_response_content = json.dumps({"error": "요청 처리 중 오류 발생"})
 
-            # 7. 추천 영화의 상세정보와 추천 이유를 결합하여 반환합니다.
+            # 9. 추천 영화의 상세정보와 추천 이유를 결합하여 반환합니다.
             try:
                 # LLM 응답을 파싱하여 딕셔너리로 변환               
                 llm_data = json.loads(llm_response_content)
