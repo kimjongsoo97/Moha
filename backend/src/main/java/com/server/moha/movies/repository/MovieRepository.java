@@ -85,19 +85,21 @@ Page<Movie> findTopMoviesByRatingCountWithinPeriod(
 
 
 // PostgreSQL용 네이티브 쿼리 (실제 테이블 구조에 맞게 수정)
+// PostgreSQL용 네이티브 쿼리 (genre_cache 활용)
 @Query(value = """
-        SELECT m.movie_id, m.title, m.original_title, m.adult, 
-               m.release_date, m.origin_country, m.poster_path,
-               STRING_AGG(g.genre_name, ', ' ORDER BY g.genre_name) as genres
-        FROM movies.movies m 
-        LEFT JOIN movies.movie_genres mg ON m.movie_id = mg.movie_id
-        LEFT JOIN movies.genres g ON mg.genre_id = g.genre_id
+        SELECT m.movie_id,
+               m.title,
+               m.original_title,
+               m.adult, 
+               m.release_date,
+               m.origin_country,
+               m.poster_path,
+               m.genre_cache
+        FROM movies.movies m
         WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
            OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
            OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
            OR REPLACE(LOWER(m.original_title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
-        GROUP BY m.movie_id, m.title, m.original_title, m.adult, 
-                 m.release_date, m.origin_country, m.poster_path
         ORDER BY 
             CASE 
                 WHEN LOWER(m.title) = LOWER(:searchTerm) THEN 1
@@ -109,8 +111,8 @@ Page<Movie> findTopMoviesByRatingCountWithinPeriod(
             m.title ASC
         """,
         countQuery = """
-        SELECT COUNT(DISTINCT m.movie_id)
-        FROM movies.movies m 
+        SELECT COUNT(*)
+        FROM movies.movies m
         WHERE LOWER(m.title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
            OR LOWER(m.original_title) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
            OR REPLACE(LOWER(m.title), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(:searchTerm, ' ', ''), '%'))
@@ -118,7 +120,6 @@ Page<Movie> findTopMoviesByRatingCountWithinPeriod(
         """,
         nativeQuery = true)
 Page<Object[]> searchMoviesWithGenresNative(@Param("searchTerm") String searchTerm, Pageable pageable);
-
 
 
     //상세보기 기준으로 가장 비슷한 벡터값의 아이디, 제목, 포스터 가져오기

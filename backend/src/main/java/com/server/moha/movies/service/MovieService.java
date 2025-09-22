@@ -177,6 +177,7 @@ public class MovieService {
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
         dto.setOverview(movie.getOverview());
+        dto.setDirector(movie.getDirector());
         dto.setAdult(movie.getAdult());
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setCountries(movie.getCountries());
@@ -205,6 +206,9 @@ public class MovieService {
         dto.setTitle(movie.getTitle());
         dto.setOriginalTitle(movie.getOriginalTitle());
         dto.setAdult(movie.getAdult());
+        dto.setOverview(movie.getOverview());
+        dto.setDirector(movie.getDirector());
+        dto.setRuntime(movie.getRuntime());
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setCountries(movie.getCountries());
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
@@ -214,7 +218,7 @@ public class MovieService {
                         .map(Genre::getGenreName)
                         .toArray(String[]::new)
         );
-
+        dto.setKeywords(movie.getKeywords());
         // 유저 Rating 조회
         UserRatingId ratingId = new UserRatingId(userId, movieId);
         userRatingRepository.findByUserRatingId(ratingId)
@@ -238,7 +242,7 @@ public class MovieService {
                             ((Number) row[4]).doubleValue()   // similarity_score
                     ))
                     .collect(Collectors.toList());
-
+                    dto.setSimilarMovies(similarMovies);
         } catch (Exception e) {
             dto.setSimilarMovies(new ArrayList<>());
             log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
@@ -383,18 +387,20 @@ public class MovieService {
                 } else if (row[5] instanceof String[]) {
                     countries = (String[]) row[5];
                 } else if (row[5] instanceof String s) {
-                    // 혹시 단일 문자열로 내려오는 경우
                     countries = new String[]{s};
                 }
             }
 
-            // genres (STRING_AGG 결과는 단일 문자열)
+            // genres (Postgres text[] → String[])
             String[] genres = new String[0];
             if (row[7] != null) {
-                genres = Arrays.stream(((String) row[7]).split(","))
-                        .map(String::trim)
-                        .filter(s -> !s.isEmpty())
-                        .toArray(String[]::new);
+                if (row[7] instanceof java.sql.Array sqlArray) {
+                    genres = (String[]) sqlArray.getArray();
+                } else if (row[7] instanceof String[]) {
+                    genres = (String[]) row[7];
+                } else if (row[7] instanceof String s) {
+                    genres = new String[]{s};
+                }
             }
 
             return new SearchResultDTO(
