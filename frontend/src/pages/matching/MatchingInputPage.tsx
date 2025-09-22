@@ -57,11 +57,11 @@ export default function MatchingInputPage() {
       <div className="w-full px-4 py-8">
         {/* 이미지와 텍스트 */}
         <div className="text-center mb-8">
-          <div className="w-full max-w-[400px] mx-auto mb-2 rounded-lg overflow-hidden">
+          <div className="w-full mx-auto mb-2 rounded-lg overflow-hidden">
             <img
               src={friendMatchMoha}
               alt="친구와 궁합보기"
-              className="w-full h-full object-cover object-top"
+              className="w-full max-w-[400px]  mx-auto  h-full object-cover object-top"
             />
           </div>
           <p className="text-custom-darkgray text-lg font-bold">

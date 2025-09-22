@@ -135,7 +135,7 @@ export default function RecommendResult() {
             alt="영화 추천 결과"
             className="w-full max-w-[400px] mx-auto h-full object-cover object-top block mx-auto rounded-lg"
           />
-          <div className="bg-[#F5F5F5] rounded-lg p-3">
+          <div className="bg-[#F5F5F5]  md:px-10 px-6 py-6 rounded-lg p-3">
             <p className="text-[#888888] text-sm leading-relaxed">{comment}</p>
           </div>
         </div>

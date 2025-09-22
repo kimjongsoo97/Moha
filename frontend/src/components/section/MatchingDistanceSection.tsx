@@ -41,7 +41,7 @@ export default function MatchingDistanceSection({ score }: MatchDistanceProps) {
           <img
             src={Momo}
             alt="내 위치"
-            className="w-10 sm:w-12 md:w-14 h-auto object-contain -mb-2 sm:-mb-2.5"
+            className=""
           />
           <i className="ri-arrow-down-s-fill text-red-500 text-xl sm:text-2xl md:text-3xl" />
         </div>
@@ -54,7 +54,7 @@ export default function MatchingDistanceSection({ score }: MatchDistanceProps) {
           <img
             src={Haha}
             alt="친구 위치"
-            className="w-10 sm:w-12 md:w-14 h-auto object-contain -mb-2 sm:-mb-2.5"
+            className=""
           />
           <i className="ri-arrow-down-s-fill text-red-500 text-xl sm:text-2xl md:text-3xl" />
         </div>

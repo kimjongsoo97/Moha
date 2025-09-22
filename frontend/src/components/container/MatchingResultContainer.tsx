@@ -125,7 +125,7 @@ export default function MatchingResultContainer({
         </div>
       </div>
 
-      {info && <p className="bg-[#F5F5F5] rounded-lg px-3 py-3 text-[#888888] text-center mb-8">{info}</p>}
+      {info && <p className="bg-[#F5F5F5] rounded-lg md:px-10 px-6 py-6  text-[#888888] text-center mb-8">{info}</p>}
 
       <div className="border bg-[#D9D9D9] mb-6"></div>
 
@@ -134,7 +134,7 @@ export default function MatchingResultContainer({
       {/* ✅ 실제 거리 사용 */}
       <MatchingDistanceSection score={distanceM} />
 
-      <p className="bg-[#F5F5F5] rounded-lg px-3 py-3 text-[#888888] text-center mb-8">
+      <p className="bg-[#F5F5F5] rounded-lg md:px-10 px-6 py-6 text-[#888888] text-center mb-8">
         {compatibility.description}
       </p>
 
