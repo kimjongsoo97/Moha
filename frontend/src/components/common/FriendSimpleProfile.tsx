@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 interface UserProfile {
   nickname: string;
   email: string;
-  profileImage: string;
+  profileUrl: string;
   hashtags: string[];
 }
 
@@ -55,7 +55,7 @@ export default function FriendSimpleProfile({
       <div className="flex items-center mb-5">
         <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0">
           <img
-            src={user.profileImage}
+            src={user.profileUrl}
             alt="프로필"
             className="w-full h-full object-cover object-top"
           />

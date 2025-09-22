@@ -14,7 +14,7 @@ import { getEmail } from "@/apis/chemistryApi";
 interface UserProfile {
   nickname: string;
   email: string;
-  profileImage: string;
+  profileUrl: string;
   hashtags: string[];
 }
 
@@ -60,7 +60,7 @@ export default function CompatibilityPage() {
         const user: UserProfile = {
           nickname: response.data.data.nickname,
           email: response.data.data.email,
-          profileImage: response.data.data.profileImage || "",
+          profileUrl: response.data.data.profileUrl || "",
           hashtags: response.data.data.hashtags || [],
         };
         setSearchResult(user);
