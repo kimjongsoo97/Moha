@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, Field
 from typing import Dict, Optional
+from datetime import date
+import numpy as np
 
 class UserChemistryRequest(BaseModel):
     """
@@ -33,22 +35,25 @@ class UserRating(BaseModel):
     Repository: UserRepository.get_user_ratings
     사용자의 평점 및 영화 정보 스키마
     """
-    movie_id: int = Field(..., alias="movieId")
-    rating: int = Field(..., alias="rating")
-    title: str = Field(..., alias="title")
-    original_title: str = Field(..., alias="originalTitle")
-    keywords: list[str] = Field(default_factory=list, alias="keywords")
-    genre_cache: list[str] = Field(default_factory=list, alias="genreCache")
-    director: str = Field(..., alias="director")
-    release_date: str = Field(..., alias="releaseDate")
-    origin_country: list[str] = Field(default_factory=list, alias="originCountry")
-    runtime: int = Field(..., alias="runtime")
-    vote_count: int = Field(..., alias="voteCount")
-    adult: bool = Field(..., alias="adult")
-    movie_vector: list[float] = Field(..., alias="movieVector")
+    movie_id: int = Field(...)
+    rating: int = Field(...)
+    title: str = Field(...)
+    original_title: str = Field(...)
+    keywords: list[str] = Field(default_factory=list)
+    genre_cache: list[str] = Field(default_factory=list)
+    director: str = Field(...)
+    release_date: Optional[date] = Field(None) 
+    origin_country: list[str] = Field(default_factory=list)
+    runtime: int = Field(...)
+    vote_count: int = Field(...)
+    adult: bool = Field(...)
+    movie_vector: np.ndarray = Field(...) 
     
-    class Config:
-        populate_by_name = True
+    # Pydantic v2 config
+    model_config = {
+        "arbitrary_types_allowed": True,
+        "from_attributes": True, 
+    }
 
 class UserRatingAgg(BaseModel):
     """
