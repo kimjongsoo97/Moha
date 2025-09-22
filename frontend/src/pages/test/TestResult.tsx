@@ -24,7 +24,6 @@ export default function PreferenceTestResultPage() {
   // 전달받은 값
   const answers = (location.state?.answers as string[]) || [];
   const status = (location.state?.status as OnboardingStatus) || undefined;
-  const profileUrlFromStore = location.state?.profileUrl as string | undefined;
 
   // 결과 계산
   const result: MoviePersonalityType = useMemo(() => {
@@ -84,10 +83,24 @@ export default function PreferenceTestResultPage() {
     return null;
   }
 
-  // 저장 로직
+  // ✅ "더 자세한 추천 받기" 로직: 로그인 상태면 /recommend로 이동
+  const handleGoToRecommend = () => {
+    if (!status) {
+      alert('잘못된 접근입니다.');
+      navigate('/login');
+      return;
+    }
+    if (status === 'GUEST') {
+      alert('로그인이 필요합니다.');
+      navigate('/login');
+      return;
+    }
+    // 로그인한 경우 → 추천 페이지로 이동
+    navigate('/recommend');
+  };
+
+  // "취향 저장하기" 로직
   const handleSaveResult = async () => {
-    const data=status;
-    console.log(data)
     if (!status) {
       alert('잘못된 접근입니다.');
       navigate('/login');
@@ -109,7 +122,6 @@ export default function PreferenceTestResultPage() {
       hashtag: defaultHashtags,
       oneLiner: defaultOneLiner,
     };
-    
 
     try {
       await postOnboardingResult(payload);
@@ -152,19 +164,21 @@ export default function PreferenceTestResultPage() {
         <PreferenceChemySection result={result} />
 
         <ResultButtonSection
-          onDetailedRecommendation={handleSaveResult}
+          onDetailedRecommendation={handleGoToRecommend} 
           onShareResult={handleShareResult}
           onRetakeTest={handleRetakeTest}
         />
 
-        {/* 저장 테스트용 버튼 */}
-        <div className="mt-6 text-center px-4">
-          <Button
-            onClick={handleSaveResult}
-            text="취향 저장하기"
-            variant='primary'
-          />
-        </div>
+        {/* 저장 테스트용 버튼: 게스트는 안 보이게 */}
+        {status !== 'GUEST' && (
+          <div className="mt-6 text-center px-4">
+            <Button
+              onClick={handleSaveResult}
+              text="취향 저장하기"
+              variant="primary"
+            />
+          </div>
+        )}
       </div>
 
       <TestShareModal isOpen={showModal} onClose={() => setShowModal(false)} />
