@@ -37,6 +37,8 @@ class MovieRepository:
                 m.movie_vector <=> :embedding_vector <= 0.7
                 AND r.user_id IS NULL  -- 사용자가 아직 평점을 매기지 않은 영화만
             ORDER BY
+                m.vote_count DESC,
+                m.release_date DESC NULLS LAST,
                 m.movie_vector <=> :embedding_vector DESC
             LIMIT :top_k;
         """)
