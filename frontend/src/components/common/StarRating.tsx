@@ -18,11 +18,14 @@ interface StarRatingProps {
   /** controlled 모드: 사용자가 별점 클릭하면 호출됨 (값만 전달) */
   onChange?: (newRating: number) => void;
 
+  /** 부모에 항상 통지하고 싶을 때 사용하는 콜백 (별칭) */
+  onRatingChange?: (newRating: number) => void;
+
   /** self 모드: 서버 응답을 부모가 알아야 하면 (선택) */
   onAfterSubmit?: (payload: { action: Action; movieId: number; rating: number | null }) => void;
 }
 
-export default function StarRating({ initialRating = 0, movieId, readonly = false, size = "md", showScore = true, showComment = false, mode = "self", onChange, onAfterSubmit }: StarRatingProps) {
+export default function StarRating({ initialRating = 0, movieId, readonly = false, size = "md", showScore = true, showComment = false, mode = "self", onChange, onRatingChange, onAfterSubmit }: StarRatingProps) {
   const { isLogin } = useUserStore();
   const [rating, setRating] = useState(initialRating);
 
@@ -54,15 +57,20 @@ export default function StarRating({ initialRating = 0, movieId, readonly = fals
       return;
     }
     const newRating = half ? index + 0.5 : index + 1;
+    const isToggleOff = rating === newRating; // 같은 점수 재클릭 시 토글 해제
+    const outRating = isToggleOff ? 0 : newRating;
 
     if (mode === "controlled") {
       // 부모 주도: UI는 즉시 업데이트할 필요 없음 (부모가 initialRating 갱신해 줄 것)
-      onChange?.(newRating);
+      onChange?.(outRating);
+      onRatingChange?.(outRating);
     } else {
       // self 모드: 낙관적 업데이트 + 내부에서 API 호출
       const prev = rating;
-      setRating(newRating);
+      setRating(outRating);
+      onRatingChange?.(outRating);
       try {
+        // 서버에는 사용자가 클릭한 값 그대로 전달 (백엔드에서 동일값 재입력 시 삭제 토글 처리한다고 가정)
         await submitSelf(newRating);
       } catch (e) {
         console.error("별점 저장 실패:", e);
