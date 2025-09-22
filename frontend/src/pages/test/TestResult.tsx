@@ -63,10 +63,13 @@ export default function PreferenceTestResultPage() {
     );
   }, [answers]);
 
-  const recommendedMovies = result.recommendedMovies;
+  const recommendedMovies = result.recommendedMovies.map(movie => ({
+    ...movie,
+    id: movie.id || movie.movieId || ''
+  }));
 
   const defaultOneLiner = useMemo(() => {
-    return result?.title ? `${result.title} 타입이에요.` : '나만의 영화 취향을 찾았어요.';
+    return result?.name ? `${result.name} 타입이에요.` : '나만의 영화 취향을 찾았어요.';
   }, [result]);
 
   const defaultHashtags: string[] = useMemo(() => {
@@ -133,8 +136,8 @@ export default function PreferenceTestResultPage() {
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-4xl mx-auto px-4 py-6">
+    <div className="w-full min-h-screen bg-white">
+      <div className="w-full mx-auto px-4 py-6">
         <MyPreferenceResult result={result} />
 
         <RowMovieSection
