@@ -80,13 +80,14 @@ class EmbeddingProcessor:
         return embedding.cpu().numpy()[0]
 
     def _apply_pca_and_scaler(self, embedding: np.ndarray) -> np.ndarray:
-        """PCA + StandardScaler 적용"""
+        """StandardScaler + PCA 적용 (순서 변경)"""
         if self.pca is None or self.scaler is None:
             logger.warning("PCA or Scaler not loaded. Returning raw embedding.")
             return embedding.reshape(1, -1)
-        transformed = self.pca.transform(embedding.reshape(1, -1))
-        scaled = self.scaler.transform(transformed)
-        return scaled[0]
+        
+        scaled = self.scaler.transform(embedding.reshape(1, -1))
+        transformed = self.pca.transform(scaled)
+        return transformed[0]
 
     def _apply_max_norm(self, embedding: np.ndarray) -> np.ndarray:
         """Max Norm으로 크기 스케일링"""
