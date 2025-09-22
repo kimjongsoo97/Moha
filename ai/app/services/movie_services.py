@@ -6,9 +6,9 @@ from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
 from app.schemas.movie_schemas import MovieRecommendResponse, MovieSimple
 from app.schemas.user_schemas import UserRecommendMovieRequest
-from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE, COMBINED_TEXT_TEMPLATE
+from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE
 from app.core.config import GMS_HEADER, GMS_API_URL
-from app.services.utils.formatting import format_user_ratings, format_movie_details
+from app.services.utils.formatting import format_user_ratings, format_movie_details, format_user_ratings_embedding
 from typing import List
 import logging
 import httpx
@@ -48,8 +48,7 @@ class MovieService:
             user_ratings = await self.user_repo.get_user_ratings(user_id)
             
             # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
-            formatted_ratings = format_user_ratings(user_ratings[:2])
-            combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment, formatted_ratings=formatted_ratings)
+            combined_text = format_user_ratings_embedding(comment, user_ratings)
             
             # 3. 결합된 텍스트를 임베딩 벡터로 변환합니다.
             user_embedding = self.processor.embedding(combined_text)
@@ -79,6 +78,7 @@ class MovieService:
             result = unique_result[:20]
             
             # 7. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
+            formatted_ratings = format_user_ratings(user_ratings)
             formatted_movie_details = format_movie_details(result)
             user_prompt = RECOMMEND_COMMENT_PROMPT_TEMPLATE.format(formatted_ratings=formatted_ratings,
                                                       comment=comment,

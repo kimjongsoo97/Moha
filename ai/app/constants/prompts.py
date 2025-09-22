@@ -5,16 +5,50 @@
 # ==============================
 
 COMBINED_TEXT_TEMPLATE = """
-유저가 원하는 영화: {comment}
-유저가 평가한 영화: {formatted_ratings}
+다음은 영화에 대한 사용자의 평가 정보입니다.
+
+유저가 원하는 영화는 다음과 같습니다.
+{comment}
+
+각 feature의 의미는 다음과 같습니다.
+
+movie_id : 영화 고유 ID
+title : 영화 제목
+original_title : 원제목
+director : 감독 이름
+genre : 영화 장르 리스트
+keywords : 영화 관련 키워드
+adult : 상영 등급 (전체관람가 / 성인용)
+runtime : 상영시간(분)
+release_date : 개봉일
+vote_count : 투표 수
+country_code : 국가 코드
+country : 국가 이름
+"""
+
+USER_RATING_TEMPLATE = """
+{{
+  "movie_id": {movie_id},
+  "title": "{title}",
+  "original_title": "{original_title}",
+  "director": "{director}",
+  "genre": [{genre_list}],
+  "keywords": [{keyword_list}],
+  "adult": "{adult}",
+  "runtime": {runtime},
+  "release_date": "{release_date}",
+  "vote_count": {vote_count},
+  "country_code": [{country_codes}],
+  "country": [{countries}],
+}}
 """
 
 RECOMMEND_COMMENT_PROMPT_TEMPLATE = """
 다음은 영화 추천을 위한 정보입니다.
 
 # 사용자 정보
-사용자가 선호/비선호로 평가한 영화: {formatted_ratings}
-사용자의 추가 요청(원문): {comment}
+사용자의 영화 평가 정보: {formatted_ratings}
+사용자의 추가 요청: {comment}
 
 # 추천 후보 영화
 {formatted_movie_details}

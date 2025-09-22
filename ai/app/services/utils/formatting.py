@@ -3,8 +3,30 @@
 from typing import List
 from app.schemas.user_schemas import UserRating, UserRatingAgg, UserProfile, UserRatingDistribution
 from app.schemas.movie_schemas import MovieSimple, MovieRecommendation, MovieTogetherLiked
+from app.constants.prompts import COMBINED_TEXT_TEMPLATE, USER_RATING_TEMPLATE
 
-
+def format_user_ratings_embedding(comment: str, ratings_data: List[UserRating]) -> str:
+    """
+    사용자 평점 데이터를 임베딩용 텍스트로 포맷팅합니다.
+    """
+    
+    combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment)
+    for i in range(2):
+        user_rating_template = USER_RATING_TEMPLATE.format(movie_id=ratings_data[i].movie_id,
+                                                           title=ratings_data[i].title,
+                                                           original_title=ratings_data[i].original_title,
+                                                           director=ratings_data[i].director,
+                                                           genre_list=ratings_data[i].genre_cache,
+                                                           keyword_list=ratings_data[i].keywords,
+                                                           adult=ratings_data[i].adult,
+                                                           runtime=ratings_data[i].runtime,
+                                                           release_date=ratings_data[i].release_date,
+                                                           vote_count=ratings_data[i].vote_count,
+                                                           country_codes=ratings_data[i].origin_country,
+                                                           countries=ratings_data[i].origin_country)
+        combined_text += "\n" + user_rating_template
+    return combined_text
+    
 def format_user_ratings(ratings_data: List[UserRating]) -> str:
     """
     사용자 평점 데이터를 텍스트로 포매팅합니다.
