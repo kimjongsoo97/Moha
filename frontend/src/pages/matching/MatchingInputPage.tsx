@@ -1,33 +1,71 @@
+// frontend/src/pages/matching/MatchingInputPage.tsx
+
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/common/Button";
 import friendMatchMoha from "../../assets/친구추천모하.png";
-// ✅ CHANGED: 궁합 API 사용
-import { postChemistry } from "@/apis/chemistryApi";
+import { postChemistry, getProfile } from "@/apis/chemistryApi";
 
 export default function MatchingInputPage() {
   const navigate = useNavigate();
   const { userEmail } = useParams<{ userEmail: string }>(); // URL에서 친구 이메일
   const [inputValue, setInputValue] = useState("");
-  const [loading, setLoading] = useState(false); // ✅ CHANGED: 중복 클릭 방지
+  const [loading, setLoading] = useState(false); 
+  const [profile, setProfile] = useState<any | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // 마운트 시 프로필 로드
+  useEffect(() => {
+    if (!userEmail) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await getProfile(userEmail);
+        if (cancelled) return;
+        if (data?.success) {
+          setProfile(data);
+        }
+      } catch (e) {
+        console.error("프로필 불러오기 실패:", e);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [userEmail]);
 
   const handleCompatibilityCheck = async () => {
     if (!userEmail) return;
-    if (loading) return;                // ✅ CHANGED: 중복 방지
+    if (loading) return;                
+    // 레벨 유효성 검사
+    const myLevel: number | undefined = profile?.data?.myLevel;
+    const partnerLevel: number | undefined = profile?.data?.otherUser?.level;
+    if (myLevel === undefined || partnerLevel === undefined) {
+      alert("프로필 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
+      return;
+    }
+    if (myLevel < 1 && partnerLevel < 1) {
+      alert("사용자와 파트너의 레벨이 모두 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
+      return;
+    }
+    if (myLevel < 1) {
+      alert("사용자의 레벨이 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
+      return;
+    }
+    if (partnerLevel < 1) {
+      alert("파트너의 레벨이 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
+      return;
+    }
+
     setLoading(true);
     try {
       const info = inputValue.trim();
 
-      // ✅ CHANGED: 여기서 바로 POST 호출(이전에는 결과 페이지에서 호출)
       const { data: result } = await postChemistry(userEmail, info);
-
-      // ✅ CHANGED: 새로고침 대비 세션 캐시 저장 (10분 TTL)
+      
       const payload = { inputs: { user: userEmail, info }, result, ts: Date.now() };
       sessionStorage.setItem("chemistry:last", JSON.stringify(payload));
+      console.log(payload);
 
-      // ✅ CHANGED: 쿼리파람 대신 state로 결과 전달 (뒤로가도 재호출 없음)
       navigate("/matching/result", {
         replace: true,
         state: { inputs: payload.inputs, result: payload.result },
@@ -65,8 +103,10 @@ export default function MatchingInputPage() {
             />
           </div>
           <p className="text-custom-darkgray text-lg font-bold">
+            {/* <span className="text-red-500">{userEmail ? userEmail.split("@")[0] : "친구"}</span>
+            님과 <br />영화 궁합보기 */}
             <span className="text-red-500">{userEmail ? userEmail.split("@")[0] : "친구"}</span>
-            님과 <br />영화 궁합보기
+            님과 영화 궁합보기
           </p>
         </div>
 
