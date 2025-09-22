@@ -254,7 +254,7 @@ export default function MatchingResult() {
   const distanceM = Math.round((metrics?.distance ?? 0) * 100);
 
   return (
-    <div className="min-h-screen bg-white pt-16">
+    <div className="w-full min-h-screen bg-white pt-16">
       <PageHeader title="영화 궁합 결과" />
       <div className="w-full px-4 py-6 flex-1">
         <MatchingResultContainer
