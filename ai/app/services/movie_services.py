@@ -13,6 +13,7 @@ from typing import List
 import logging
 import httpx
 import json
+import numpy as np
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -28,7 +29,7 @@ class MovieService:
     # ================================ #
     #  API: /api/v1/movie/reco/me      #
     # ================================ #
-    async def get_recommend_movies(self, request: UserRecommendMovieRequest, top_k: int = 20) -> MovieRecommendResponse:
+    async def get_recommend_movies(self, request: UserRecommendMovieRequest, top_k: int = 10) -> MovieRecommendResponse:
         """
         사용자 ID와 코멘트를 기반으로 추천 영화를 반환합니다.
         
@@ -44,7 +45,6 @@ class MovieService:
             # 1. 사용자 ID로 기존 평점 데이터를 조회합니다.
             user_id = request.user_id
             comment = request.comment
-            
             user_ratings = await self.user_repo.get_user_ratings(user_id)
             
             # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
@@ -55,11 +55,24 @@ class MovieService:
             user_embedding = self.processor.embedding(combined_text)
             
             # 4. 임베딩 벡터를 사용하여 유사한 영화의 상세 정보를 검색합니다.
-            similar_movies = await self.movie_repo.search_similar_movies(user_id, user_embedding, top_k)
+            similar_movies_realtime = await self.movie_repo.search_similar_movies(user_id, user_embedding, top_k)
             
-            # 5. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
-            formatted_movie_details = format_movie_details(similar_movies)
+            # 5. 평점 데이터를 기반으로 영화 벡터를 조회합니다.
+            user_preference_vector = np.zeros(256, dtype=np.float64)
+            for rating in user_ratings:
+              weight = (rating.rating / 10.0) ** 2
+              user_preference_vector += rating.movie_vector * weight
+
+            norm = np.linalg.norm(user_preference_vector)
+            if norm > 0:
+                user_preference_vector = user_preference_vector / norm
             
+            similar_movies_prepared = await self.movie_repo.search_similar_movies(user_id,user_preference_vector,top_k)
+
+            result = similar_movies_realtime + similar_movies_prepared
+            
+            # 6. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
+            formatted_movie_details = format_movie_details(result)
             user_prompt = RECOMMEND_COMMENT_PROMPT_TEMPLATE.format(formatted_ratings=formatted_ratings,
                                                       comment=comment,
                                                       formatted_movie_details=formatted_movie_details)
@@ -103,7 +116,7 @@ class MovieService:
             llm_comment = llm_data.get("comment","추천 이유를 불러올 수 없습니다")
             
             movie_list = []
-            for movie in similar_movies:
+            for movie in result:
                 movie_list.append(MovieSimple(
                     movie_id=movie.movie_id,
                     movie_title=movie.movie_title,

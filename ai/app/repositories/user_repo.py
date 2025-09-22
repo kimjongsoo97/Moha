@@ -5,6 +5,7 @@ from sqlalchemy import text
 from app.schemas.user_schemas import UserRating, UserRatingAgg, UserProfile, UserRatingDistribution
 from typing import List
 import numpy as np
+import json
 
 class UserRepository:
     """
@@ -65,7 +66,7 @@ class UserRepository:
                     runtime=int(row.runtime) if row.runtime is not None else 0, 
                     vote_count=int(row.vote_count) if row.vote_count is not None else 0,
                     adult=bool(row.adult) if row.adult is not None else False,
-                    movie_vector=np.array(row.movie_vector) if row.movie_vector is not None else np.array([])
+                    movie_vector=np.array(json.loads(row.movie_vector)) if row.movie_vector else np.array([])
                 )
                 for row in rows
             ]

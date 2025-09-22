@@ -34,7 +34,8 @@ class MovieRepository:
                 ON m.movie_id = r.movie_id
                 AND r.user_id = :user_id
             WHERE
-                m.movie_vector <=> :embedding_vector <= 0.7
+                m.movie_vector IS NOT NULL
+                AND m.movie_vector <=> :embedding_vector <= 0.7
                 AND r.user_id IS NULL  -- 사용자가 아직 평점을 매기지 않은 영화만
             ORDER BY
                 m.vote_count DESC,
@@ -81,7 +82,8 @@ class MovieRepository:
                 ON m.movie_id = r.movie_id
                 AND r.user_id = :user_id
             WHERE
-                m.movie_vector <=> :embedding_vector <= 0.7
+                m.movie_vector IS NOT NULL
+                AND m.movie_vector <=> :embedding_vector <= 0.7
             ORDER BY
                 m.movie_vector <=> :embedding_vector DESC
             LIMIT :top_k;
@@ -132,7 +134,8 @@ class MovieRepository:
                 ON m.movie_id = r.movie_id
                 AND r.user_id = :user_id
             WHERE
-                m.movie_vector <=> :embedding_vector <= 0.7
+                m.movie_vector IS NOT NULL
+                AND m.movie_vector <=> :embedding_vector <= 0.7
             ORDER BY
                 m.movie_vector <=> :embedding_vector DESC
             LIMIT :top_k;
