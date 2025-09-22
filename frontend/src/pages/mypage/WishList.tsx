@@ -5,6 +5,7 @@ import FilterBar from "../../components/section/FilterBar";
 import ColMovieList from "../../components/container/ColMovieList";
 import { deleteWish, getWishlist, addWish } from "@/apis/wishApi";
 import { getRatedList, postRatings } from "@/apis/ratingsApi";
+import ColMovieListSkeleton from "@/components/common/skeleton/ColMovieSkeleton";
 
 export default function Wishlist() {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ export default function Wishlist() {
 
   const [movies, setMovies] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [wlNextCursor, setWlNextCursor] = useState<string | null>(null);
   const [wlHasNext, setWlHasNext] = useState(false);
   const [rtNextCursor, setRtNextCursor] = useState<string | null>(null);
@@ -32,7 +34,8 @@ export default function Wishlist() {
   };
 
   const fetchWishlist = useCallback(async (cursor?: string | null) => {
-    setLoading(true);
+    const paging = Boolean(cursor);
+    paging ? setLoadingMore(true) : setLoading(true);
     try {
       const res = await getWishlist(20, cursor);
       if (!res?.data?.success) return;
@@ -61,13 +64,14 @@ export default function Wishlist() {
     } catch (e) {
       console.error("위시리스트 불러오기 실패:", e);
     } finally {
-      setLoading(false);
+      paging ? setLoadingMore(false) : setLoading(false);
     }
   }, []);
 
   // 별점 탭 데이터 가져오기
   const fetchRatings = useCallback(async (cursor?: string | null) => {
-    setLoading(true);
+    const paging = Boolean(cursor);
+    paging ? setLoadingMore(true) : setLoading(true);
     try {
       const res = await getRatedList(20, cursor);
       if (!res?.data?.success) return;
@@ -90,7 +94,7 @@ export default function Wishlist() {
     } catch (e) {
       console.error("평가 영화 불러오기 실패:", e);
     } finally {
-      setLoading(false);
+      paging ? setLoadingMore(false) : setLoading(false);
     }
   }, []);
 
@@ -234,24 +238,32 @@ export default function Wishlist() {
         </div>
         <FilterBar genres={genres} selectedGenres={selectedGenres} onGenreClick={handleGenreClick} variant="scroll" />
 
-        {loading && <p className="text-center">로딩 중...</p>}
-
-        <ColMovieList
-          movies={filtered}
-          wishlistedMovies={wishlistedMovies}
-          movieRatings={movieRatings}
-          onWishlistToggle={handleWishlistToggle}
-          onRatingChange={handleRatingChange}
-          onMovieClick={handleMovieClick}
-          mode={activeTab}
-        />
+        {loading ? (
+          <ColMovieListSkeleton rows={4} />
+        ) : (
+          <ColMovieList
+            movies={filtered}
+            wishlistedMovies={wishlistedMovies}
+            movieRatings={movieRatings}
+            onWishlistToggle={handleWishlistToggle}
+            onRatingChange={handleRatingChange}
+            onMovieClick={handleMovieClick}
+            mode={activeTab}
+          />
+        )}
 
         {/* 더보기 버튼 */}
-        {showLoadMore && (
+        {showLoadMore && !loading && (
           <div className="text-center py-4">
-            <button className="px-4 py-2 bg-gray-200 rounded" onClick={handleLoadMore}>
-              더 보기
-            </button>
+            {loadingMore ? (
+              <div className="max-w-3xl mx-auto">
+                <ColMovieListSkeleton rows={2} />
+              </div>
+            ) : (
+              <button className="px-4 py-2 bg-gray-200 rounded" onClick={handleLoadMore}>
+                더 보기
+              </button>
+            )}
           </div>
         )}
       </div>
