@@ -64,6 +64,8 @@ export default function MyProfile() {
       userData.ratings.total > 0 ? (h.count / userData.ratings.total) * 100 : 0,
   }));
 
+  const ratingCount = userData.ratings.total;
+
   const genreData = Object.entries(userData.userGenre).map(([g, s]) => ({
     genre: g,
     score: s * 10,
@@ -82,6 +84,7 @@ export default function MyProfile() {
   }));
 
   const userProfile = {
+    email:userData.email,
     profileImage: userData.profileUrl,
     nickname: userData.nickname,
     hashtags,
@@ -262,6 +265,7 @@ const handleUpdateProfile = async () => {
           createSpiderChartPath={createSpiderChartPath}
           createGridLines={createGridLines}
           getGenreLabels={getGenreLabels}
+          ratingCount={ratingCount}
         />
         
         <div className="my-12">
