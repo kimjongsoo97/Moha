@@ -4,15 +4,16 @@ import PageHeader from "../../components/layout/PageHeader";
 import recommendMoha from "../../assets/추천모하.png";
 import Button from "../../components/common/Button";
 import { getLevel, postComment } from "@/apis/recommandationApi";
+import { useUserStore } from "@/stores/userStore";
 
 export default function Recommend() {
   const navigate = useNavigate();
   const [inputValue, setInputValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const [loading, setLoading] = useState(false); 
-
-// Recommend.tsx
-const handleRecommendation = async () => {
+  const [loading, setLoading] = useState(false); 
+  const nickname = useUserStore((s) => s.user?.nickname) ?? "";
+  // Recommend.tsx
+  const handleRecommendation = async () => {
     if (loading) return;
     setLoading(true);
 
@@ -64,10 +65,10 @@ const handleRecommendation = async () => {
   return (
     <div className="min-h-screen bg-white pt-16">
       <PageHeader title="영화 추천받기" showBackButton={false} />
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="w-full mx-auto px-4 py-8">
         {/* 이미지와 텍스트 */}
-        <div className="text-center mb-8">
-          <div className="w-auto max-w-md mx-auto mb-2 rounded-lg overflow-hidden">
+        <div className="w-full text-center mb-8">
+          <div className="w-auto w-full mx-auto mb-2 rounded-lg overflow-hidden">
             <img
               src={recommendMoha}
               alt="영화 추천"
@@ -75,14 +76,14 @@ const handleRecommendation = async () => {
             />
           </div>
           <p className="text-custom-darkgray text-lg font-bold">
-            <span className="text-red-500">[닉네임]</span>님과 <br />딱 맞는
+            <span className="text-red-500">{nickname}</span>님과 <br />딱 맞는
             영화 추천받기
           </p>
         </div>
 
         {/* 입력 필드 */}
         <div className="mb-6">
-          <p className="text-custom-black py-1">추가 정보 입력</p>
+          
           <textarea
             ref={textareaRef}
             value={inputValue}
