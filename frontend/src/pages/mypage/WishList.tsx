@@ -99,6 +99,10 @@ export default function Wishlist() {
     else fetchRatings(null);
   }, [activeTab, fetchWishlist, fetchRatings]);
 
+  useEffect(() => {
+    setSelectedGenres(["전체"]);
+  }, [activeTab]);
+
   const handleGenreClick = (genre: string) => {
     if (genre === "전체") return setSelectedGenres(["전체"]);
     const hasAll = selectedGenres.includes("전체");
