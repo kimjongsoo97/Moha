@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import MatchingResultContainer from "../../components/container/MatchingResultContainer";
 import PageHeader from "../../components/layout/PageHeader";
@@ -11,7 +11,6 @@ interface GenreData {
   score: number;
 }
 
-// ✅ 컨테이너가 기대하는 UserProfile과 동일하게 맞춤
 interface UserProfile {
   nickname: string;
   email: string;
@@ -25,7 +24,6 @@ export default function MatchingResult() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // state로 전달된 결과/입력 (입력 페이지에서 set해줌)
   const stateResult = (location.state as any)?.result;
   const stateInputs = (location.state as any)?.inputs; // { user, info }
 
@@ -36,36 +34,29 @@ export default function MatchingResult() {
   const [metrics, setMetrics] = useState<{ distance: number; comment: string } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // React 18 개발모드 이펙트 2회 방지
   const didFetch = useRef(false);
 
-  // 0~10 점수를 0~100으로 스케일 변환
-  const convertGenre = (userGenre: Record<string, number>): GenreData[] =>
-    Object.entries(userGenre ?? {}).map(([genre, score]) => ({
+  // 0~10 → 0~100
+  const convertGenre = (userGenre: Record<string, number> = {}): GenreData[] =>
+    Object.entries(userGenre).map(([genre, score]) => ({
       genre,
       score: Math.round((score ?? 0) * 10),
     }));
 
-  // ✅ 응답 payload → 컨테이너 UserProfile로 변환하는 어댑터
   const toUserProfile = (user: any, personalityComment?: string): UserProfile => ({
     nickname: user?.nickname ?? "",
-    email: user?.email ?? "", // 응답에 없으면 기본값
-    profileImage: user?.profileUrl ?? "/default.png", // profileUrl → profileImage
-    hashtags: user?.hashtags ?? [], // 응답에 없으면 기본값
-    personalityComment: personalityComment ?? "", // metrics.comment 등으로 대체
-    genreData: convertGenre(user?.userGenre ?? {}),
+    email: user?.email ?? "",
+    profileImage: user?.profileUrl ?? "/default.png",
+    hashtags: user?.hashtags ?? [],
+    personalityComment: personalityComment ?? "",
+    genreData: convertGenre(user?.userGenre),
   });
 
-  // payload를 상태에 채우기
   const fillFromPayload = (payload: any) => {
     if (!payload) return false;
     try {
-      const meProfile = toUserProfile(payload.me, payload.metrics?.comment);
-      const partnerProfile = toUserProfile(payload.partner);
-
-      setMe(meProfile);
-      setPartner(partnerProfile);
-
+      setMe(toUserProfile(payload.me, payload.metrics?.comment));
+      setPartner(toUserProfile(payload.partner));
       setRecommendations(payload.recommendations ?? []);
       setTogetherLiked(payload.togetherLiked ?? []);
       setMetrics(payload.metrics ?? null);
@@ -76,7 +67,6 @@ export default function MatchingResult() {
     }
   };
 
-  // resultEnvelope: { success, data }
   const fillFromResultEnvelope = (resultEnvelope: any) => {
     const ok = resultEnvelope?.success === true;
     const data = resultEnvelope?.data;
@@ -86,14 +76,12 @@ export default function MatchingResult() {
 
   useEffect(() => {
     (async () => {
-      // 1) state.result가 있으면 그대로 사용(재호출 X)
       if (stateResult) {
         const used = fillFromResultEnvelope(stateResult);
         setIsLoading(false);
         if (used) return;
       }
 
-      // 2) 세션 캐시 복구(10분 TTL)
       const savedRaw = sessionStorage.getItem("chemistry:last");
       if (savedRaw) {
         try {
@@ -103,12 +91,9 @@ export default function MatchingResult() {
             setIsLoading(false);
             if (ok) return;
           }
-        } catch {
-          // ignore
-        }
+        } catch {}
       }
 
-      // 3) 최후 수단: 캐시/state가 없으면 단 1회 POST
       if (!didFetch.current) {
         didFetch.current = true;
         try {
@@ -148,7 +133,6 @@ export default function MatchingResult() {
     })();
   }, [stateResult, stateInputs, navigate]);
 
-  // (선택) 과거 쿼리 흔적 제거
   useEffect(() => {
     window.history.replaceState(null, "", "/matching/result");
   }, []);
@@ -157,34 +141,139 @@ export default function MatchingResult() {
     return <div className="text-center py-20">로딩 중...</div>;
   }
 
-  const bestGenres = me.genreData.filter((g) => g.score >= 80).map((g) => g.genre);
-  const worstGenres = me.genreData.filter((g) => g.score <= 50).map((g) => g.genre);
+  // ✅ Best/Worst 각각 1개만 + 모두 0이면 '-'
+  // 두 사람(me + partner) 합산 점수로 선택
+  const pickBestWorstCombined = (meData: GenreData[] = [], partnerData: GenreData[] = []) => {
+    // 장르 목록: me → partner 순서로 유니온(순서 안정성)
+    const order = Array.from(new Set([
+      ...meData.map(g => g.genre),
+      ...partnerData.map(g => g.genre),
+    ]));
+
+    if (order.length === 0) return { best: ['-'], worst: ['-'] };
+
+    const meMap = new Map(meData.map(d => [d.genre, d.score ?? 0]));
+    const ptMap = new Map(partnerData.map(d => [d.genre, d.score ?? 0]));
+
+    // 합산 점수
+    const sums = order.map(g => (meMap.get(g) ?? 0) + (ptMap.get(g) ?? 0));
+
+    // 모두 0이면 '-'
+    if (sums.every(s => s === 0)) return { best: ['-'], worst: ['-'] };
+
+    const max = Math.max(...sums);
+    const min = Math.min(...sums);
+
+    // 동점 있어도 첫 번째 항목 1개만 선택
+    const best = [order[sums.indexOf(max)]];
+    const worst = [order[sums.indexOf(min)]];
+
+    return { best, worst };
+  };
+
+  const { best: bestGenres, worst: worstGenres } =
+  pickBestWorstCombined(me.genreData, partner.genreData);
+
+
+  // ===== 레이더 차트 Helper들 =====
+  // 장르 순서(두 유저의 합집합)
+  const GENRES = Array.from(
+    new Set<string>([...me.genreData.map(g => g.genre), ...partner.genreData.map(g => g.genre)])
+  );
+  const SIZE = 200;
+  const CENTER = SIZE / 2;
+  const RADIUS = 80;
+
+  const pointAt = (angleRad: number, value01: number) => {
+    const r = RADIUS * value01;
+    const x = CENTER + r * Math.cos(angleRad);
+    const y = CENTER + r * Math.sin(angleRad);
+    return `${x},${y}`;
+  };
+
+  // ✅ 실제 path 계산
+  const createSpiderChartPath = (data: GenreData[]) => {
+    const n = GENRES.length || 1;
+    const map = new Map(data.map(d => [d.genre, d.score])); // 0~100
+    const pts = GENRES.map((g, i) => {
+      const score01 = (map.get(g) ?? 0) / 100;
+      const angle = ((Math.PI * 2) / n) * i - Math.PI / 2; // 위쪽 시작
+      return pointAt(angle, score01);
+    });
+    return `M${pts.join(" L ")} Z`;
+  };
+
+  // ✅ 그리드
+  const createGridLines = (): ReactElement[] => {
+    const n = GENRES.length || 1;
+    const rings = [0.25, 0.5, 0.75, 1];
+    const lines: ReactElement[] = [];
+
+    rings.forEach((r, idx) => {
+      const pts = Array.from({ length: n }, (_, i) => {
+        const angle = ((Math.PI * 2) / n) * i - Math.PI / 2;
+        return pointAt(angle, r);
+      });
+      lines.push(
+        <path key={`ring-${idx}`} d={`M${pts.join(" L ")} Z`} fill="none" stroke="#e5e7eb" strokeWidth="1" />
+      );
+    });
+
+    // 축선
+    Array.from({ length: n }).forEach((_, i) => {
+      const angle = ((Math.PI * 2) / n) * i - Math.PI / 2;
+      const [x, y] = pointAt(angle, 1).split(",").map(Number);
+      lines.push(
+        <line key={`axis-${i}`} x1={CENTER} y1={CENTER} x2={x} y2={y} stroke="#e5e7eb" strokeWidth="1" />
+      );
+    });
+
+    return lines;
+  };
+
+  // ✅ 라벨
+  const getGenreLabels = (): ReactElement[] => {
+    const n = GENRES.length || 1;
+    return GENRES.map((g, i) => {
+      const angle = ((Math.PI * 2) / n) * i - Math.PI / 2;
+      const x = CENTER + (RADIUS + 12) * Math.cos(angle);
+      const y = CENTER + (RADIUS + 12) * Math.sin(angle);
+      return (
+        <text key={g} x={x} y={y} fontSize="10" textAnchor="middle" dominantBaseline="central">
+          {g}
+        </text>
+      );
+    });
+  };
 
   const handleMovieClick = (movieId: string) => {
     navigate(`/movie/${movieId}`);
   };
 
+  // 거리(m): 0~1 → 0~100m
+  const distanceM = Math.round((metrics?.distance ?? 0) * 100);
+
   return (
     <div className="min-h-screen bg-white pt-16">
       <PageHeader title="영화 궁합 결과" />
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      <div className="w-full px-4 py-6 flex-1">
         <MatchingResultContainer
           user2={partner.nickname}
           userGenreData={me.genreData}
           friendGenreData={partner.genreData}
           bestGenres={bestGenres}
           worstGenres={worstGenres}
-          // onShareCompatibility={() => alert("궁합 결과를 공유했습니다!")}
-          createSpiderChartPath={() => ""} // TODO
-          createGridLines={() => []}
-          getGenreLabels={() => []}
-          info={stateInputs?.info || metrics?.comment || ""}
+          createSpiderChartPath={(gd) => createSpiderChartPath(gd)}
+          createGridLines={() => createGridLines()}
+          getGenreLabels={() => getGenreLabels()}
+          info={metrics?.comment ?? ""}
           currentUserEmail="me@example.com"
-          currentUserProfile={me}      // ✅ 타입 일치
-          friendProfile={partner}      // ✅ 타입 일치
+          currentUserProfile={me}
+          friendProfile={partner}
+          distanceM={distanceM}             
         />
 
-        <div className="mt-8 mb-8 max-w-md mx-auto">
+         <div className="w-full mt-8 mb-8">
           <Button
             onClick={() => alert("궁합 결과 저장하기 기능 구현 예정!")}
             text="궁합 결과 저장하기"
