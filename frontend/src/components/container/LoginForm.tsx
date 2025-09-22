@@ -105,7 +105,7 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="max-w-md mx-auto mb-8 px-6 py-12">
+    <div className="w-full mx-auto mb-8 px-6 py-12">
       {/* 로고 */}
       <div className="flex justify-center mb-12 py-12">
         <img src={mohaLogo} alt="로그인 페이지" className="w-48" />
