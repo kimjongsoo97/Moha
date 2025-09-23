@@ -5,10 +5,7 @@ import com.server.moha.common.exception.CustomException;
 import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.common.security.AuthPrincipal;
 import com.server.moha.common.util.CookieUtil;
-import com.server.moha.users.dto.ChangePasswordRequest;
-import com.server.moha.users.dto.MyInfoPatchRequest;
-import com.server.moha.users.dto.MyInfoResponse;
-import com.server.moha.users.dto.NicknameAvailabilityResponse;
+import com.server.moha.users.dto.*;
 import com.server.moha.users.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -27,8 +24,10 @@ public class UserController {
 
     @DeleteMapping("/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivateMe(@AuthenticationPrincipal AuthPrincipal me,
-                                           HttpServletResponse res) {
+    public void deactivateMe(
+            @AuthenticationPrincipal AuthPrincipal me,
+            HttpServletResponse res
+    ) {
         userService.deactivateUser(me.getUserId());
 
         res.addHeader(HttpHeaders.SET_COOKIE,CookieUtil.expireAccessTokenCookie().toString());
@@ -69,11 +68,11 @@ public class UserController {
     }
 
     @GetMapping("/nickname")
-    public ResponseEntity<ApiResponseDTO<NicknameAvailabilityResponse>> checkNickname(
+    public ResponseEntity<ApiResponseDTO<AvailabilityResponse>> checkNickname(
             @RequestParam("value") String value,
             @AuthenticationPrincipal(expression = "userId") Long userId) {
         boolean available = userService.isNicknameAvailable(value,userId);
-        return ResponseEntity.ok(ApiResponseDTO.success(new NicknameAvailabilityResponse(available)));
+        return ResponseEntity.ok(ApiResponseDTO.success(new AvailabilityResponse(available)));
     }
 
 

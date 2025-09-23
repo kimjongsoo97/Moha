@@ -44,7 +44,8 @@ CREATE TABLE movies.movies
     status           VARCHAR(20) DEFAULT 'pending',
     attempt_count    INT DEFAULT 0,
     last_attempted_at TIMESTAMPTZ,
-    movie_vector vector(128)
+    movie_vector vector(256),
+    genre_cache TEXT[]
 );
 
 COMMENT ON COLUMN movies.movies.tmdb_movie_id IS 'TMDB movies id';
@@ -200,3 +201,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_user_active_nickname
     ON app.user_account (lower(nickname))
     WHERE is_active = true;
 
+-- GIN 인덱스 생성
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE INDEX idx_movies_title_trgm
+    ON movies.movies USING gin (title gin_trgm_ops);
+
+CREATE INDEX idx_movies_original_title_trgm
+    ON movies.movies USING gin (original_title gin_trgm_ops);
+
+CREATE INDEX idx_movies_genre_cache_gin
+    ON movies.movies USING gin (genre_cache);
+
+-- genre_cache 채워넣기용
+UPDATE movies.movies m
+SET genre_cache = sub.genres
+    FROM (
+    SELECT mg.movie_id, ARRAY_AGG(g.genre_name ORDER BY g.genre_name) AS genres
+    FROM movies.movie_genres mg
+    JOIN movies.genres g ON g.genre_id = mg.genre_id
+    GROUP BY mg.movie_id
+) sub
+WHERE m.movie_id = sub.movie_id;

@@ -152,9 +152,9 @@ public class OauthController {
                 userInfoMap.put("nickname", user.getNickname());
 
                 // AuthController처럼 token + expiresIn + userInfo로 반환
-                body.put("token", jwt);
-                body.put("expiresIn", jwtUtil.getAccessValiditySeconds());
-                body.put("userInfo", userInfoMap);
+//                body.put("token", jwt);
+//                body.put("expiresIn", jwtUtil.getAccessValiditySeconds());
+//                body.put("userInfo", userInfoMap);
 
                 return ResponseEntity.ok(ApiResponseDTO.success(body));
             }

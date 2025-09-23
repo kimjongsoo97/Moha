@@ -33,14 +33,23 @@ public class AuthService {
             throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
         }
 
-        // 기한 내일 경우 inactive 해제 안내?
         if(Boolean.FALSE.equals(user.getIsActive())) {
             throw new CustomException(ErrorCode.INACTIVE_USER);
         }
 
         String token = generateAccessToken(user);
-        SigninResponse userInfo = new SigninResponse(user.getNickname(), "프로필 타입 임시값");
+        SigninResponse userInfo = new SigninResponse(user.getNickname(), user.getOauthProvider().toString());
 
-        return new SigninResultDTO(userInfo, token, (int) jwtUtil.getAccessValiditySeconds());// 유저 타입으로 변경 필요
+        return new SigninResultDTO(userInfo, token, (int) jwtUtil.getAccessValiditySeconds());
+    }
+
+    public boolean isEmailAvailable(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String normalized = email.trim();
+
+        boolean exists = userRepository.existsByEmailAndIsActiveTrue(normalized);
+        return !exists;
     }
 }

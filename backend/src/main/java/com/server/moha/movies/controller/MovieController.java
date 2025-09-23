@@ -24,22 +24,23 @@ public class MovieController {
 
     //전체 리스트(레이팅용)
     @GetMapping
-    public ApiResponseDTO<Page<MovieListDTO>> getAllMovies(
+    public ApiResponseDTO<Page<?>> getAllMovies(
             @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal AuthPrincipal me) {
 
         Long userId = (me != null) ? me.getUserId() : null;
 
-        Page<MovieListDTO> moviePage = (userId != null)
-                ? movieService.getAllMoviesForUser(userId, page)
-                : movieService.getAllMovies(page);
+        Page<?> moviePage = (userId != null)
+                ? movieService.getRandomMoviesForUser(userId, page)   // Page<MovieListForUserDTO>
+                : movieService.getAllMovies(page);                    // Page<MovieListDTO>
 
         return ApiResponseDTO.success(moviePage);
     }
 
     //detail 페이지
     @GetMapping("/detail/{movieId}")
-    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@PathVariable Long movieId,@AuthenticationPrincipal AuthPrincipal me) {
+    public ApiResponseDTO<MovieDetailDTO> getMovieDetails(@PathVariable Long movieId,
+                                                          @AuthenticationPrincipal AuthPrincipal me) {
         Long userId = (me != null) ? me.getUserId() : null;
 
         MovieDetailDTO detail =  (userId != null)
@@ -76,18 +77,17 @@ public class MovieController {
      * GET /api/movies/search?q=avengers&page=0
      */
     @GetMapping("/search")
-    public ApiResponseDTO<Page<SearchResultDTO>> searchMovies(
+    public ApiResponseDTO<Page<?>> searchMovies(
             @RequestParam("keyword") String searchTerm,
-            @RequestParam(defaultValue = "0") int page) {
+            @RequestParam(defaultValue = "0") int page,
+            @AuthenticationPrincipal AuthPrincipal me) {
 
-        log.info("Movie search request - term: '{}', page: {}", searchTerm, page);
+        Long userId = (me != null) ? me.getUserId() : null;
 
-        Page<SearchResultDTO> results = movieService.searchMovies(searchTerm, page);
-
-        log.info("Search completed - term: '{}', found: {} movies",
-                searchTerm, results.getTotalElements());
+        Page<?> results = (userId != null)
+                ? movieService.searchMoviesForUser(userId, searchTerm, page)   // Page<SearchResultForUserDTO>
+                : movieService.searchMovies(searchTerm, page);                 // Page<SearchResultDTO>
 
         return ApiResponseDTO.success(results);
     }
-
 }

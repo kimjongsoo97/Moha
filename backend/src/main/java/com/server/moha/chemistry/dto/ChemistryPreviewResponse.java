@@ -13,15 +13,13 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL) // null 필드 제외
+@JsonInclude(JsonInclude.Include.ALWAYS)
 public class ChemistryPreviewResponse {
 
     private String email;
     private String nickname;
 
-    @JsonInclude(JsonInclude.Include.NON_EMPTY) // 빈 문자열일 경우 제외
     private String profileUrl;
 
-    @JsonInclude(JsonInclude.Include.NON_EMPTY) // 빈 리스트일 경우 제외
     private List<String> hashtags;
 }

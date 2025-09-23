@@ -36,7 +36,7 @@ public class AuthController {
                 .body(ApiResponseDTO.successMessage("회원가입이 완료되었습니다."));
     }
 
-    /*
+
     //기존 로그인 코드 개발 종료되면 이걸로 교체
      @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
@@ -52,9 +52,8 @@ public class AuthController {
         return ApiResponseDTO.success(result.getUserInfo());
     }
 
-    * */
 
-
+/*
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
     public ApiResponseDTO<Map<String, Object>> signin(
@@ -77,6 +76,8 @@ public class AuthController {
 
         return ApiResponseDTO.success(body);
     }
+    */
+
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -85,10 +86,17 @@ public class AuthController {
     }
 
     @GetMapping("/nickname")
-    public ResponseEntity<ApiResponseDTO<NicknameAvailabilityResponse>> checkNickname(
+    public ResponseEntity<ApiResponseDTO<AvailabilityResponse>> checkNickname(
             @RequestParam("value") String value) {
         boolean available = userService.isNicknameAvailable(value,null);
-        return ResponseEntity.ok(ApiResponseDTO.success(new NicknameAvailabilityResponse(available)));
+        return ResponseEntity.ok(ApiResponseDTO.success(new AvailabilityResponse(available)));
+    }
+
+    @GetMapping("/email")
+    public ResponseEntity<ApiResponseDTO<AvailabilityResponse>> checkEmail(
+            @RequestParam("value") String value) {
+        boolean available = authService.isEmailAvailable(value);
+        return ResponseEntity.ok(ApiResponseDTO.success(new AvailabilityResponse(available)));
     }
 
 }

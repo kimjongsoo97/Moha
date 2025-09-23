@@ -8,12 +8,17 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Set;
 
 public interface WishlistRepository extends JpaRepository<Wishlist, WishlistId> {
 
     boolean existsById(WishlistId id);
 
     long deleteById_UserIdAndId_movieId(Long userId, Long movieId);
+    
+    //d아이디 별로
+    @Query("SELECT w.id.movieId FROM Wishlist w WHERE w.id.userId = :userId")
+    Set<Long> findMovieIdsByUserId(@Param("userId") Long userId);
 
 
     @Query(value = """
@@ -41,7 +46,7 @@ public interface WishlistRepository extends JpaRepository<Wishlist, WishlistId> 
         WHERE w.user_id = :userId
           AND (
             CAST(:cursorCreatedAt AS timestamptz) IS NULL
-            OR (w.created_at, w.tmdb_movie_id) < (CAST(:cursorCreatedAt AS timestamptz), CAST(:cursorMovieId AS bigint))
+            OR (w.created_at, w.movie_id) < (CAST(:cursorCreatedAt AS timestamptz), CAST(:cursorMovieId AS bigint))
           )
         GROUP BY
           w.movie_id,
@@ -61,5 +66,15 @@ public interface WishlistRepository extends JpaRepository<Wishlist, WishlistId> 
             @Param("cursorMovieId") Long cursorMovieId,
             @Param("limitPlusOne") int limitPlusOne
     );
+
+    @Query("""
+        SELECT w.id.movieId
+        FROM Wishlist w
+        WHERE w.id.userId = :userId
+          AND w.id.movieId IN :movieIds
+    """)
+        Set<Long> findMovieIdsByUserIdAndMovieIds(@Param("userId") Long userId,
+                                                  @Param("movieIds") List<Long> movieIds);
+
 
 }

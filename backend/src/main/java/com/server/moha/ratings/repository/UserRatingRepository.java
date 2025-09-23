@@ -80,4 +80,14 @@ public interface UserRatingRepository extends JpaRepository<UserRating, UserRati
                     @Param("cursorTs") OffsetDateTime cursorTs,
                     @Param("cursorId") Long cursorId
             );
+
+        @Query("""
+        SELECT ur
+        FROM UserRating ur
+        WHERE ur.userRatingId.userId = :userId
+          AND ur.userRatingId.movieId IN :movieIds
+    """)
+        List<UserRating> findByUserIdAndMovieIds(@Param("userId") Long userId,
+                                                 @Param("movieIds") List<Long> movieIds);
+
 }

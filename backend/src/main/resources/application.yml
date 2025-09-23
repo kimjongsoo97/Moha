@@ -24,7 +24,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-    show-sql: true
+    show-sql: false
     open-in-view: false
 
 external:
@@ -41,13 +41,13 @@ app:
       base-url: "https://image.tmdb.org/t/p/"
       default-size: "original"
       fallback:
-        poster: "/static/images/poster-default.jpg"
+        poster: "/src/assets/common/movie_poster_placeholder.svg"
         backdrop: "/static/images/backdrop-default.jpg"
 
 level:
-  start: 12
+  start: 5
   linear: 6.5
-  quad: 1.5
+  quad: 1.0
   max-level: 30
 
 management:

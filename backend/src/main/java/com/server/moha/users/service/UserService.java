@@ -71,11 +71,15 @@ public class UserService {
         try {
             userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
-            log.error("DB 입력 에러: " + e.getMessage());
+//            log.error("DB 입력 에러: " + e.getMessage());
             throw new IllegalArgumentException("회원가입에 실패했습니다.");
         }
 
         Map<String, Boolean> tags = toTrueMap(req.getHashtag());
+        boolean onboarding = (req.getOnboardingType() != null && !req.getOnboardingType().isBlank())
+                || (req.getProfileUrl() != null && !req.getProfileUrl().isBlank())
+                || (req.getOneLiner() != null && !req.getOneLiner().isBlank())
+                || (req.getHashtag() != null && !req.getHashtag().isEmpty());
 
         UserProfile profile = UserProfile.builder()
                 .user(user) // @MapsId: PK=FK 자동 세팅
@@ -86,6 +90,10 @@ public class UserService {
                 .build();
 
         userProfileRepository.save(profile);
+
+        if (onboarding) {
+            userProfileRepository.promoteLevelToOneIfZero(user.getUserId());
+        }
 
     }
 
@@ -149,8 +157,8 @@ public class UserService {
 
         if(Boolean.FALSE.equals(user.getIsActive())) return;
 
-        user.setIsActive(false);
         userRepository.delete(user);
+//        log.info("유저 탈퇴 완료: {}", userId);
     }
 
 
@@ -159,14 +167,18 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // profile이 없으면 {}로 반환
-        Map<String, Boolean> hashtags = userProfileRepository.findById(userId)
-                .map(UserProfile::getHashtags)
-                .orElse(Collections.emptyMap());
+        UserProfile profile = userProfileRepository.findById(userId).orElse(null);
+
+        Map<String, Boolean> hashtags = (profile != null && profile.getHashtags() != null)
+                ? profile.getHashtags()
+                : Collections.emptyMap();
+
+        String profileUrl = (profile != null) ? profile.getOnboardingProfileUrl() : null;
 
         return MyInfoResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
+                .profileUrl(profileUrl)              // 조회 전용
                 .hashtags(hashtags)
                 .showMyRating(user.getShowMyRating())
                 .build();
@@ -178,7 +190,6 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // 1) 닉네임
         if (req.getNickname() != null) {
             String trimmed = req.getNickname().trim();
             if (trimmed.isEmpty()) throw new CustomException(ErrorCode.NICKNAME_EMPTY);
@@ -187,39 +198,40 @@ public class UserService {
             user.setNickname(trimmed);
         }
 
-        // 2) 공개 여부
         if (req.getShowMyRating() != null) {
             user.setShowMyRating(req.getShowMyRating());
         }
 
-        // 3) 해시태그 (전체 교체)
-        if (req.getHashtags() != null) {
-            UserProfile profile = userProfileRepository.findById(userId)
-                    .orElseGet(() -> UserProfile.builder()
-                            .userId(userId)
-                            .user(user)
-                            .hashtags(new HashMap<>())
-                            .build());
+        UserProfile profile = userProfileRepository.findById(userId)
+                .orElseGet(() -> UserProfile.builder()
+                        .userId(userId)
+                        .user(user)
+                        .hashtags(new HashMap<>())
+                        .build());
 
-            // 프론트가 준 스냅샷 그대로 덮어쓰기
+        if (req.getHashtags() != null) {
             profile.setHashtags(new HashMap<>(req.getHashtags()));
-            userProfileRepository.save(profile);
         }
 
+        // ✔ 각각 자기 저장소로 저장
         userRepository.save(user);
+        userProfileRepository.save(profile);
 
-        // 최신 스냅샷 응답
-        Map<String, Boolean> hashtags = userProfileRepository.findById(userId)
-                .map(UserProfile::getHashtags)
-                .orElse(Collections.emptyMap());
+        Map<String, Boolean> hashtags = profile.getHashtags() != null
+                ? profile.getHashtags()
+                : Collections.emptyMap();
+        String profileUrl = profile.getOnboardingProfileUrl();
 
         return MyInfoResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
+                .profileUrl(profileUrl) // 조회 전용
                 .hashtags(hashtags)
                 .showMyRating(user.getShowMyRating())
                 .build();
     }
+
+
 
     // 비밀번호 변경
     @Transactional
@@ -272,13 +284,13 @@ public class UserService {
                                            String provider,
                                            String providerUid,
                                            OauthSignUpDTO req) {
-        log.info("▶️ OAuth 회원가입 요청: email={}, provider={}, providerUid={}", email, provider, providerUid);
+//        log.info("▶️ OAuth 회원가입 요청: email={}, provider={}, providerUid={}", email, provider, providerUid);
 
         if (req != null) {
-            log.info("▶️ OnboardingType={}, profileUrl={}, oneLiner={}, hashtags={}",
-                    req.getOnboardingType(), req.getProfileUrl(), req.getOneLiner(), req.getHashtag());
+//            log.info("▶️ OnboardingType={}, profileUrl={}, oneLiner={}, hashtags={}",
+//                    req.getOnboardingType(), req.getProfileUrl(), req.getOneLiner(), req.getHashtag());
         } else {
-            log.info("▶️ Onboarding 정보 없음 (req=null)");
+//            log.info("▶️ Onboarding 정보 없음 (req=null)");
         }
 
         String uniqueNickname = generateUniqueNickname();
@@ -307,7 +319,7 @@ public class UserService {
 
         userProfileRepository.save(profile);
 
-        log.info("✅ UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
+//        log.info("✅ UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
 
         return savedUser;
     }
@@ -315,7 +327,7 @@ public class UserService {
     // OAuth용 유저생성 (기본 프로필)
     @Transactional
     public User createOauthUser(String email, String provider, String providerUid) {
-        log.info("▶️ OAuth 회원가입 요청 (기본 프로필): email={}, provider={}, providerUid={}", email, provider, providerUid);
+//        log.info("▶️ OAuth 회원가입 요청 (기본 프로필): email={}, provider={}, providerUid={}", email, provider, providerUid);
 
         String uniqueNickname = generateUniqueNickname();
 
@@ -342,7 +354,7 @@ public class UserService {
 
         userProfileRepository.save(profile);
 
-        log.info("✅ 기본 UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
+//        log.info("✅ 기본 UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
 
         return savedUser;
     }
@@ -356,7 +368,7 @@ public class UserService {
         try {
             return OAuthProviderType.valueOf(provider.toUpperCase());
         } catch (IllegalArgumentException e) {
-            log.warn("알 수 없는 OAuth provider: {}, LOCAL로 설정", provider);
+//            log.warn("알 수 없는 OAuth provider: {}, LOCAL로 설정", provider);
             return OAuthProviderType.LOCAL;
         }
     }
