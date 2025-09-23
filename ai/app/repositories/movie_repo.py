@@ -1,7 +1,7 @@
 # ai/app/repositories/movie_repo.py
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import text
+from sqlalchemy import text, bindparam
 from app.schemas.movie_schemas import MovieSimple, MovieRecommendation, MovieTogetherLiked
 from typing import List
 import numpy as np
@@ -207,3 +207,46 @@ class MovieRepository:
             ]
         except Exception as e:
             raise
+          
+    async def get_movies_by_ids(self, user_id: int, movie_ids: List[int]) -> List[MovieSimple]:
+      """
+      영화 ID 리스트를 기반으로 유사한 영화를 검색합니다.
+      Args:
+          user_id (int): 사용자 ID
+          movie_ids (List[int]): 영화 ID 리스트
+      Returns:
+          List[MovieSimple]: 영화 정보 리스트
+      """
+      query = text("""
+            SELECT 
+                m.movie_id,
+                m.title,
+                m.poster_path,
+                COALESCE(w1.user_id IS NOT NULL, FALSE) AS wishlisted,
+                COALESCE(r1.user_id IS NOT NULL, FALSE) AS watched
+            FROM
+                movies.movies m
+            LEFT JOIN
+                app.user_rating r1 ON m.movie_id = r1.movie_id AND r1.user_id = :user_id
+            LEFT JOIN
+                app.wishlist w1 ON m.movie_id = w1.movie_id AND w1.user_id = :user_id
+            WHERE
+                m.movie_id IN :movie_ids
+      """)\
+      .bindparams(bindparam("movie_ids", expanding=True))
+      
+      try:
+        result = await self.db.execute(query, {"user_id": user_id, "movie_ids": movie_ids})
+        rows = result.fetchall()
+        return [
+            MovieSimple(
+                movie_id=row.movie_id,
+                movie_title=row.title,
+                poster_path=row.poster_path,
+                wishlisted=row.wishlisted,
+                watched=row.watched
+            )
+            for row in rows
+        ]
+      except Exception as e:
+        raise

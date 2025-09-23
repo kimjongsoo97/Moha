@@ -8,6 +8,7 @@ from app.schemas.movie_schemas import MovieRecommendResponse, MovieSimple
 from app.schemas.user_schemas import UserRecommendMovieRequest
 from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE
 from app.core.config import GMS_HEADER, GMS_API_URL
+from app.constants.movies import RECOMMENDED_MOVIE_IDS
 from app.services.utils.formatting import format_user_ratings, format_movie_details, format_user_ratings_embedding
 from typing import List
 import logging
@@ -47,6 +48,22 @@ class MovieService:
             comment = request.comment
             user_ratings = await self.user_repo.get_user_ratings(user_id)
             
+            if not user_ratings:
+                user_profile = await self.user_repo.get_user_profile(user_id)
+                onboarding_type = user_profile.onboarding_type
+                recommended_movie_ids = RECOMMENDED_MOVIE_IDS.get(onboarding_type.upper(), ())
+                result = await self.movie_repo.get_movies_by_ids(user_id, recommended_movie_ids)
+                return [
+                  MovieSimple(
+                    movie_id=movie.movie_id,
+                    movie_title=movie.movie_title,
+                    poster_path=movie.poster_path,
+                    wishlisted=movie.wishlisted,
+                    watched=movie.watched
+                  )
+                  for movie in result
+                ]
+                
             # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
             combined_text = format_user_ratings_embedding(comment, user_ratings)
             
@@ -57,13 +74,14 @@ class MovieService:
             similar_movies_realtime = await self.movie_repo.search_similar_movies(user_id, user_embedding, top_k)
             
             # 5. 평점 데이터를 기반으로 영화 벡터를 조회합니다.
+            const = 2
             user_preference_vector = np.zeros(256, dtype=np.float64)
             for rating in user_ratings:
-              if rating.rating < 5:
-                weight = -(((5 - rating.rating) / 10) ** 2)
-              else:
-                weight = ((rating.rating - 5) / 10) ** 2
-              user_preference_vector += rating.movie_vector * weight
+                if rating.rating < 5:
+                    weight = -(((5 - rating.rating) / 10) ** const)
+                else:
+                    weight = ((rating.rating - 5) / 10) ** const
+                user_preference_vector += rating.movie_vector * weight
 
             norm = np.linalg.norm(user_preference_vector)
             user_preference_vector_l2 = user_preference_vector / norm
