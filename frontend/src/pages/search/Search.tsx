@@ -1,161 +1,245 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import ColMovieListItem from '../../components/section/ColMovieListItem';
-import FilterBar from '../../components/section/FilterBar';
-import PageHeader from '../../components/layout/PageHeader';
-import SearchBar from '../../components/common/SearchBar';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { getMovieList, getSearch } from '@/apis/movieApi';
-import { postRatings } from '@/apis/ratingsApi';
-import { addWish, deleteWish } from '@/apis/wishApi';
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import ColMovieListItem from "../../components/section/ColMovieListItem";
+import FilterBar from "../../components/section/FilterBar";
+import PageHeader from "../../components/layout/PageHeader";
+import SearchBar from "../../components/common/SearchBar";
+import { getMovieList, getSearch } from "@/apis/movieApi";
+import { postRatings } from "@/apis/ratingsApi";
+import { addWish, deleteWish } from "@/apis/wishApi";
+import ColMovieListSkeleton from "@/components/common/skeleton/ColMovieSkeleton";
+
+type Movie = {
+  movieId?: number;
+  tmdbMovieId?: number;
+  title: string;
+  originalTitle?: string;
+  releaseDate?: string;
+  originCountry?: string[];
+  countries?: string[];
+  posterPath?: string;
+  adult?: boolean;
+  genres?: string[];
+  myRating?: number;
+};
 
 export default function Search() {
   const navigate = useNavigate();
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedGenres, setSelectedGenres] = useState<string[]>(['전체']);
+
+  // UI states
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedGenres, setSelectedGenres] = useState<string[]>(["전체"]);
   const [movieRatings, setMovieRatings] = useState<Record<string, number>>({});
   const [wishlistedMovies, setWishlistedMovies] = useState<Set<string>>(new Set());
-  const [movies, setMovies] = useState<any[]>([]);
+
+  // data & paging states
+  const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(0); // 현재 페이지 (0-based)
+  const [totalPages, setTotalPages] = useState<number | null>(null);
+  const [hasNext, setHasNext] = useState(true); // 더 불러올 수 있는지
+  const [initialFetched, setInitialFetched] = useState(false); // 첫 로드 완료 여부
 
-  const genres = [
-    '전체', '로맨스', '추리', '액션', '코미디',
-    '드라마', '스릴러', 'SF', '판타지', '애니메이션'
-  ];
+  const lastRequestedPageRef = useRef<number | null>(null); // 같은 페이지 중복요청 방지
+  const fetchPageRef = useRef<(p: number) => Promise<void>>(async () => {});
+  const sentinelRef = useRef<HTMLDivElement | null>(null); // 무한스크롤 sentinel
 
+  const genres = ["전체", "로맨스", "액션", "코미디", "드라마", "스릴러", "SF", "판타지", "애니메이션"];
 
-  // 영화 검색/조회
+  const isAllSelected = selectedGenres.includes("전체");
+
+  const mergeMovies = useCallback((prev: Movie[], incoming: Movie[]) => {
+    const map = new Map<string, Movie>();
+    const keyOf = (m: Movie) => String(m.movieId ?? m.tmdbMovieId);
+    for (const m of prev) map.set(keyOf(m), m);
+    for (const m of incoming) map.set(keyOf(m), m); // 새 항목이 동일 키면 덮어씀
+    return Array.from(map.values());
+  }, []);
+
   useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      async function fetchMovies() {
-        setLoading(true);
-        try {
-          let res;
-          if (searchQuery.trim()) {
-            res = await getSearch(searchQuery, 0);
-          } else {
-            res = await getMovieList();
-          }
-
-          if (res.data.success) {
-            setMovies(res.data.data.content || []);
-          }
-        } catch (e) {
-          console.error("영화 리스트 불러오기 실패:", e);
-        } finally {
-          setLoading(false);
-        }
+    fetchPageRef.current = async (targetPage: number) => {
+      if (loading) return;
+      if (lastRequestedPageRef.current === targetPage) return;
+      if (totalPages !== null && targetPage >= totalPages) {
+        setHasNext(false);
+        return;
       }
+      setLoading(true);
+      lastRequestedPageRef.current = targetPage;
+      try {
+        const trimmed = searchQuery.trim();
+        const res = trimmed ? await getSearch(trimmed, targetPage) : await getMovieList(targetPage);
 
-      fetchMovies();
+        if (res?.data?.success) {
+          const content: Movie[] = res.data.data?.content ?? [];
+          const tp: number = res.data.data?.page?.totalPages ?? 0;
+          const pn: number = res.data.data?.page?.number ?? targetPage;
+
+          setMovies((prev) => mergeMovies(prev, content));
+          setTotalPages(tp);
+          setPage(pn);
+          setHasNext(pn + 1 < tp);
+        } else {
+          setHasNext(false);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+        setInitialFetched(true);
+      }
+    };
+  }, [searchQuery, loading, totalPages, mergeMovies]);
+
+  // 검색 쿼리 변경 시: 디바운스 후 첫 페이지부터 다시 로드
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setMovies([]);
+      setPage(0);
+      setTotalPages(null);
+      setHasNext(true);
+      setInitialFetched(false);
+      lastRequestedPageRef.current = null;
+      fetchPageRef.current(0);
     }, 500);
-
-    return () => clearTimeout(delayDebounce);
+    return () => clearTimeout(t);
   }, [searchQuery]);
 
-  // 장르 필터링
-  const filteredMovies = movies.filter(movie => {
-    return (
-      selectedGenres.includes("전체") ||
-      selectedGenres.some(g => (movie.genres || []).includes(g))
+  // 첫 진입시 초기 데이터 로드
+  useEffect(() => {
+    if (!initialFetched && !loading && movies.length === 0) {
+      fetchPageRef.current(0);
+    }
+  }, []);
+
+  // 무한스크롤(IntersectionObserver): "전체"일 때만 동작
+  useEffect(() => {
+    if (!isAllSelected) return; // 전체만 무한스크롤
+    if (!hasNext) return; // 더 이상 페이지 없으면 중단
+    const node = sentinelRef.current;
+    if (!node) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry.isIntersecting && !loading && hasNext) {
+          // 다음 페이지 요청
+          const nextPage = (page ?? 0) + 1;
+          fetchPageRef.current(nextPage);
+        }
+      },
+      { rootMargin: "480px 0px 0px 0px", threshold: 0.01 }
     );
-  });
 
-  // 장르 클릭
+    io.observe(node);
+    return () => io.disconnect();
+  }, [isAllSelected, page, hasNext, loading]);
+
+  // 장르 필터링 (전체가 아니면 로컬에서만 필터)
+  const filteredMovies = useMemo(() => {
+    if (isAllSelected) return movies;
+    return movies.filter((m) => selectedGenres.some((g) => (m.genres ?? []).includes(g)));
+  }, [movies, selectedGenres, isAllSelected]);
+
+  // 장르 클릭 로직
   const handleGenreClick = (genre: string) => {
-    if (genre === '전체') {
-      setSelectedGenres(['전체']);
-    } else {
-      const newGenres = selectedGenres.includes('전체')
-        ? [genre]
-        : selectedGenres.includes(genre)
-          ? selectedGenres.filter(g => g !== genre)
-          : [...selectedGenres.filter(g => g !== '전체'), genre];
+    if (genre === "전체") {
+      setSelectedGenres(["전체"]);
+      return;
+    }
+    const base = selectedGenres.includes("전체") ? [] : selectedGenres;
+    const already = base.includes(genre);
+    const next = already ? base.filter((g) => g !== genre) : [...base, genre];
+    setSelectedGenres(next.length ? next : ["전체"]);
+  };
 
-      setSelectedGenres(newGenres.length === 0 ? ['전체'] : newGenres);
+  // 위시리스트 토글
+  const handleWishlistToggle = async (movieId: string) => {
+    const newWishlisted = new Set(wishlistedMovies);
+    try {
+      if (newWishlisted.has(movieId)) {
+        await deleteWish(Number(movieId));
+        newWishlisted.delete(movieId);
+      } else {
+        await addWish(Number(movieId));
+        newWishlisted.add(movieId);
+      }
+      setWishlistedMovies(newWishlisted);
+    } catch (e) {
+      console.error("위시리스트 토글 실패:", e);
     }
   };
 
-// 위시리스트 토글
-const handleWishlistToggle = async (movieId: string) => {
-  const newWishlisted = new Set(wishlistedMovies);
+  const clearSearch = () => setSearchQuery("");
+  const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
 
-  try {
-    if (newWishlisted.has(movieId)) {
-      // 이미 위시리스트에 있으면 -> 삭제
-      await deleteWish(Number(movieId));
-      newWishlisted.delete(movieId);
-      console.log("위시리스트 삭제 성공:", movieId);
-    } else {
-      // 없으면 -> 추가
-      await addWish(Number(movieId));
-      newWishlisted.add(movieId);
-      console.log("위시리스트 추가 성공:", movieId);
-    }
-    setWishlistedMovies(newWishlisted);
-  } catch (e) {
-    console.error("위시리스트 토글 실패:", e);
-  }
-};
+  // Empty State 컴포넌트
+  const EmptyState = ({ icon = "ri-search-line", title = "검색 결과가 없어요", desc = "다른 키워드로 다시 검색해보세요." }: { icon?: string; title?: string; desc?: string }) => (
+    <div className="flex flex-col items-center justify-center py-20">
+      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+        <i className={`${icon} text-gray-400 text-2xl`} />
+      </div>
+      <p className="text-gray-500 text-center mb-2">{title}</p>
+      <p className="text-gray-400 text-sm text-center">{desc}</p>
+    </div>
+  );
 
-
-
-  const clearSearch = () => setSearchQuery('');
-  const handleMovieClick = (movieId: string) => {
-    navigate(`/movie/${movieId}`);
-  };
+  const showSearchEmpty = initialFetched && searchQuery.trim().length > 0 && (movies.length === 0 || (isAllSelected ? movies.length : filteredMovies.length) === 0);
 
   return (
-    <div className="min-h-screen bg-white pt-16">
-      <PageHeader title="검색" />
+    <div className="min-h-screen w-full bg-white pt-16">
+      <PageHeader title="영화 검색" showBackButton={false} />
 
       {/* 검색창 */}
-      <div className="bg-white z-40 mt-4">
-        <div className="max-w-lg mx-auto px-4 py-3">
-          <SearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            onSearch={() => {}}
-            onClear={clearSearch}
-            placeholder="영화 제목을 검색해보세요"
-          />
+      <div className="z-40 mt-4 px-5">
+        <div className="w-full mx-auto py-3">
+          <SearchBar value={searchQuery} onChange={setSearchQuery} onSearch={() => {}} onClear={clearSearch} placeholder="영화 제목을 검색해보세요" />
         </div>
       </div>
 
       {/* 장르 필터 */}
-      <FilterBar
-        genres={genres}
-        selectedGenres={selectedGenres}
-        onGenreClick={handleGenreClick}
-        variant={isDesktop ? 'wrap' : 'scroll'}
-      />
+      <FilterBar genres={genres} selectedGenres={selectedGenres} onGenreClick={handleGenreClick} variant="scroll" />
 
-      {/* 영화 리스트 */}
-      <div className="max-w-lg mx-auto">
-        {loading && <p className="text-center">로딩 중...</p>}
-        <div className="divide-y divide-gray-100">
-          {filteredMovies.map(movie => {
-            const movieId = String(movie.movieId || movie.tmdbMovieId);
-            const currentRating = movieRatings[movieId] ?? movie.myRating ?? 0;
+      {/* 리스트 */}
+      <div className="w-full mx-auto">
+        {/* 초기/추가 로딩 스켈레톤 */}
+        {loading && movies.length === 0 && <ColMovieListSkeleton rows={8} />}
 
-            return (
-              <div key={movieId}>
-                <ColMovieListItem
-                  id={movieId}
-                  title={movie.title}
-                  posterUrl={movie.posterPath}
-                  country={movie.originCountry?.join(', ') || ''}
-                  releaseYear={movie.releaseDate?.split('-')[0] || ''}
-                  rating={currentRating}
-                  isWishlisted={wishlistedMovies.has(movieId)}
-                  onWishlistToggle={() => handleWishlistToggle(movieId)}
-                  onClick={() => handleMovieClick(movieId)}
-                />
-              </div>
-            );
-          })}
-        </div>
+        {/* 검색 결과 없음 안내 */}
+        {showSearchEmpty && <EmptyState icon="ri-search-line" title="검색 결과가 없어요" desc="다른 키워드로 다시 검색해보세요." />}
+
+        {/* 영화 목록 */}
+        {!showSearchEmpty && (
+          <div className="divide-y divide-gray-100">
+            {filteredMovies.map((movie) => {
+              const movieId = String(movie.movieId ?? movie.tmdbMovieId);
+              const currentRating = movieRatings[movieId] ?? movie.myRating ?? 0;
+              const country = movie.originCountry?.join(", ") || movie.countries?.join(", ") || "";
+
+              return (
+                <div key={movieId}>
+                  <ColMovieListItem
+                    id={movieId}
+                    title={movie.title}
+                    posterUrl={movie.posterPath}
+                    country={country}
+                    releaseYear={movie.releaseDate?.split("-")[0] || ""}
+                    rating={currentRating}
+                    isWishlisted={wishlistedMovies.has(movieId)}
+                    onWishlistToggle={() => handleWishlistToggle(movieId)}
+                    onClick={() => handleMovieClick(movieId)}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* 무한스크롤 sentinel: "전체"이고 더 불러올 수 있을 때만 표시 */}
+        {isAllSelected && !loading && hasNext && <div ref={sentinelRef} className="h-8" />}
+
+        {/* 로딩 인디케이터 (추가 페이지 로딩 시) */}
+        {isAllSelected && loading && movies.length > 0 && <ColMovieListSkeleton rows={8} />}
       </div>
     </div>
   );

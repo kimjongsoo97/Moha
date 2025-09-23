@@ -5,7 +5,7 @@ import FriendSimpleProfile from '../common/FriendSimpleProfile';
 interface UserProfile {
   nickname: string;
   email: string;
-  profileImage: string;
+  profileUrl: string;
   hashtags: string[];
 }
 

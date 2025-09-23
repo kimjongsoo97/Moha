@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface SearchBarProps {
   value: string;
@@ -10,17 +10,9 @@ interface SearchBarProps {
   className?: string;
 }
 
-export default function SearchBar({
-  value,
-  onChange,
-  onSearch,
-  onClear,
-  isSearching = false,
-  placeholder = '검색...',
-  className = ''
-}: SearchBarProps) {
+export default function SearchBar({ value, onChange, onSearch, onClear, isSearching = false, placeholder = "검색...", className = "" }: SearchBarProps) {
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       onSearch();
     }
   };
@@ -33,17 +25,14 @@ export default function SearchBar({
         onChange={(e) => onChange(e.target.value)}
         onKeyPress={handleKeyPress}
         placeholder={placeholder}
-        className="w-full pl-10 pr-20 py-3 border border-custom-red rounded-lg text-md focus:outline-none"
+        className="w-full pl-12 pr-10 py-3 border border-custom-red rounded-lg text-md focus:outline-none"
       />
-      <div className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center">
+      <div className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center">
         <i className="ri-search-line text-custom-darkgray"></i>
       </div>
       {value && onClear && (
-        <button
-          onClick={onClear}
-          className="absolute right-2 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center cursor-pointer"
-        >
-          <i className="ri-close-circle-fill text-custom-darkgray text-2xl"></i>
+        <button onClick={onClear} className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center cursor-pointer">
+          <i className="ri-close-circle-fill text-grayscale-40 text-xl"></i>
         </button>
       )}
       {/* <button

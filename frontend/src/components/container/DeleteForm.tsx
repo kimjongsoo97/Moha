@@ -1,41 +1,60 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Button from '../common/Button';
-import Checkbox from '../common/Checkbox';
-import { useUserStore } from '@/stores/userStore';  
-import {deleteUser} from '@/apis/userApi';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Button from "../common/Button";
+import Checkbox from "../common/Checkbox";
+import { useUserStore } from "@/stores/userStore";
+import { deleteUser } from "@/apis/userApi";
 
-export default function DeleteForm() {
+interface DeleteFormProps {
+  email: string; // 전달받을 이메일
+}
+
+export default function DeleteForm({ email }: DeleteFormProps) {
   const navigate = useNavigate();
   const logout = useUserStore((state) => state.logout);
-  const [password, setPassword] = useState('');
+  const nowUser = useUserStore();
+  const [password, setPassword] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  
+  const [inputEmail, setInputEmail] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleDeleteAccount = () => {
-
+  const handleDeleteAccount = async () => {
     if (!confirmDelete) {
-      alert('탈퇴 확인을 체크해주세요.');
+      alert("탈퇴 확인을 체크해주세요.");
       return;
     }
 
     // TODO : 모달창으로 변경
     const finalConfirm = window.confirm(
-      '정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다。'
+      "정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다。"
     );
+    if (!finalConfirm) return;
+    try {
+      setLoading(true);
 
-    if (finalConfirm) {
-      // 계정 삭제 로직
+      // ✅ 실제 API 호출 (await 필수)
+      await deleteUser();
+
+      // ✅ 스토어 초기화 (isLogin false, user null 등)
       logout();
-      alert('계정이 성공적으로 삭제되었습니다.');
-      navigate('/');
+
+      alert("계정이 성공적으로 삭제되었습니다.");
+      navigate("/");
+    } catch (error: any) {
+      console.error("회원 탈퇴 실패:", error);
+      alert("계정 삭제 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  return (
-    <div className="mx-auto w-full">
+  // 버튼 활성화 조건: 체크박스가 true 이고 입력값이 email과 동일
+  const deleteBtnDisabled = !confirmDelete || inputEmail.trim() !== email;
 
+  return (
+    <div className="mx-auto w-full mt-[80px] space-y-10">
       {/* 경고 메시지 */}
       <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
         <div className="flex items-start">
@@ -56,28 +75,6 @@ export default function DeleteForm() {
         </div>
       </div>
 
-      {/* 비밀번호 입력 */}
-      {/* <div className="space-y-2 mb-6">
-        <label className="block text-sm text-gray-600 font-medium">비밀번호 확인</label>
-        <div className="relative">
-          <input
-            type={showPassword ? 'text' : 'password'}
-            name="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full py-3 px-0 text-xl bg-transparent border-0 border-b-2 border-gray-200 focus:border-gray-400 focus:outline-none focus:ring-0 transition-colors"
-            placeholder="비밀번호를 입력해주세요"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-0 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          >
-            <i className={`ri-eye-${showPassword ? 'line' : 'off-line'} text-xl`}></i>
-          </button>
-        </div>
-      </div> */}
-
       {/* 확인 체크박스 */}
       <div className="mb-8">
         <Checkbox
@@ -87,24 +84,37 @@ export default function DeleteForm() {
           onChange={(e) => setConfirmDelete(e.target.checked)}
         />
       </div>
-
-      {/* 탈퇴 버튼 */}
+      {/* 이메일 입력 (체크박스 true일 때만 활성화) */}
+      <div className="space-y-2 mb-12">
+        <label className="block text-sm text-gray-600 font-medium">
+          이메일 확인
+        </label>
+        <input
+          type="text"
+          value={inputEmail}
+          onChange={(e) => setInputEmail(e.target.value)}
+          disabled={!confirmDelete} // ✅ 체크박스가 true여야 입력 가능
+          className={`w-full py-3 px-0 text-xl bg-transparent border-0 border-b-2
+            ${
+              confirmDelete
+                ? "border-gray-200 focus:border-gray-400"
+                : "border-gray-100 text-gray-400"
+            }
+            focus:outline-none focus:ring-0 transition-colors`}
+          placeholder="가입한 이메일 주소를 입력해주세요."
+        />
+      </div>
+      {/* 탈퇴 버튼 (조건이 만족될 때만 활성화) */}
       <div className="space-y-3">
+
         <Button
           onClick={handleDeleteAccount}
           text="계정 탈퇴하기"
-          disabled={ !confirmDelete}
+          disabled={deleteBtnDisabled || loading} // ✅ 조건 미충족 시 비활성화
           variant="danger"
           className="w-full font-bold py-4 px-6 rounded-full"
         />
       </div>
-
-      {/* 도움말
-      <div className="mt-6 text-center">
-        <p className="text-xs text-gray-500">
-          계정 탈퇴에 문제가 있으시면 고객센터로 문의해주세요.
-        </p>
-      </div> */}
     </div>
   );
 }
