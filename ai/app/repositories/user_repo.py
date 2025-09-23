@@ -4,6 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from app.schemas.user_schemas import UserRating, UserRatingAgg, UserProfile, UserRatingDistribution
 from typing import List
+import numpy as np
+import json
 
 class UserRepository:
     """
@@ -12,7 +14,7 @@ class UserRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_user_ratings(self, user_id: int, limit: int = 20) -> List[UserRating]:
+    async def get_user_ratings(self, user_id: int, limit: int = 10) -> List[UserRating]:
         """
         사용자 ID를 기반으로 평점 데이터와 영화 정보를 함께 조회합니다.
 
@@ -24,22 +26,25 @@ class UserRepository:
         """ 
         
         query = text("""
-            SELECT 
-                ur.user_id,
+            SELECT
                 ur.movie_id,
                 ur.rating,
                 m.title,
-                COALESCE(
-                    ARRAY_AGG(g.genre_name) FILTER (WHERE g.genre_name IS NOT NULL), 
-                    ARRAY[]::text[]
-                ) as genres
+                m.original_title,
+                m.director,
+                m.adult,
+                m.runtime,
+                m.release_date,
+                m.vote_count,
+                m.overview,
+                m.movie_vector,
+                m.genre_cache,
+                m.keywords,
+                m.origin_country
             FROM app.user_rating ur
             JOIN movies.movies m ON ur.movie_id = m.movie_id
-            LEFT JOIN movies.movie_genres mg ON m.movie_id = mg.movie_id
-            LEFT JOIN movies.genres g ON mg.genre_id = g.genre_id
             WHERE ur.user_id = :user_id
-            GROUP BY ur.user_id, ur.movie_id, ur.rating, m.title, ur.created_at
-            ORDER BY ur.created_at DESC
+            ORDER BY ur.rating DESC, ur.updated_at DESC
             LIMIT :limit
         """)
         
@@ -49,15 +54,24 @@ class UserRepository:
             
             return [
                 UserRating(
-                    user_id=row.user_id,
-                    tmdb_movie_id=row.movie_id,
+                    movie_id=row.movie_id,
                     rating=row.rating,
-                    movie_title=row.title,
-                    genres=row.genres if row.genres else []
+                    title=row.title,
+                    original_title=row.original_title,
+                    keywords=row.keywords if row.keywords else [],
+                    genre_cache=row.genre_cache if row.genre_cache else [],
+                    director=row.director or "정보없음",
+                    release_date=row.release_date if row.release_date is not None else None, 
+                    origin_country=row.origin_country if row.origin_country else [],
+                    runtime=int(row.runtime) if row.runtime is not None else 0, 
+                    vote_count=int(row.vote_count) if row.vote_count is not None else 0,
+                    adult=bool(row.adult) if row.adult is not None else False,
+                    movie_vector=np.array(json.loads(row.movie_vector)) if row.movie_vector else np.array([])
                 )
                 for row in rows
             ]
         except Exception as e:
+            print(f"Error creating UserRating model: {e}") 
             raise
     
     async def get_user_ratings_by_genre(self, user_id: int) -> List[UserRatingAgg]:

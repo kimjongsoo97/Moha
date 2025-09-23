@@ -65,8 +65,8 @@ class UserService:
             # 취향 간 거리 계산
             distance = round(np.dot(user_embedding, partner_embedding) / (np.linalg.norm(user_embedding) * np.linalg.norm(partner_embedding)), 2)
 
-            # 3. 함께 볼 추천 영화 (교집합 방식, 6개 이상 2의 배수)
-            recommended_movies = await self._get_recommended_movies_together(user_id, partner_user_id)
+            # 3. 함께 볼 추천 영화 (임베딩 + 평점 기반, 6개 이상 2의 배수)
+            recommended_movies = await self._get_recommended_movies_together(user_id, partner_user_id, top_k=10)
             
             # 4. 둘다 재미있게 본 영화 (8점 이상, 조건에 맞지 않으면 빈 리스트)
             together_liked_movies = await self._get_together_liked_movies(user_id, partner_user_id)
@@ -99,51 +99,65 @@ class UserService:
         formatted_ratings_agg = format_user_rating_aggs(ratings_agg_data)
         return f"{formatted_ratings}\n{formatted_ratings_agg}"
     
-    async def _get_recommended_movies_together(self, user_id: int, partner_user_id: int) -> List[MovieRecommendation]:
+    async def _get_recommended_movies_together(self, user_id: int, partner_user_id: int, top_k: int = 10) -> List[MovieRecommendation]:
         """
-        두 사용자의 교집합을 통한 함께 볼 추천 영화를 반환합니다.
-        교집합 없으면 각자 6개씩 합쳐서 반환합니다.
-        결과는 6개 이상 2의 배수로 제한합니다.
+        두 사용자의 함께 볼 추천 영화를 반환합니다.
+        임베딩 기반과 평점 기반 두 가지 방식으로 추천하고 결과를 합쳐서 반환합니다.
         """
-        # 사용자 A 추천
+        # 1. 임베딩 기반 추천 (각 사용자별로)
         user_embedding = await self._get_user_embedding(user_id)
-        user_movies = await self.movie_repo.search_similar_movies_all(user_id, user_embedding)
-        
-        # 사용자 B 추천
         partner_embedding = await self._get_user_embedding(partner_user_id)
-        partner_movies = await self.movie_repo.search_similar_movies_all(partner_user_id, partner_embedding)
-
-        # 교집합 찾기
-        user_movie_ids = {m.movie_id for m in user_movies}
-        partner_movie_ids = {m.movie_id for m in partner_movies}
-        common_movie_ids = user_movie_ids & partner_movie_ids
-
+        
+        user_movies_embedding = await self.movie_repo.search_similar_movies(user_id, user_embedding, top_k)
+        partner_movies_embedding = await self.movie_repo.search_similar_movies(partner_user_id, partner_embedding, top_k)
+        
+        # 2. 평점 기반 추천 (각 사용자별로)
+        user_ratings = await self.user_repo.get_user_ratings(user_id)
+        partner_ratings = await self.user_repo.get_user_ratings(partner_user_id)
+        
+        # 사용자 A 평점 기반 벡터 계산
+        user_preference_vector = np.zeros(256, dtype=np.float64)
+        for rating in user_ratings:
+            weight = (rating.rating / 10.0) ** 2
+            user_preference_vector += rating.movie_vector * weight
+        norm = np.linalg.norm(user_preference_vector)
+        user_preference_vector_l2 = user_preference_vector / norm if norm > 0 else user_preference_vector
+        
+        # 사용자 B 평점 기반 벡터 계산
+        partner_preference_vector = np.zeros(256, dtype=np.float64)
+        for rating in partner_ratings:
+            weight = (rating.rating / 10.0) ** 2
+            partner_preference_vector += rating.movie_vector * weight
+        norm = np.linalg.norm(partner_preference_vector)
+        partner_preference_vector_l2 = partner_preference_vector / norm if norm > 0 else partner_preference_vector
+        
+        user_movies_rating = await self.movie_repo.search_similar_movies(user_id, user_preference_vector_l2, top_k)
+        partner_movies_rating = await self.movie_repo.search_similar_movies(partner_user_id, partner_preference_vector_l2, top_k)
+        
+        # 3. 결과 합치기 및 중복 제거
+        all_movies = user_movies_embedding + partner_movies_embedding + user_movies_rating + partner_movies_rating
+        seen = set()
+        unique_movies = []
+        
+        for movie in all_movies:
+            if movie.movie_id not in seen:
+                seen.add(movie.movie_id)
+                unique_movies.append(movie)
+        
+        # 4. 정렬 및 변환 (랜덤성 추가로 다양성 확보)
+        unique_movies.sort(key=lambda x: (getattr(x, 'vote_count', 0), str(getattr(x, 'release_date', '') or '')), reverse=True)
+        
         recommended_movies: List[MovieRecommendation] = []
-
-        if common_movie_ids:  # 교집합 있으면 그걸로
-            for movie in user_movies:
-                if movie.movie_id in common_movie_ids:
-                    recommended_movies.append(MovieRecommendation(
-                        movie_id=int(movie.movie_id),
-                        title=movie.movie_title,
-                        poster_path=movie.poster_path,
-                        wishlisted=movie.wishlisted,
-                        watched=movie.watched
-                    ))
-        else:  # 교집합 없으면 각각 6개씩 합치기
-            user_top = user_movies[:6]
-            partner_top = partner_movies[:6]
-            combined = user_top + partner_top
-
-            for movie in combined:
-                recommended_movies.append(MovieRecommendation(
-                    movie_id=int(movie.movie_id),
-                    title=movie.movie_title,
-                    poster_path=movie.poster_path,
-                    wishlisted=movie.wishlisted,
-                    watched=movie.watched
-                ))
-        # 6개 이상 2의 배수로 제한
+        for movie in unique_movies[:20]:  # 상위 20개로 제한
+            recommended_movies.append(MovieRecommendation(
+                movie_id=int(movie.movie_id),
+                title=movie.movie_title,
+                poster_path=movie.poster_path,
+                wishlisted=movie.wishlisted,
+                watched=movie.watched
+            ))
+        
+        # 5. 6개 이상 2의 배수로 제한
         return self._limit_to_even_count(recommended_movies, min_count=6)
     
     def _limit_to_even_count(self, movies: List, min_count: int = 6) -> List:

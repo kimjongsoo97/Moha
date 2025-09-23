@@ -11,7 +11,6 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-
 class EmbeddingProcessor:
     def __init__(self, model_name: str = EMBEDDING_MODEL_NAME, models_dir: str = "app/ml_models/saved"):
         self.model_name: str = model_name
@@ -46,21 +45,14 @@ class EmbeddingProcessor:
             raise RuntimeError(f"임베딩 모델 로딩 중 오류 발생: {e}")
 
     def _load_saved_models(self):
-        """PCA, Scaler, MaxNorm 로딩"""
+        """PCA 로딩"""
         try:
-            pca_path = os.path.join(self.models_dir, "pca.pkl")
-            scaler_path = os.path.join(self.models_dir, "scaler.pkl")
-            max_norm_path = os.path.join(self.models_dir, "max_norm.pkl")
+            pca_path = os.path.join(self.models_dir, "pca256.pkl")
 
             if os.path.exists(pca_path):
                 self.pca = joblib.load(pca_path)
                 logger.info("PCA loaded successfully.")
-            if os.path.exists(scaler_path):
-                self.scaler = joblib.load(scaler_path)
-                logger.info("Scaler loaded successfully.")
-            if os.path.exists(max_norm_path):
-                self.max_norm = joblib.load(max_norm_path)
-                logger.info("Max Norm loaded successfully.")
+
         except Exception as e:
             logger.error(f"Failed to load saved models: {e}")
             raise RuntimeError(f"저장된 모델 로딩 중 오류 발생: {e}")
@@ -79,30 +71,11 @@ class EmbeddingProcessor:
 
         return embedding.cpu().numpy()[0]
 
-    def _apply_pca_and_scaler(self, embedding: np.ndarray) -> np.ndarray:
-        """StandardScaler + PCA 적용 (순서 변경)"""
-        if self.pca is None or self.scaler is None:
-            logger.warning("PCA or Scaler not loaded. Returning raw embedding.")
-            return embedding.reshape(1, -1)
-        
-        scaled = self.scaler.transform(embedding.reshape(1, -1))
-        transformed = self.pca.transform(scaled)
-        return transformed[0]
-
-    def _apply_max_norm(self, embedding: np.ndarray) -> np.ndarray:
-        """Max Norm으로 크기 스케일링"""
-        if self.max_norm is None or self.max_norm == 0:
-            logger.warning("Max Norm is not defined. Returning raw embedding.")
-            return embedding
-        return embedding / self.max_norm
-
     def embedding(self, text: str) -> np.ndarray:
-        """단일 텍스트 전체 처리: 임베딩 -> PCA/Scaler -> Max Norm"""
+        """단일 텍스트 전체 처리: 임베딩 -> PCA"""
         raw = self._get_raw_embedding(text)
-        scaled = self._apply_pca_and_scaler(raw)
-        unit_scaled = self._apply_max_norm(scaled)
-        return unit_scaled
+        scaled = self.pca.transform(raw.reshape(1, -1))
+        result = scaled[0] / np.linalg.norm(scaled[0])
+        return result
 
-
-# 전역 객체
 embedding_processor = EmbeddingProcessor()

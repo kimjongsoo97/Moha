@@ -3,7 +3,7 @@
 from datetime import datetime, date
 from sqlalchemy import (
     Column, Integer, String, Boolean, BigInteger, Text, Date, ARRAY,
-    ForeignKey, DateTime, BigInteger, Text
+    ForeignKey, DateTime
 )
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import JSONB
@@ -19,8 +19,8 @@ class MoviesMovies(Base):
     __tablename__ = 'movies'
     __table_args__ = {'schema': 'movies'}
 
-    movie_id: Mapped[int] = mapped_column(Integer, primary_key=True) # SERIAL -> Integer
-    tmdb_movie_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=True)
+    movie_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    tmdb_movie_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=True)
     title: Mapped[str] = mapped_column(Text, nullable=False)
     original_title: Mapped[str] = mapped_column(Text, nullable=False)
     overview: Mapped[str] = mapped_column(Text, nullable=True)
@@ -33,12 +33,13 @@ class MoviesMovies(Base):
     poster_path: Mapped[str] = mapped_column(Text, nullable=True)
     backdrop_path: Mapped[str] = mapped_column(Text, nullable=True)
     keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, nullable=True)
+    genre_cache: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, nullable=True)
     
     status: Mapped[str] = mapped_column(String(20), default="pending", nullable=True)
     attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=True)
     last_attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     
-    movie_vector: Mapped[VECTOR] = mapped_column(VECTOR(128), nullable=True)
+    movie_vector: Mapped[VECTOR] = mapped_column(VECTOR(256), nullable=True)
     
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
@@ -54,7 +55,7 @@ class MoviesGenres(Base):
     __tablename__ = 'genres'
     __table_args__ = {'schema': 'movies'}
 
-    genre_id: Mapped[int] = mapped_column(Integer, primary_key=True) # SERIAL
+    genre_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     tmdb_genre_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=True)
     genre_name: Mapped[str] = mapped_column(Text, nullable=False)
     
@@ -68,7 +69,7 @@ class MoviesMovieGenres(Base):
     __table_args__ = {'schema': 'movies'}
     
     movie_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey('movies.movies.movie_id'), primary_key=True
+        BigInteger, ForeignKey('movies.movies.movie_id'), primary_key=True
     )
     genre_id: Mapped[int] = mapped_column(
         Integer, ForeignKey('movies.genres.genre_id'), primary_key=True
