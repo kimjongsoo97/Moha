@@ -90,7 +90,7 @@ public class MovieService {
                         movie.getAdult(),
                         movie.getReleaseDate(),
                         movie.getCountries(),
-                        movie.getPosterPath(),
+                        imageUrlService.poster(movie.getPosterPath()),
                         movie.getGenreCache(),
                         null, // myRating은 로그인 랜덤 조회에서는 항상 null
                         wishlistedMovieIds.contains(movie.getMovieId()) // 위시리스트 포함 여부
