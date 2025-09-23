@@ -44,14 +44,7 @@ interface RowMovieSectionProps {
  * @param {string} [className=''] - 추가 CSS 클래스명
  * @returns {JSX.Element} 가로 스크롤 영화 섹션 컴포넌트
  */
-export default function RowMovieSection({
-  title,
-  movies,
-  onMovieClick,
-  className = "",
-  hideRank,
-  titleClassName,
-}: RowMovieSectionProps) {
+export default function RowMovieSection({ title, movies, onMovieClick, className = "", hideRank, titleClassName }: RowMovieSectionProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollLeft = () => {
@@ -74,30 +67,14 @@ export default function RowMovieSection({
 
   return (
     <div className={`mb-8 ${className}`}>
-      <h2
-        className={
-          titleClassName
-            ? titleClassName
-            : "text-xl font-bold text-custom-black mb-4 px-2"
-        }
-      >
-        {title}
-      </h2>
+      <h2 className={titleClassName ? titleClassName : "text-xl font-bold text-custom-black mb-4 px-2"}>{title}</h2>
       <div className="relative">
         {/* 좌측 스크롤 버튼 */}
         <RowMovieButton direction="left" onClick={scrollLeft} />
 
         {/* 영화 리스트 */}
-        <div
-          ref={scrollContainerRef}
-          className="overflow-x-auto scrollbar-hide px-2"
-        >
-          <RowMovieList
-            movies={movies}
-            onMovieClick={onMovieClick}
-            className="w-max"
-            hideRank={hideRank}
-          />
+        <div ref={scrollContainerRef} className="overflow-x-auto scrollbar-hide px-2">
+          <RowMovieList movies={movies} onMovieClick={onMovieClick} className="w-max" hideRank={hideRank} />
         </div>
 
         {/* 우측 스크롤 버튼 */}

@@ -1,6 +1,7 @@
 // frontend/src/router/config.tsx
 
 import type { RouteObject } from "react-router-dom";
+import ProtectedRoute from "@/components/common/ProtectedRout";
 
 // Layout
 import MainLayout from "../pages/MainLayout";
@@ -52,11 +53,11 @@ const routes: RouteObject[] = [
       {
         path: "mypage",
         children: [
-          { path: "profile", element: <MyProfile /> },
-          { path: "edit", element: <MypageEdit /> },
-          { path: "wishlist", element: <WishList /> },
-          { path: "editPassword", element: <EditPassword /> },
-          { path: "delete", element: <MypageDelete /> },
+          { path: "profile", element: <ProtectedRoute><MyProfile /></ProtectedRoute> },
+          { path: "edit", element: <ProtectedRoute><MypageEdit /></ProtectedRoute> },
+          { path: "wishlist", element: <ProtectedRoute><WishList /></ProtectedRoute> },
+          { path: "editPassword", element: <ProtectedRoute><EditPassword /></ProtectedRoute> },
+          { path: "delete", element: <ProtectedRoute><MypageDelete /></ProtectedRoute> },
         ],
       },
 
@@ -64,10 +65,10 @@ const routes: RouteObject[] = [
       {
         path: "matching",
         children: [
-          { index: true, element: <Matching /> },
-          { path: "input/:userEmail", element: <MatchingInputPage /> },
-          { path: "profile", element: <MatchingProfile /> },
-          { path: "result", element: <MatchingResult /> }, 
+          { index: true, element: <ProtectedRoute><Matching /></ProtectedRoute> },
+          { path: "input/:userEmail", element: <ProtectedRoute><MatchingInputPage /></ProtectedRoute> },
+          { path: "profile", element: <ProtectedRoute><MatchingProfile /></ProtectedRoute> },
+          { path: "result", element: <ProtectedRoute><MatchingResult /></ProtectedRoute> }, 
         ],
       },
 
@@ -85,8 +86,8 @@ const routes: RouteObject[] = [
       {
         path: "recommend",
         children: [
-          { index: true, element: <Recommend /> },
-          { path: "result", element: <RecommendResult /> },
+          { index: true, element: <ProtectedRoute><Recommend /></ProtectedRoute>},
+          { path: "result", element: <ProtectedRoute><RecommendResult /></ProtectedRoute> },
         ],
       },
 

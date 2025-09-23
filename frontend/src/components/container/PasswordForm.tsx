@@ -40,7 +40,9 @@ export default function PasswordForm() {
       // alert('비밀번호가 성공적으로 변경되었습니다.');
       navigate("/mypage/profile");
     } catch (e) {
-      console.log("비밀번호 변경 실패:", e);
+      const message = e.response.data.message;
+      alert(message);
+      // console.log("비밀번호 변경 실패:", e);
     } finally {
       setIsLoading(false);
     }
@@ -124,14 +126,16 @@ export default function PasswordForm() {
           />
         </div>
 
-        {/* <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-          <h3 className="text-sm font-medium text-gray-900 mb-2 text-center">비밀번호 요구사항</h3>
+        <div className="mt-4 p-4 bg-red-100 rounded-lg">
+          <h3 className="text-sm font-medium text-gray-900 mb-2 text-center">
+            비밀번호 요구사항
+          </h3>
           <ul className="text-xs text-gray-600 space-y-1">
             <li>• 8자 이상 입력</li>
             <li>• 영문, 숫자, 특수문자 조합 권장</li>
             <li>• 이전 비밀번호와 다른 비밀번호 사용</li>
           </ul>
-        </div> */}
+        </div>
       </div>
     </div>
   );

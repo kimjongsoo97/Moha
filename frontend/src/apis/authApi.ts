@@ -1,5 +1,6 @@
 import api from "@/apis";
 
+
 // 타입 정의
 export interface SignupPayload {
   email: string;
@@ -48,4 +49,8 @@ export function redirectToGoogleLogin() {
  */
 export async function logout() {
   return api.post("/v1/auth/logout");
+}
+
+export async function checkEmail(email:string){
+  return api.get("/v1/auth/email",{params:{value:email}})
 }

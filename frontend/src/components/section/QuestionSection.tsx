@@ -8,6 +8,9 @@ import QuestionMoha6 from "../../assets/test-questions/질문모하6.png";
 import QuestionMoha7 from "../../assets/test-questions/질문모하7.png";
 import QuestionMoha8 from "../../assets/test-questions/질문모하8.png";
 import QuestionMoha9 from "../../assets/test-questions/질문모하9.png";
+import QuestionMoha10 from "../../assets/test-questions/질문모하10.png";
+import QuestionMoha11 from "../../assets/test-questions/질문모하11.png";
+import QuestionMoha12 from "../../assets/test-questions/질문모하12.png";
 
 const questionImages = [
   QuestionMoha1,
@@ -19,6 +22,9 @@ const questionImages = [
   QuestionMoha7,
   QuestionMoha8,
   QuestionMoha9,
+  QuestionMoha10,
+  QuestionMoha11,
+  QuestionMoha12,
 ];
 
 interface QuestionSectionProps {
@@ -54,7 +60,7 @@ export default function QuestionSection({
   return (
     <div className={`flex flex-col items-center ${className}`}>
       {/* 말풍선 */}
-      <div className="relative mb-8 w-[90%] sm:w-[70%] max-w-xl">
+      <div className="relative mb-8 w-full max-w-4xl">
         <div
           className="flex items-center justify-center bg-question h-[120px] 
                 text-gray-900 rounded-2xl px-4 sm:px-6 py-3 sm:py-4 
@@ -80,8 +86,8 @@ export default function QuestionSection({
       </div>
 
       {/* 캐릭터 & 아이콘 */}
-      <div className="relative items-center justify-center mb-8">
-        <img src={characterImage} alt={question} />
+      <div className="relative w-full flex items-center justify-center mb-8">
+        <img className="w-full max-w-[500px] max-w-4xl h-auto" src={characterImage} alt={question} />
       </div>
     </div>
   );

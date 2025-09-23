@@ -1,4 +1,6 @@
 import React from "react";
+import ProgressBar from "../section/ProgressBar";
+import defaultProfile from "@/assets/profile-default.png"
 
 interface ProfileCardProps {
   userProfile: {
@@ -6,7 +8,7 @@ interface ProfileCardProps {
     nickname: string;
     hashtags: string[];
     personalityComment: string;
-    level:number ; 
+    level: number;
   };
   ratingDistribution: {
     stars: number;
@@ -17,6 +19,7 @@ interface ProfileCardProps {
     genre: string;
     score: number;
   }[];
+  ratingCount: number;
   createSpiderChartPath: () => string;
   createGridLines: () => JSX.Element[];
   getGenreLabels: () => JSX.Element[];
@@ -29,6 +32,7 @@ export default function ProfileCard({
   createSpiderChartPath,
   createGridLines,
   getGenreLabels,
+  ratingCount,
 }: ProfileCardProps) {
   // 🔑 가장 높은 percentage 값 찾기
   const maxPercentage = Math.max(
@@ -49,6 +53,9 @@ export default function ProfileCard({
     .map((item) => item.genre)
     .slice(0, 2);
 
+  const totalGenreScore = genreData.reduce((acc, cur) => acc + cur.score, 0);
+  const level = userProfile.level;
+
   return (
     <div className="rounded-lg py-6 mb-8">
       {/* 1. 프로필 정보 */}
@@ -57,19 +64,28 @@ export default function ProfileCard({
           {/* 프로필 이미지 */}
           <div className="w-20 h-20 bg-gray-200 rounded-full overflow-hidden flex-shrink-0">
             <img
-              src={userProfile.profileImage}
+              src={userProfile.profileImage || defaultProfile}
               alt="프로필"
               className="w-full h-full object-cover object-top"
             />
           </div>
-
           {/* 닉네임 & 레벨 */}
-          <div className="ml-6">
-            <p className="text-custom-red font-bold text-sm"> Level {userProfile.level} </p>
+          <div className="ml-6 w-full">
+            <p className="text-custom-red font-bold text-sm">
+              {" "}
+              Level {userProfile.level}{" "}
+            </p>
             <h2 className="text-xl font-bold text-gray-900">
               {userProfile.nickname}
             </h2>
-            <p className="text-gray-600 text-sm mt-1">경험치바? </p>
+            <div className=" mt-6">
+              <ProgressBar
+                current={ratingCount - (level * level + 4 * level) - 1}
+                total={level * 2 + 5}
+                showNumbers={false}
+                heightClass="h-3"
+              />
+            </div>
           </div>
         </div>
 
@@ -102,41 +118,45 @@ export default function ProfileCard({
               .slice()
               .sort((a, b) => a.stars - b.stars)
               .map((item) => {
-      // ### 상대 높이 계산 (최댓값 기준)
-      const relativeHeight = (item.percentage / maxPercentage) * 100;
+                // ### 상대 높이 계산 (최댓값 기준)
+                const relativeHeight = (item.percentage / maxPercentage) * 100;
 
-      return (
-        <div
-          key={item.stars}
-          className="flex flex-col items-center h-full flex-1 mx-1"
-        >
-          <div className="relative w-full h-full flex items-end">
-            <div className="w-full h-full rounded-t-md">
-              <div
-                className={`absolute bottom-0 w-full rounded-t-md ${
-                  item.percentage === maxPercentage
-                    ? "bg-red-500" // ### 최댓값 막대 강조
-                    : "bg-red-200"
-                }`}
-                style={{ height: `${relativeHeight}%` }} // ### 상대 높이 적용
-              />
-            </div>
+                return (
+                  <div
+                    key={item.stars}
+                    className="flex flex-col items-center h-full flex-1 mx-1"
+                  >
+                    <div className="relative w-full h-full flex items-end">
+                      <div className="w-full h-full rounded-t-md">
+                        <div
+                          className={`absolute bottom-0 w-full rounded-t-md ${
+                            item.percentage === maxPercentage
+                              ? "bg-red-500" // ### 최댓값 막대 강조
+                              : "bg-red-200"
+                          }`}
+                          style={{ height: `${relativeHeight}%` }} // ### 상대 높이 적용
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
           </div>
-        </div>
-      );
-    })}
-</div>
 
           {/* 평균/총 개수 표시 */}
           <div className="flex justify-between max-w-md mx-auto mt-4 text-center px-4">
             <div>
               <p className="text-xl font-semibold">
-                {(
-                  ratingDistribution.reduce(
-                    (a, c) => a + c.stars * c.count,
-                    0
-                  ) / ratingDistribution.reduce((a, c) => a + c.count, 0)
-                ).toFixed(2)}
+                {ratingDistribution.reduce((a, c) => a + c.count, 0) === 0 ? (
+                  <span className="text-custom-red">0</span>
+                ) : (
+                  (
+                    ratingDistribution.reduce(
+                      (a, c) => a + c.stars * c.count,
+                      0
+                    ) / ratingDistribution.reduce((a, c) => a + c.count, 0)
+                  ).toFixed(2)
+                )}
               </p>
               <p className="text-sm text-gray-600">별점 평균</p>
             </div>
@@ -183,7 +203,7 @@ export default function ProfileCard({
               })}
 
               {/* 장르 라벨 */}
-            
+
               {genreData.map((item, index) => {
                 const centerX = 120;
                 const centerY = 120;
@@ -212,31 +232,35 @@ export default function ProfileCard({
               })}
             </svg>
 
-            <div className="flex justify-between w-full max-w-xs mx-auto text-center">
-              {" "}
-              {/* BEST 영역 */}
-              <div className="flex flex-col">
+            {totalGenreScore == 0 ? (
+              <p>프로필을 갱신해주세요 </p>
+            ) : (
+              <div className="flex justify-between w-full max-w-xs mx-auto text-center">
                 {" "}
-                <span className="text-sm font-bold text-custom-red tracking-wide">
-                  BEST
-                </span>{" "}
-                <span className="text-xs text-gray-600 mt-1"></span>{" "}
-                <span className="text-custom-black font-medium mt-1">
-                  {bestGenres.join(", ")}
-                </span>
+                {/* BEST 영역 */}
+                <div className="flex flex-col">
+                  {" "}
+                  <span className="text-sm font-bold text-custom-red tracking-wide">
+                    BEST
+                  </span>{" "}
+                  <span className="text-xs text-gray-600 mt-1"></span>{" "}
+                  <span className="text-custom-black font-medium mt-1">
+                    {bestGenres.join(", ")}
+                  </span>
+                </div>
+                {/* WORST 영역 */}
+                <div className="flex flex-col">
+                  {" "}
+                  <span className="text-sm font-bold text-custom-darkgray tracking-wide">
+                    WORST
+                  </span>{" "}
+                  <span className="text-xs text-gray-600 mt-1"></span>{" "}
+                  <span className="text-custom-black font-medium mt-1">
+                    {worstGenres.join(", ")}
+                  </span>
+                </div>
               </div>
-              {/* WORST 영역 */}
-              <div className="flex flex-col">
-                {" "}
-                <span className="text-sm font-bold text-custom-darkgray tracking-wide">
-                  WORST
-                </span>{" "}
-                <span className="text-xs text-gray-600 mt-1"></span>{" "}
-                <span className="text-custom-black font-medium mt-1">
-                  {worstGenres.join(", ")}
-                </span>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

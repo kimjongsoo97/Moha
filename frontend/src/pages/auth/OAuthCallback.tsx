@@ -16,7 +16,7 @@ export default function GoogleOAuthCallback() {
       const error = queryParams.get("error");
 
       if (error) {
-        console.error("Google OAuth error:", error);
+        // console.error("Google OAuth error:", error);
         navigate("/?error=oauth_failed");
         return;
       }
@@ -28,7 +28,7 @@ export default function GoogleOAuthCallback() {
       }
 
       if (!code) {
-        console.error("인증 코드가 없습니다.");
+        // console.error("인증 코드가 없습니다.");
         navigate("/?error=no_code");
         return;
       }
@@ -36,7 +36,7 @@ export default function GoogleOAuthCallback() {
       // 중복 실행 방지
       const processedCode = sessionStorage.getItem("processedOAuthCode");
       if (processedCode === code) {
-        console.log("이미 처리된 OAuth 코드입니다.");
+        // console.log("이미 처리된 OAuth 코드입니다.");
         navigate("/");
         return;
       }
@@ -46,7 +46,7 @@ export default function GoogleOAuthCallback() {
       sessionStorage.setItem("processedOAuthCode", code);
 
       try {
-        console.log("구글 로그인 콜백 처리 시작, 코드:", code);
+        // console.log("구글 로그인 콜백 처리 시작, 코드:", code);
 
         const response = await fetch(
           `${import.meta.env.VITE_API_URL}/v1/oauth/google/login?code=${encodeURIComponent(code)}&redirect=false`,
@@ -58,12 +58,12 @@ export default function GoogleOAuthCallback() {
 
         if (!response.ok) {
           const errorText = await response.text();
-          console.error("HTTP error!", response.status, errorText);
+          // console.error("HTTP error!", response.status, errorText);
           throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const api = await response.json();
-        console.log("구글 로그인 성공:", api);
+        // console.log("구글 로그인 성공:", api);
 
         if (!api?.success) {
           throw new Error(api?.message || "OAuth failed");
@@ -88,7 +88,7 @@ export default function GoogleOAuthCallback() {
         // 로그인 이후 리다이렉트 (항상 메인으로)
         navigate("/");
       } catch (err) {
-        console.error("구글 로그인 실패:", err);
+        // console.error("구글 로그인 실패:", err);
         navigate("/?error=login_failed");
       } finally {
         isProcessing.current = false;

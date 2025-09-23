@@ -29,7 +29,7 @@ export default function ColMovieList({ movies, wishlistedMovies, movieRatings, o
   const empty = movies.length === 0;
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="w-full mx-auto">
       {!empty ? (
         <div className="divide-y divide-gray-100">
           {movies.map((movie) => (

@@ -14,7 +14,7 @@ import { getEmail } from "@/apis/chemistryApi";
 interface UserProfile {
   nickname: string;
   email: string;
-  profileImage: string;
+  profileUrl: string;
   hashtags: string[];
 }
 
@@ -53,14 +53,14 @@ export default function CompatibilityPage() {
 
     try {
       const response = await getEmail(email);
-      console.log(response)
+      // console.log(response)
 
       if (response.data) {
         // 백엔드 응답을 UserProfile 형식으로 매핑
         const user: UserProfile = {
           nickname: response.data.data.nickname,
           email: response.data.data.email,
-          profileImage: response.data.data.profileImage || "",
+          profileUrl: response.data.data.profileUrl || "",
           hashtags: response.data.data.hashtags || [],
         };
         setSearchResult(user);
@@ -68,7 +68,7 @@ export default function CompatibilityPage() {
         setNotFound(true);
       }
     } catch (error) {
-      console.error("검색 오류:", error);
+      // console.error("검색 오류:", error);
       setNotFound(true);
     } finally {
       setIsSearching(false);

@@ -1,12 +1,11 @@
 // frontend/src/pages/matching/MatchingProfile.tsx
+
 import { useState, useEffect, type ReactElement } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
-import BottomNavigation from "../../components/layout/BottomNavigation";
-import Footer from "../../components/layout/Footer";
 import { getProfile } from "@/apis/chemistryApi";
 
 
@@ -49,7 +48,7 @@ export default function MatchingProfile() {
       try {
         const response = await getProfile(userEmail);
         const otherUser = response.data?.data?.otherUser;
-        console.log(otherUser)
+        // console.log(otherUser)
 
         if (otherUser) {
           // 기본 프로필
@@ -97,7 +96,7 @@ export default function MatchingProfile() {
           }
         }
       } catch (err) {
-        console.error("프로필 불러오기 실패:", err);
+        // console.error("프로필 불러오기 실패:", err);
       } finally {
         setLoading(false);
       }
@@ -224,10 +223,10 @@ export default function MatchingProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-custom-white pt-16">
+    <div className="min-h-screen bg-custom-white pt-16 w-full">
       <PageHeader title="친구 프로필" />
 
-      <div className="max-w-md mx-auto px-4 pb-20">
+      <div className="mx-auto px-4 pb-20 w-full">
         {/* 프로필 카드 */}
         <ProfileCard
           userProfile={userProfile}
