@@ -25,7 +25,18 @@ interface StarRatingProps {
   onAfterSubmit?: (payload: { action: Action; movieId: number; rating: number | null }) => void;
 }
 
-export default function StarRating({ initialRating = 0, movieId, readonly = false, size = "md", showScore = true, showComment = false, mode = "self", onChange, onRatingChange, onAfterSubmit }: StarRatingProps) {
+export default function StarRating({
+  initialRating = 0,
+  movieId,
+  readonly = false,
+  size = "md",
+  showScore = true,
+  showComment = false,
+  mode = "self",
+  onChange,
+  onRatingChange,
+  onAfterSubmit,
+}: StarRatingProps) {
   const { isLogin } = useUserStore();
   const [rating, setRating] = useState(initialRating);
 
@@ -62,7 +73,7 @@ export default function StarRating({ initialRating = 0, movieId, readonly = fals
 
     if (mode === "controlled") {
       // 부모 주도: UI는 즉시 업데이트할 필요 없음 (부모가 initialRating 갱신해 줄 것)
-      onChange?.(outRating);
+      onChange?.(newRating);
       onRatingChange?.(outRating);
     } else {
       // self 모드: 낙관적 업데이트 + 내부에서 API 호출

@@ -17,10 +17,11 @@ type Movie = {
   releaseDate?: string;
   originCountry?: string[];
   countries?: string[];
-  posterPath?: string;
+  posterPath: string;
   adult?: boolean;
   genres?: string[];
-  myRating?: number;
+  myRating?: number | null;
+  wishlisted?: boolean;
 };
 
 export default function Search() {
@@ -29,8 +30,6 @@ export default function Search() {
   // UI states
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGenres, setSelectedGenres] = useState<string[]>(["전체"]);
-  const [movieRatings, setMovieRatings] = useState<Record<string, number>>({});
-  const [wishlistedMovies, setWishlistedMovies] = useState<Set<string>>(new Set());
 
   // data & paging states
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -44,9 +43,15 @@ export default function Search() {
   const fetchPageRef = useRef<(p: number) => Promise<void>>(async () => {});
   const sentinelRef = useRef<HTMLDivElement | null>(null); // 무한스크롤 sentinel
 
-  const genres = ["전체", "로맨스", "액션", "코미디", "드라마", "스릴러", "SF", "판타지", "애니메이션"];
+  const keyOf = (m: any) => String(m.movieId);
+
+  const loadingRef = useRef(false);
+  useEffect(() => {
+    loadingRef.current = loading;
+  }, [loading]);
 
   const isAllSelected = selectedGenres.includes("전체");
+  const genres = ["전체", "로맨스", "액션", "코미디", "드라마", "스릴러", "SF", "판타지", "애니메이션"];
 
   const mergeMovies = useCallback((prev: Movie[], incoming: Movie[]) => {
     const map = new Map<string, Movie>();
@@ -89,7 +94,7 @@ export default function Search() {
         setInitialFetched(true);
       }
     };
-  }, [searchQuery, loading, totalPages, mergeMovies, fetchPageRef.current]);
+  }, [searchQuery, totalPages, mergeMovies, fetchPageRef.current]);
 
   // 검색 쿼리 변경 시: 디바운스 후 첫 페이지부터 다시 로드
   useEffect(() => {
@@ -133,7 +138,7 @@ export default function Search() {
 
     io.observe(node);
     return () => io.disconnect();
-  }, [isAllSelected, page, hasNext, loading]);
+  }, [isAllSelected, page, hasNext]);
 
   // 장르 필터링 (전체가 아니면 로컬에서만 필터)
   const filteredMovies = useMemo(() => {
@@ -153,18 +158,59 @@ export default function Search() {
     setSelectedGenres(next.length ? next : ["전체"]);
   };
 
-  // 위시리스트 토글
-  const handleWishlistToggle = async (movieId: string) => {
-    const newWishlisted = new Set(wishlistedMovies);
+  // 서버 응답 기반으로 목록 상태 갱신
+  const patchRatingInLists = (movieId: string, next: number | null) => {
+    setMovies((prev) => prev.map((m) => (keyOf(m) === movieId ? { ...m, myRating: next } : m)));
+    // ratings 탭 등 다른 리스트가 따로 있으면 거기도 동일하게 갱신/제거
+    // setRatingMovies(...), 등등
+  };
+
+  // 레이팅 변경 (controlled): 서버 호출 후 목록 내 해당 영화 myRating 갱신
+  const handleRatingChange = async (movieId: string, newRating: number) => {
     try {
-      if (newWishlisted.has(movieId)) {
+      // 서버엔 "항상" 클릭한 점수를 보낸다
+      const res = await postRatings(Number(movieId), newRating);
+      const payload = res?.data?.data as
+        | {
+            action: "CREATED" | "UPDATED" | "DELETED";
+            movieId: number;
+            rating: number | null;
+          }
+        | undefined;
+      if (!payload) return;
+
+      const { action, rating } = payload;
+
+      if (action === "DELETED") {
+        // 삭제이면 현재 화면에서는 0(또는 null)로 반영 및 탭별 후처리
+        patchRatingInLists(movieId, null);
+        // 예: ratings 탭에서 목록 제거 등 필요한 후처리
+        // setRatingMovies(prev => prev.filter(m => keyOf(m) !== movieId));
+      } else {
+        // CREATED/UPDATED → 서버가 돌려준 rating으로 동기화
+        const next = rating ?? null;
+        patchRatingInLists(movieId, next);
+      }
+    } catch (e) {
+      console.error("별점 저장 실패:", e);
+      alert("평가 저장에 실패했습니다.");
+    }
+  };
+
+  // 찜 토글: API 호출 후 해당 아이템만 wishlisted 토글
+  const handleWishlistToggle = async (movieId: string) => {
+    const key = movieId;
+    const idx = movies.findIndex((m) => String(m.movieId ?? m.tmdbMovieId) === key);
+    if (idx < 0) return;
+
+    const nowWish = !!movies[idx].wishlisted;
+    try {
+      if (nowWish) {
         await deleteWish(Number(movieId));
-        newWishlisted.delete(movieId);
       } else {
         await addWish(Number(movieId));
-        newWishlisted.add(movieId);
       }
-      setWishlistedMovies(newWishlisted);
+      setMovies((prev) => prev.map((m) => (String(m.movieId ?? m.tmdbMovieId) === key ? { ...m, wishlisted: !nowWish } : m)));
     } catch (e) {
       console.error("위시리스트 토글 실패:", e);
     }
@@ -213,8 +259,7 @@ export default function Search() {
           <div className="divide-y divide-gray-100">
             {filteredMovies.map((movie) => {
               const movieId = String(movie.movieId ?? movie.tmdbMovieId);
-              const currentRating = movieRatings[movieId] ?? movie.myRating ?? 0;
-              const country = movie.originCountry?.join(", ") || movie.countries?.join(", ") || "";
+              const currentRating = movie.myRating ?? 0;
 
               return (
                 <div key={movieId}>
@@ -222,12 +267,14 @@ export default function Search() {
                     id={movieId}
                     title={movie.title}
                     posterUrl={movie.posterPath}
-                    country={country}
+                    country={movie.countries}
                     releaseYear={movie.releaseDate?.split("-")[0] || ""}
                     rating={currentRating}
-                    isWishlisted={wishlistedMovies.has(movieId)}
+                    isWishlisted={!!movie.wishlisted}
                     onWishlistToggle={() => handleWishlistToggle(movieId)}
+                    onRatingChange={(movieId, newRating) => handleRatingChange(movieId, newRating)}
                     onClick={() => handleMovieClick(movieId)}
+                    genres={movie.genres}
                   />
                 </div>
               );

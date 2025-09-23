@@ -246,7 +246,7 @@ export default function Wishlist() {
             wishlistedMovies={wishlistedMovies}
             movieRatings={movieRatings}
             onWishlistToggle={handleWishlistToggle}
-            onRatingChange={handleRatingChange}
+            onRatingChange={(movieId, newRating) => handleRatingChange(movieId, newRating)}
             onMovieClick={handleMovieClick}
             mode={activeTab}
           />

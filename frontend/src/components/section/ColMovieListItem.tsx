@@ -5,7 +5,7 @@ interface ColMovieListItemProps {
   id: string;
   title: string;
   posterUrl: string;
-  country: string[];
+  country?: string[];
   releaseYear: string;
   rating: number;
   isWishlisted: boolean;
@@ -16,7 +16,7 @@ interface ColMovieListItemProps {
 }
 
 export default function ColMovieListItem({ id, title, posterUrl, country, releaseYear, rating, isWishlisted, onWishlistToggle, onClick, genres, onRatingChange }: ColMovieListItemProps) {
-  const visibleCountry = country.length > 0 ? (country.indexOf("KR") >= 0 ? "국내" : "국외") : null;
+  const visibleCountry = country && country.length > 0 ? (country.indexOf("KR") >= 0 ? "국내" : "국외") : null;
 
   return (
     <div className="flex p-4 border-b border-gray-100 bg-white">
