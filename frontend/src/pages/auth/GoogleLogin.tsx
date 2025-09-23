@@ -24,12 +24,12 @@ export default function GoogleLogin() {
           navigate(prevPath, { replace: true });
         } else {
           // Handle case where getProfile is not successful
-          console.error("Failed to get profile:", res.data?.message);
+          // console.error("Failed to get profile:", res.data?.message);
           alert("구글 로그인에 실패했습니다. 다시 시도해주세요.");
           navigate('/login', { replace: true });
         }
       } catch (error) {
-        console.error("Error during Google login process:", error);
+        // console.error("Error during Google login process:", error);
         alert("로그인 중 오류가 발생했습니다.");
         navigate('/login', { replace: true });
       }

@@ -65,32 +65,31 @@ export default function SignupForm() {
       setIsLoading(false);
     }
   };
-// 이메일 중복 확인
-const emailCheck = async () => {
-  const email = formData.email.trim();
-  console.log(email)
-  if (!email) {
-    alert("이메일을 입력해주세요.");
-    return;
-  }
-
-  try {
-    const res = await checkEmail(email);
-    // console.log("이메일 중복 확인 결과:", res.data);
-
-    if (res.data?.success) {
-      // available = true → 사용 가능, false → 이미 사용 중
-      setIsEmailDuple(!res.data.data.available);
+  // 이메일 중복 확인
+  const emailCheck = async () => {
+    const email = formData.email.trim();
+    // console.log(email);
+    if (!email) {
+      alert("이메일을 입력해주세요.");
+      return;
     }
-} catch (err: any) {
-  if (err.response) {
-    // console.error("응답 오류:", err.response.status, err.response.data);
-  } else {
-    // console.error("요청 자체 실패:", err.message);
-  }
-}
 
-};
+    try {
+      const res = await checkEmail(email);
+      // console.log("이메일 중복 확인 결과:", res.data);
+
+      if (res.data?.success) {
+        // available = true → 사용 가능, false → 이미 사용 중
+        setIsEmailDuple(!res.data.data.available);
+      }
+    } catch (err: any) {
+      if (err.response) {
+        // console.error("응답 오류:", err.response.status, err.response.data);
+      } else {
+        // console.error("요청 자체 실패:", err.message);
+      }
+    }
+  };
   // 닉네임 중복 확인
   const nickNameCheck = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const nickname = e.target.value.trim();
@@ -154,37 +153,42 @@ const emailCheck = async () => {
       {/* 회원가입 폼 */}
       <form onSubmit={handleSignUp} className="space-y-6 mb-12">
         {/* 이메일 */}
-{/* 이메일 */}
-<div className="relative">
-  <Input
-    type="email"
-    name="email"
-    value={formData.email}
-    onChange={handleInputChange}
-    placeholder="이메일"
-    required
-    disabled={isLoading}
-    className="pr-28" // 버튼 자리 확보
-  />
-  <button
-    onClick={emailCheck}
-    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 text-xs px-2 py-1"
-  >중복 확인</button>
-  {isValidEmail === false && (
-    <p className="mt-1 text-sm text-red-500">
-      올바른 이메일 형식이 아닙니다.
-    </p>
-  )}
-    {isEmailDuple !== null && (
-    <p
-      className={`mt-1 text-sm ${
-        isEmailDuple ? "text-red-500" : "text-green-500"
-      }`}
-    >
-      {isEmailDuple ? "이미 사용중인 이메일입니다." : "사용 가능한 이메일입니다."}
-    </p>
-  )}
-</div>
+        <div className="relative">
+          <div >
+            <Input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              placeholder="이메일"
+              required
+              disabled={isLoading}
+              className="pr-28" // 버튼 자리 확보
+            />
+            <button
+              onClick={emailCheck}
+              className="absolute right-2 top-1  h-8 text-xs px-2 py-1 bg-custom-red text-white rounded-md"
+            >
+              중복 확인
+            </button>
+          </div>
+          {isValidEmail === false && (
+            <p className="mt-1 text-sm text-red-500">
+              올바른 이메일 형식이 아닙니다.
+            </p>
+          )}
+          {isEmailDuple !== null && (
+            <p
+              className={`mt-1 text-sm ${
+                isEmailDuple ? "text-red-500" : "text-green-500"
+              }`}
+            >
+              {isEmailDuple
+                ? "이미 사용중인 이메일입니다."
+                : "사용 가능한 이메일입니다."}
+            </p>
+          )}
+        </div>
 
         {/* 닉네임 */}
         <div className="relative">

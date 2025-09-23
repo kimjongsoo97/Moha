@@ -83,7 +83,7 @@ export default function Search() {
           setHasNext(false);
         }
       } catch (e) {
-        console.error(e);
+        // console.error(e);
       } finally {
         setLoading(false);
         setInitialFetched(true);
@@ -166,7 +166,7 @@ export default function Search() {
       }
       setWishlistedMovies(newWishlisted);
     } catch (e) {
-      console.error("위시리스트 토글 실패:", e);
+      // console.error("위시리스트 토글 실패:", e);
     }
   };
 

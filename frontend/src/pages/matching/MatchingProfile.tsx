@@ -48,7 +48,7 @@ export default function MatchingProfile() {
       try {
         const response = await getProfile(userEmail);
         const otherUser = response.data?.data?.otherUser;
-        console.log(otherUser)
+        // console.log(otherUser)
 
         if (otherUser) {
           // 기본 프로필
@@ -96,7 +96,7 @@ export default function MatchingProfile() {
           }
         }
       } catch (err) {
-        console.error("프로필 불러오기 실패:", err);
+        // console.error("프로필 불러오기 실패:", err);
       } finally {
         setLoading(false);
       }

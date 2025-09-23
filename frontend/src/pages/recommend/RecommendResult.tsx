@@ -96,7 +96,7 @@ export default function RecommendResult() {
             })
           );
         } catch (err) {
-          console.error("❌ 추천 결과 불러오기 실패(최종):", err);
+          // console.error("❌ 추천 결과 불러오기 실패(최종):", err);
         } finally {
           setIsLoading(false);
         }

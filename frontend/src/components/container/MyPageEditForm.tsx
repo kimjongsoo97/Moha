@@ -22,7 +22,7 @@ export default function MyPageEditForm() {
       try {
         const res = await getProfile();
         const data = res.data.data;
-        console.log("해시태그", JSON.stringify(hashtags));
+        // console.log("해시태그", JSON.stringify(hashtags));
 
         setEmail(data.email);
         setHashtags(data.hashtags || {});
@@ -33,7 +33,7 @@ export default function MyPageEditForm() {
         // 해시태그 목록(키만 뽑아서 배열로)
         setAvailableHashtags(Object.keys(data.hashtags || {}));
       } catch (err) {
-        console.error("프로필 불러오기 실패:", err);
+        // console.error("프로필 불러오기 실패:", err);
         navigate('/login');
       }
     })();
@@ -57,7 +57,7 @@ export default function MyPageEditForm() {
         // NOTE: available: true => 사용 가능, false => 중복
         setIsNicknameDuplicated(!res.data.data.available);
       } catch (err) {
-        console.error("닉네임 중복 확인 실패:", err);
+        // console.error("닉네임 중복 확인 실패:", err);
         // 에러 발생 시 일단 중복으로 처리하여 저장을 막는 것이 안전할 수 있습니다.
         setIsNicknameDuplicated(true);
       }
@@ -87,7 +87,7 @@ export default function MyPageEditForm() {
       });
       navigate("/mypage/profile");
     } catch (err) {
-      console.error("프로필 저장 실패:", err);
+      // console.error("프로필 저장 실패:", err);
     }
   };
 

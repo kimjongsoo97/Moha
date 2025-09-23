@@ -146,7 +146,7 @@ export default function PreferenceTestResultPage() {
         return;
       }
       alert(msg || '저장 중 오류가 발생했습니다.');
-      console.error(err);
+      // console.error(err);
     }
   };
 

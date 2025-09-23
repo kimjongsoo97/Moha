@@ -53,7 +53,7 @@ export default function Home() {
           );
         }
       } catch (e) {
-        console.error("홈 화면 영화 리스트 불러오기 실패:", e);
+        // console.error("홈 화면 영화 리스트 불러오기 실패:", e);
       }
     }
     fetchData();
@@ -70,7 +70,7 @@ export default function Home() {
         navigate(`/movie/${movieId}`);
       }
     } catch (e) {
-      console.error("영화 상세 불러오기 실패:", e);
+      // console.error("영화 상세 불러오기 실패:", e);
       navigate(`/movie/${movieId}`);
     }
   };

@@ -73,7 +73,7 @@ export default function StarRating({ initialRating = 0, movieId, readonly = fals
         // 서버에는 사용자가 클릭한 값 그대로 전달 (백엔드에서 동일값 재입력 시 삭제 토글 처리한다고 가정)
         await submitSelf(newRating);
       } catch (e) {
-        console.error("별점 저장 실패:", e);
+        // console.error("별점 저장 실패:", e);
         setRating(prev); // 실패 시 롤백
       }
     }
