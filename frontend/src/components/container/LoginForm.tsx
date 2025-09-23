@@ -32,8 +32,8 @@ export default function LoginForm() {
 
       // console.log("로그인 성공:", res.data);
       setLogin({
-        nickname: res.data.data.userInfo.nickname,
-        provider: res.data.data.userInfo.type,
+        nickname: res.data.data.nickname,
+        provider: res.data.data.type,
       });
       alert("로그인이 완료되었습니다!");
       navigate("/"); // 메인 페이지로 이동
