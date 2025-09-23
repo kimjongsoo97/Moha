@@ -54,7 +54,6 @@ public class SecurityConfig {
                             "/v1/onboarding",
                             "/actuator/health",
                             "/error",
-                            "/favicon.ico",
                             "/v1/movies/**",
                             "/**.html"
                     ).permitAll()
