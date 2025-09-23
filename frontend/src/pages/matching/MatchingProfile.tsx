@@ -8,17 +8,14 @@ import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
 import { getProfile } from "@/apis/chemistryApi";
 
-
 interface UserProfile {
   nickname: string;
   email: string;
   profileImage: string;
   hashtags: string[];
   personalityComment: string;
-  level:number;
+  level: number;
 }
-
-
 
 export default function MatchingProfile() {
   const navigate = useNavigate();
@@ -34,9 +31,9 @@ export default function MatchingProfile() {
   // 추가 데이터
   const [ratingDistribution, setRatingDistribution] = useState<any[]>([]);
   const [ratingCount, setRatingCount] = useState(0);
-  const [genreData, setGenreData] = useState<{ genre: string; score: number }[]>(
-    []
-  );
+  const [genreData, setGenreData] = useState<
+    { genre: string; score: number }[]
+  >([]);
   const [favoriteMovies, setFavoriteMovies] = useState<
     { id: string; title: string; posterUrl: string }[]
   >([]);
@@ -60,7 +57,7 @@ export default function MatchingProfile() {
             profileImage: otherUser.profileUrl || "",
             hashtags: otherUser.hashtags || [],
             personalityComment: otherUser.oneLiner || "",
-            level:otherUser.level||0,
+            level: otherUser.level || 0,
           };
           setUserProfile(user);
 
@@ -259,12 +256,17 @@ export default function MatchingProfile() {
         </div>
 
         {/* 친구가 좋아하는 영화 리스트 */}
-        <RowMovieSection
-          className="mt-12"
-          title={`${userProfile.nickname}이(가) 좋아하는 영화`}
-          movies={favoriteMovies}
-          onMovieClick={handleMovieClick}
-        />
+
+        {favoriteMovies.length > 0 && (
+          <div>
+            <RowMovieSection
+              className="mt-12"
+              title={`${userProfile.nickname}이(가) 좋아하는 영화`}
+              movies={favoriteMovies}
+              onMovieClick={handleMovieClick}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
