@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
 import PageHeader from "../../components/layout/PageHeader";
-import RowMovieList from "../../components/common/movieList/RowMovieList";
+import RowMovieSection from "@/components/section/RowMovieSection";
 import { getMyProfile, analysisProfile } from "@/apis/profileApi";
 
 interface UserData {
@@ -277,7 +277,8 @@ const handleUpdateProfile = async () => {
         </div>
         <div>
           <h3 className="text-lg font-bold my-4">{userData.nickname}님이 좋아하는 영화</h3>
-          <RowMovieList
+          <RowMovieSection
+            title={`${userData.nickname}님이 좋아하는 영화`}
             movies={favoriteMovies}
             onMovieClick={handleMovieClick}
           />
