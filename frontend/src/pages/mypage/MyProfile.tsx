@@ -224,7 +224,7 @@ const handleUpdateProfile = async () => {
 };
 
   return (
-    <div className="bg-white w-full items-center mx-4">
+    <div className="bg-white w-full items-center px-4">
       <PageHeader title="마이페이지" onBackClick={() => navigate(-1)} />
       <div className="pt-[80px]">
         {/* 상단 버튼들 */}
