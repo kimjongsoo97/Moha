@@ -1,4 +1,4 @@
-// frontend/src/pages/matching/MatchingProfile.tsx
+const [errorMsg, setErrorMsg] = useState<string | null>(null);// frontend/src/pages/matching/MatchingProfile.tsx
 
 import { useState, useEffect, type ReactElement } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -48,7 +48,6 @@ export default function MatchingProfile() {
       try {
         const response = await getProfile(userEmail);
         const otherUser = response.data?.data?.otherUser;
-        console.log(otherUser)
 
         if (otherUser) {
           // 기본 프로필

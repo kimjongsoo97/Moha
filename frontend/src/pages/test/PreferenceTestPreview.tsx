@@ -11,7 +11,7 @@ export default function PreferenceTestPreview() {
   useEffect(() => {
     getOnboardingStatus().then((res) => {
       setStatus(res.data.data.status);
-      console.log('테스트 들어온사람 로그인 상태', res.data.data.status)
+      // console.log('테스트 들어온사람 로그인 상태', res.data.data.status)
     });
   }, []);
 

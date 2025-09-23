@@ -1,4 +1,4 @@
-// frontend/src/pages/matching/MatchingInputPage.tsx
+const [errorMsg, setErrorMsg] = useState<string | null>(null);// frontend/src/pages/matching/MatchingInputPage.tsx
 
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -64,8 +64,6 @@ export default function MatchingInputPage() {
       
       const payload = { inputs: { user: userEmail, info }, result, ts: Date.now() };
       sessionStorage.setItem("chemistry:last", JSON.stringify(payload));
-      console.log(payload);
-
       navigate("/matching/result", {
         replace: true,
         state: { inputs: payload.inputs, result: payload.result },

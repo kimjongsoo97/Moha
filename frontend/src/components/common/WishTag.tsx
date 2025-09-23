@@ -45,15 +45,10 @@ export default function WishTag({
     try {
       let res;
       if (next) {
-        console.log('add 요청')
         res = await addWish(movieId);
       } else {
-        console.log('delete요청')
         res = await deleteWish(movieId);
       }
-
-        console.log("WishTag API 응답:", res.data); 
-
       // ### 변경: 요청 성공 시 부모 콜백으로 상태 알림
       onWishCheck?.( next);
     } catch (e) {

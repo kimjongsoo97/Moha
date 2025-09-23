@@ -42,7 +42,6 @@ export default function PasswordForm() {
     } catch (e) {
       const message = e.response.data.message;
       alert(message);
-      console.log("비밀번호 변경 실패:", e);
     } finally {
       setIsLoading(false);
     }
