@@ -4,14 +4,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
-from app.schemas.movie_schemas import MovieRecommendResponse, MovieDetail, MovieSimple
-from app.schemas.user_schemas import UserRecommendMovieRequest, UserRating
-from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE, COMBINED_TEXT_TEMPLATE
+from app.schemas.movie_schemas import MovieRecommendResponse, MovieSimple
+from app.schemas.user_schemas import UserRecommendMovieRequest
+from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE
 from app.core.config import GMS_HEADER, GMS_API_URL
+from app.services.utils.formatting import format_user_ratings, format_movie_details, format_user_ratings_embedding
 from typing import List
 import logging
 import httpx
 import json
+import numpy as np
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -41,29 +43,52 @@ class MovieService:
         try:
           
             # 1. 사용자 ID로 기존 평점 데이터를 조회합니다.
-            user_id = int(request.user_id)
+            user_id = request.user_id
             comment = request.comment
-            
             user_ratings = await self.user_repo.get_user_ratings(user_id)
             
             # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
-            formatted_ratings = self._format_user_ratings(user_ratings)
-            combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment, formatted_ratings=formatted_ratings)
+            combined_text = format_user_ratings_embedding(comment, user_ratings)
             
             # 3. 결합된 텍스트를 임베딩 벡터로 변환합니다.
             user_embedding = self.processor.embedding(combined_text)
             
             # 4. 임베딩 벡터를 사용하여 유사한 영화의 상세 정보를 검색합니다.
-            similar_movies = await self.movie_repo.get_similar_movies_with_details(user_embedding, top_k)
+            similar_movies_realtime = await self.movie_repo.search_similar_movies(user_id, user_embedding, top_k)
             
-            # 5. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
-            formatted_movie_details = self._format_movie_details(similar_movies)
+            # 5. 평점 데이터를 기반으로 영화 벡터를 조회합니다.
+            user_preference_vector = np.zeros(256, dtype=np.float64)
+            for rating in user_ratings:
+              if rating.rating < 5:
+                weight = -(((5 - rating.rating) / 10) ** 2)
+              else:
+                weight = ((rating.rating - 5) / 10) ** 2
+              user_preference_vector += rating.movie_vector * weight
+
+            norm = np.linalg.norm(user_preference_vector)
+            user_preference_vector_l2 = user_preference_vector / norm
+            similar_movies_prepared = await self.movie_repo.search_similar_movies(user_id, user_preference_vector_l2, top_k)
+
+            # 6. 결과 정리 및 중복제거
+            result = similar_movies_prepared + similar_movies_realtime
+            seen = set()
+            unique_result = []
+            for m in result:
+                if m.movie_id not in seen:
+                    seen.add(m.movie_id)
+                    unique_result.append(m)
+            # TODO : 사용자한테 어떤 기준으로 노출시킬지
+            # unique_result.sort(key=lambda x: (getattr(x, 'vote_count', 0), str(getattr(x, 'release_date', '') or '')), reverse=True)
+            result = unique_result[:20]
             
+            # 7. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
+            formatted_ratings = format_user_ratings(user_ratings)
+            formatted_movie_details = format_movie_details(result)
             user_prompt = RECOMMEND_COMMENT_PROMPT_TEMPLATE.format(formatted_ratings=formatted_ratings,
                                                       comment=comment,
                                                       formatted_movie_details=formatted_movie_details)
 
-            # 6. GMS API를 활용하여 영화 추천 이유를 생성합니다.
+            # 8. GMS API를 활용하여 영화 추천 이유를 생성합니다.
             url = GMS_API_URL
             headers = GMS_HEADER
             
@@ -91,7 +116,7 @@ class MovieService:
                     logger.error(f"요청/파싱 에러: {exc}")
                     llm_response_content = json.dumps({"error": "요청 처리 중 오류 발생"})
 
-            # 7. 추천 영화의 상세정보와 추천 이유를 결합하여 반환합니다.
+            # 9. 추천 영화의 상세정보와 추천 이유를 결합하여 반환합니다.
             try:
                 # LLM 응답을 파싱하여 딕셔너리로 변환               
                 llm_data = json.loads(llm_response_content)
@@ -102,12 +127,14 @@ class MovieService:
             llm_comment = llm_data.get("comment","추천 이유를 불러올 수 없습니다")
             
             movie_list = []
-            for movie in similar_movies:
+            for movie in result:
                 movie_list.append(MovieSimple(
                     movie_id=movie.movie_id,
                     movie_title=movie.movie_title,
-                    poster_path=movie.poster_path)
-                                  )
+                    poster_path=movie.poster_path,
+                    wishlisted=movie.wishlisted,
+                    watched=movie.watched
+                ))
 
             return MovieRecommendResponse(movie_list=movie_list,
                                           comment=llm_comment)
@@ -116,24 +143,3 @@ class MovieService:
             logger.error(f"영화 추천 생성 중 오류 발생: {e}", exc_info=True)
             raise
 
-    # TODO : 실제 텍스트 임베딩을 할 속성으로 변경해야합니다. Schema랑 Repo도 맞춰서 수정 예정
-    def _format_user_ratings(self, ratings_data: List[UserRating]) -> str:
-        """사용자 평점 데이터를 텍스트로 포매팅합니다."""
-        
-        formatted_ratings = []
-        for rating_info in ratings_data:
-            movie_id = rating_info.tmdb_movie_id
-            rating_score = rating_info.rating
-            formatted_ratings.append(f"영화 ID: {movie_id}, 평점: {rating_score}")
-            
-        return "사용자 평점 데이터:\n" + "\n".join(formatted_ratings)
-
-    # TODO : MovieDetail 스키마에 맞게 수정해야함
-    def _format_movie_details(self, movies_data: List[MovieDetail]) -> str:
-        """유사한 영화의 상세 정보를 텍스트로 포맷팅"""
-        formatted_movies = []
-        for movie in movies_data:
-            movie_id = movie.movie_id
-            movie_title = movie.movie_title
-            formatted_movies.append(f"영화 ID: {movie_id}, 영화 제목: {movie_title}")
-        return "유사한 영화의 상세 정보:\n" + "\n".join(formatted_movies)

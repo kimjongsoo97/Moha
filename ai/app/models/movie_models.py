@@ -2,77 +2,79 @@
 
 from datetime import datetime, date
 from sqlalchemy import (
-    Column, Integer, String, Boolean,
-    ForeignKey, DateTime, Text, Date, ARRAY
+    Column, Integer, String, Boolean, BigInteger, Text, Date, ARRAY,
+    ForeignKey, DateTime
 )
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, Mapped, mapped_column
+from sqlalchemy.dialects.postgresql import JSONB
+from pgvector.sqlalchemy import VECTOR
 from app.core.database import Base
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.models.user_models import AppUserRating, AppWishlist, AppUserGenre
 
 class MoviesMovies(Base):
-    """영화 정보"""
-    __tablename__ = 'movies_movies'
+    """영화 정보 (movies.movies)"""
+    __tablename__ = 'movies'
+    __table_args__ = {'schema': 'movies'}
 
-    tmdb_movie_id = Column(Integer, primary_key=True)
-    title = Column(String, nullable=False)
-    original_title = Column(String)
-    overview = Column(Text)
-    adult = Column(Boolean)
-    release_date = Column(Date)
-    origin_country = Column(String)
-    runtime = Column(Integer)
-    director = Column(String)
-    vote_count = Column(Integer)
-    poster_path = Column(String)
-    backdrop_path = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    movie_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    tmdb_movie_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=True)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    original_title: Mapped[str] = mapped_column(Text, nullable=False)
+    overview: Mapped[str] = mapped_column(Text, nullable=True)
+    adult: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    release_date: Mapped[date] = mapped_column(Date, nullable=True)
+    origin_country: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=True)
+    runtime: Mapped[int] = mapped_column(Integer, nullable=True)
+    director: Mapped[str] = mapped_column(Text, nullable=True)
+    vote_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    poster_path: Mapped[str] = mapped_column(Text, nullable=True)
+    backdrop_path: Mapped[str] = mapped_column(Text, nullable=True)
+    keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, nullable=True)
+    genre_cache: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, nullable=True)
+    
+    status: Mapped[str] = mapped_column(String(20), default="pending", nullable=True)
+    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=True)
+    last_attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    
+    movie_vector: Mapped[VECTOR] = mapped_column(VECTOR(256), nullable=True)
+    
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     # Relationship
-    genres = relationship("MoviesMovieGenre", back_populates="movie")
-    keywords = relationship("MoviesMovieKeyword", back_populates="movie")
-    ratings = relationship("AppUserRating", back_populates="movie")
-    wishlist = relationship("AppWishlist", back_populates="movie")
+    genres: Mapped[list["MoviesMovieGenres"]] = relationship(back_populates="movie")
+    ratings: Mapped[list["AppUserRating"]] = relationship(back_populates="movie")
+    wishlist: Mapped[list["AppWishlist"]] = relationship(back_populates="movie")
+
 
 class MoviesGenres(Base):
-    """영화 장르"""
-    __tablename__ = 'movies_genres'
+    """영화 장르 (movies.genres)"""
+    __tablename__ = 'genres'
+    __table_args__ = {'schema': 'movies'}
 
-    tmdb_genre_id = Column(Integer, primary_key=True)
-    genre_name = Column(String, nullable=False)
+    genre_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    tmdb_genre_id: Mapped[int] = mapped_column(Integer, unique=True, nullable=True)
+    genre_name: Mapped[str] = mapped_column(Text, nullable=False)
     
     # Relationship
-    movies = relationship("MoviesMovieGenre", back_populates="genre")
-    users = relationship("AppUserGenre", back_populates="genre")
+    movies: Mapped[list["MoviesMovieGenres"]] = relationship(back_populates="genre")
 
-class MoviesKeywords(Base):
-    """영화 키워드"""
-    __tablename__ = 'movies_keywords'
+
+class MoviesMovieGenres(Base):
+    """영화-장르 매핑 테이블 (movies.movie_genres)"""
+    __tablename__ = 'movie_genres'
+    __table_args__ = {'schema': 'movies'}
     
-    tmdb_keyword_id = Column(Integer, primary_key=True)
-    keyword_name = Column(String, nullable=False)
+    movie_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey('movies.movies.movie_id'), primary_key=True
+    )
+    genre_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey('movies.genres.genre_id'), primary_key=True
+    )
     
     # Relationship
-    movies = relationship("MoviesMovieKeyword", back_populates="keyword")
-
-class MoviesMovieGenre(Base):
-    """영화-장르 매핑 테이블"""
-    __tablename__ = 'movies_movie_genre'
-    
-    tmdb_movie_id = Column(Integer, ForeignKey('movies_movies.tmdb_movie_id'), primary_key=True)
-    tmdb_genre_id = Column(Integer, ForeignKey('movies_genres.tmdb_genre_id'), primary_key=True)
-    
-    # Relationship
-    movie = relationship("MoviesMovies", back_populates="genres")
-    genre = relationship("MoviesGenres", back_populates="movies")
-
-class MoviesMovieKeyword(Base):
-    """영화-키워드 매핑 테이블"""
-    __tablename__ = 'movies_movie_keyword'
-
-    tmdb_movie_id = Column(Integer, ForeignKey('movies_movies.tmdb_movie_id'), primary_key=True)
-    tmdb_keyword_id = Column(Integer, ForeignKey('movies_keywords.tmdb_keyword_id'), primary_key=True)
-    count = Column(Integer)
-    
-    # Relationship
-    movie = relationship("MoviesMovies", back_populates="keywords")
-    keyword = relationship("MoviesKeywords", back_populates="movies")
+    movie: Mapped["MoviesMovies"] = relationship(back_populates="genres")
+    genre: Mapped["MoviesGenres"] = relationship(back_populates="movies")

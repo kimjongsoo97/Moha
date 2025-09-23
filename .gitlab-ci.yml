@@ -100,6 +100,7 @@ deploy-ai-dev:
       -e EMBEDDING_MODEL_NAME="$EMBEDDING_MODEL_NAME"
       -e GMS_API_URL="$GMS_API_URL"
       -e GMS_KEY="$GMS_KEY"
+      -e SPRING_URL="$SPRING_DEV_URL"
       kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
     - docker image prune -f
   tags:
@@ -125,6 +126,7 @@ deploy-ai-prod:
       -e EMBEDDING_MODEL_NAME="$EMBEDDING_MODEL_NAME"
       -e GMS_API_URL="$GMS_API_URL"
       -e GMS_KEY="$GMS_KEY"
+      -e SPRING_URL="$SPRING_PROD_URL"
       kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
     - docker image prune -f
   tags:
