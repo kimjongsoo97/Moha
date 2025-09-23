@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../common/Button";
 import Input from "../common/Input";
-import { signup, checkNickname } from "@/apis/authApi";
+import { signup, checkNickname, checkEmail } from "@/apis/authApi";
 import mohaLogo from "../../assets/mohaLogo.png";
 import { useUserStore } from "@/stores/userStore";
 
@@ -18,7 +18,7 @@ export default function SignupForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [isDuple, setIsDuple] = useState<boolean | null>(null); // 닉네임 중복
   const [isValidEmail, setIsValidEmail] = useState<boolean | null>(null); // 이메일 유효성
-
+  const [isEmailDuple, setIsEmailDuple] = useState<boolean | null>(null);
   const setLogin = useUserStore((state) => state.setLogin);
 
   // 입력값 변경
@@ -49,23 +49,48 @@ export default function SignupForm() {
         type: "USER",
       });
 
-      console.log("회원가입 성공:", res.data);
+      // console.log("회원가입 성공:", res.data);
       if (res.data?.success) {
         setLogin({
           nickname: formData.nickname,
           provider: "LOCAL",
         });
       }
-      alert("회원가입이 완료되었습니다!");
+      // alert("회원가입이 완료되었습니다!");
       navigate("/signup/success");
     } catch (err: any) {
-      console.error("회원가입 실패:", err);
-      alert("회원가입 중 오류가 발생했습니다.");
+      // console.error("회원가입 실패:", err);
+      // alert("회원가입 중 오류가 발생했습니다.");
     } finally {
       setIsLoading(false);
     }
   };
+// 이메일 중복 확인
+const emailCheck = async () => {
+  const email = formData.email.trim();
+  console.log(email)
+  if (!email) {
+    alert("이메일을 입력해주세요.");
+    return;
+  }
 
+  try {
+    const res = await checkEmail(email);
+    // console.log("이메일 중복 확인 결과:", res.data);
+
+    if (res.data?.success) {
+      // available = true → 사용 가능, false → 이미 사용 중
+      setIsEmailDuple(!res.data.data.available);
+    }
+} catch (err: any) {
+  if (err.response) {
+    // console.error("응답 오류:", err.response.status, err.response.data);
+  } else {
+    // console.error("요청 자체 실패:", err.message);
+  }
+}
+
+};
   // 닉네임 중복 확인
   const nickNameCheck = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const nickname = e.target.value.trim();
@@ -81,14 +106,14 @@ export default function SignupForm() {
 
     try {
       const res = await checkNickname(nickname);
-      console.log("닉네임 중복 확인 결과:", res.data);
+      // console.log("닉네임 중복 확인 결과:", res.data);
 
       if (res.data?.success) {
         const available = res.data?.data?.available;
         setIsDuple(!available);
       }
     } catch (err) {
-      console.error("닉네임 중복 확인 실패:", err);
+      // console.error("닉네임 중복 확인 실패:", err);
     }
   };
 
@@ -114,7 +139,7 @@ export default function SignupForm() {
     !formData.nickname.trim() ||
     !formData.password.trim() ||
     !formData.confirmPassword.trim() ||
-    !isValidEmail ||
+    isEmailDuple !== false ||
     isDuple !== false || // 닉네임이 반드시 사용 가능해야 함
     isPasswordMismatch ||
     isPasswordLengthInvalid;
@@ -129,22 +154,37 @@ export default function SignupForm() {
       {/* 회원가입 폼 */}
       <form onSubmit={handleSignUp} className="space-y-6 mb-12">
         {/* 이메일 */}
-        <div>
-          <Input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleInputChange}
-            placeholder="이메일"
-            required
-            disabled={isLoading}
-          />
-          {isValidEmail === false && (
-            <p className="mt-1 text-sm text-red-500">
-              올바른 이메일 형식이 아닙니다.
-            </p>
-          )}
-        </div>
+{/* 이메일 */}
+<div className="relative">
+  <Input
+    type="email"
+    name="email"
+    value={formData.email}
+    onChange={handleInputChange}
+    placeholder="이메일"
+    required
+    disabled={isLoading}
+    className="pr-28" // 버튼 자리 확보
+  />
+  <button
+    onClick={emailCheck}
+    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 text-xs px-2 py-1"
+  >중복 확인</button>
+  {isValidEmail === false && (
+    <p className="mt-1 text-sm text-red-500">
+      올바른 이메일 형식이 아닙니다.
+    </p>
+  )}
+    {isEmailDuple !== null && (
+    <p
+      className={`mt-1 text-sm ${
+        isEmailDuple ? "text-red-500" : "text-green-500"
+      }`}
+    >
+      {isEmailDuple ? "이미 사용중인 이메일입니다." : "사용 가능한 이메일입니다."}
+    </p>
+  )}
+</div>
 
         {/* 닉네임 */}
         <div className="relative">
