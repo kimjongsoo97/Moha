@@ -19,7 +19,7 @@ interface UserData {
   };
   userGenre: Record<string, number>;
   items: { movieId: number; title: string; posterPath: string }[];
-  level:number;
+  level: number;
 }
 
 export default function MyProfile() {
@@ -84,7 +84,7 @@ export default function MyProfile() {
   }));
 
   const userProfile = {
-    email:userData.email,
+    email: userData.email,
     profileImage: userData.profileUrl,
     nickname: userData.nickname,
     hashtags,
@@ -203,25 +203,25 @@ export default function MyProfile() {
   const handleEditProfile = () => navigate("/mypage/edit");
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
   const handleProfileSave = () => navigate("/mypage/edit");
- // 1️⃣ MyProfile 컴포넌트 안쪽
-const handleUpdateProfile = async () => {
-  try {
-    setLoading(true); // 로딩 스피너 표시 (선택)
-    const res = await analysisProfile();
-    if (res.data.success) {
-      // 재분석이 끝났으면 프로필을 다시 조회
-      await fetchMyProfile();   
-      alert("프로필이 갱신되었습니다.");
-    } else {
-      alert("프로필 갱신 실패");
+  // 1️⃣ MyProfile 컴포넌트 안쪽
+  const handleUpdateProfile = async () => {
+    try {
+      setLoading(true); // 로딩 스피너 표시 (선택)
+      const res = await analysisProfile();
+      if (res.data.success) {
+        // 재분석이 끝났으면 프로필을 다시 조회
+        await fetchMyProfile();
+        alert("프로필이 갱신되었습니다.");
+      } else {
+        alert("프로필 갱신 실패");
+      }
+    } catch (e) {
+      console.error("프로필 갱신 에러", e);
+      alert("프로필 갱신 중 오류가 발생했습니다.");
+    } finally {
+      setLoading(false);
     }
-  } catch (e) {
-    console.error("프로필 갱신 에러", e);
-    alert("프로필 갱신 중 오류가 발생했습니다.");
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
     <div className="bg-white w-full items-center px-4">
@@ -267,7 +267,7 @@ const handleUpdateProfile = async () => {
           getGenreLabels={getGenreLabels}
           ratingCount={ratingCount}
         />
-        
+
         <div className="my-12">
           <Button
             onClick={handleProfileSave}
@@ -275,14 +275,15 @@ const handleUpdateProfile = async () => {
             variant="primary"
           />
         </div>
-        <div>
-          <h3 className="text-lg font-bold my-4">{userData.nickname}님이 좋아하는 영화</h3>
-          <RowMovieSection
-            title={`${userData.nickname}님이 좋아하는 영화`}
-            movies={favoriteMovies}
-            onMovieClick={handleMovieClick}
-          />
-        </div>
+        {favoriteMovies.length > 0 && (
+          <div>
+            <RowMovieSection
+              title={`${userData.nickname}님이 좋아하는 영화`}
+              movies={favoriteMovies}
+              onMovieClick={handleMovieClick}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

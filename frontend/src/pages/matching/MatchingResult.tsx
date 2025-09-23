@@ -31,7 +31,10 @@ export default function MatchingResult() {
   const [partner, setPartner] = useState<UserProfile | null>(null);
   const [recommendations, setRecommendations] = useState<any[]>([]);
   const [togetherLiked, setTogetherLiked] = useState<any[]>([]);
-  const [metrics, setMetrics] = useState<{ distance: number; comment: string } | null>(null);
+  const [metrics, setMetrics] = useState<{
+    distance: number;
+    comment: string;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const didFetch = useRef(false);
@@ -43,7 +46,10 @@ export default function MatchingResult() {
       score: Math.round((score ?? 0) * 10),
     }));
 
-  const toUserProfile = (user: any, personalityComment?: string): UserProfile => ({
+  const toUserProfile = (
+    user: any,
+    personalityComment?: string
+  ): UserProfile => ({
     nickname: user?.nickname ?? "",
     email: user?.email ?? "",
     profileImage: user?.profileUrl ?? "/default.png",
@@ -99,11 +105,13 @@ export default function MatchingResult() {
         try {
           const fallbackUser =
             stateInputs?.user ??
-            JSON.parse(sessionStorage.getItem("chemistry:last") || "{}")?.inputs?.user ??
+            JSON.parse(sessionStorage.getItem("chemistry:last") || "{}")?.inputs
+              ?.user ??
             "";
           const fallbackInfo =
             stateInputs?.info ??
-            JSON.parse(sessionStorage.getItem("chemistry:last") || "{}")?.inputs?.info ??
+            JSON.parse(sessionStorage.getItem("chemistry:last") || "{}")?.inputs
+              ?.info ??
             "";
 
           if (!fallbackUser) {
@@ -143,23 +151,28 @@ export default function MatchingResult() {
 
   // ✅ Best/Worst 각각 1개만 + 모두 0이면 '-'
   // 두 사람(me + partner) 합산 점수로 선택
-  const pickBestWorstCombined = (meData: GenreData[] = [], partnerData: GenreData[] = []) => {
+  const pickBestWorstCombined = (
+    meData: GenreData[] = [],
+    partnerData: GenreData[] = []
+  ) => {
     // 장르 목록: me → partner 순서로 유니온(순서 안정성)
-    const order = Array.from(new Set([
-      ...meData.map(g => g.genre),
-      ...partnerData.map(g => g.genre),
-    ]));
+    const order = Array.from(
+      new Set([
+        ...meData.map((g) => g.genre),
+        ...partnerData.map((g) => g.genre),
+      ])
+    );
 
-    if (order.length === 0) return { best: ['-'], worst: ['-'] };
+    if (order.length === 0) return { best: ["-"], worst: ["-"] };
 
-    const meMap = new Map(meData.map(d => [d.genre, d.score ?? 0]));
-    const ptMap = new Map(partnerData.map(d => [d.genre, d.score ?? 0]));
+    const meMap = new Map(meData.map((d) => [d.genre, d.score ?? 0]));
+    const ptMap = new Map(partnerData.map((d) => [d.genre, d.score ?? 0]));
 
     // 합산 점수
-    const sums = order.map(g => (meMap.get(g) ?? 0) + (ptMap.get(g) ?? 0));
+    const sums = order.map((g) => (meMap.get(g) ?? 0) + (ptMap.get(g) ?? 0));
 
     // 모두 0이면 '-'
-    if (sums.every(s => s === 0)) return { best: ['-'], worst: ['-'] };
+    if (sums.every((s) => s === 0)) return { best: ["-"], worst: ["-"] };
 
     const max = Math.max(...sums);
     const min = Math.min(...sums);
@@ -171,14 +184,18 @@ export default function MatchingResult() {
     return { best, worst };
   };
 
-  const { best: bestGenres, worst: worstGenres } =
-  pickBestWorstCombined(me.genreData, partner.genreData);
-
+  const { best: bestGenres, worst: worstGenres } = pickBestWorstCombined(
+    me.genreData,
+    partner.genreData
+  );
 
   // ===== 레이더 차트 Helper들 =====
   // 장르 순서(두 유저의 합집합)
   const GENRES = Array.from(
-    new Set<string>([...me.genreData.map(g => g.genre), ...partner.genreData.map(g => g.genre)])
+    new Set<string>([
+      ...me.genreData.map((g) => g.genre),
+      ...partner.genreData.map((g) => g.genre),
+    ])
   );
   const SIZE = 200;
   const CENTER = SIZE / 2;
@@ -194,7 +211,7 @@ export default function MatchingResult() {
   // ✅ 실제 path 계산
   const createSpiderChartPath = (data: GenreData[]) => {
     const n = GENRES.length || 1;
-    const map = new Map(data.map(d => [d.genre, d.score])); // 0~100
+    const map = new Map(data.map((d) => [d.genre, d.score])); // 0~100
     const pts = GENRES.map((g, i) => {
       const score01 = (map.get(g) ?? 0) / 100;
       const angle = ((Math.PI * 2) / n) * i - Math.PI / 2; // 위쪽 시작
@@ -215,7 +232,13 @@ export default function MatchingResult() {
         return pointAt(angle, r);
       });
       lines.push(
-        <path key={`ring-${idx}`} d={`M${pts.join(" L ")} Z`} fill="none" stroke="#e5e7eb" strokeWidth="1" />
+        <path
+          key={`ring-${idx}`}
+          d={`M${pts.join(" L ")} Z`}
+          fill="none"
+          stroke="#e5e7eb"
+          strokeWidth="1"
+        />
       );
     });
 
@@ -224,7 +247,15 @@ export default function MatchingResult() {
       const angle = ((Math.PI * 2) / n) * i - Math.PI / 2;
       const [x, y] = pointAt(angle, 1).split(",").map(Number);
       lines.push(
-        <line key={`axis-${i}`} x1={CENTER} y1={CENTER} x2={x} y2={y} stroke="#e5e7eb" strokeWidth="1" />
+        <line
+          key={`axis-${i}`}
+          x1={CENTER}
+          y1={CENTER}
+          x2={x}
+          y2={y}
+          stroke="#e5e7eb"
+          strokeWidth="1"
+        />
       );
     });
 
@@ -239,7 +270,14 @@ export default function MatchingResult() {
       const x = CENTER + (RADIUS + 12) * Math.cos(angle);
       const y = CENTER + (RADIUS + 12) * Math.sin(angle);
       return (
-        <text key={g} x={x} y={y} fontSize="10" textAnchor="middle" dominantBaseline="central">
+        <text
+          key={g}
+          x={x}
+          y={y}
+          fontSize="10"
+          textAnchor="middle"
+          dominantBaseline="central"
+        >
           {g}
         </text>
       );
@@ -270,10 +308,10 @@ export default function MatchingResult() {
           currentUserEmail="me@example.com"
           currentUserProfile={me}
           friendProfile={partner}
-          distanceM={distanceM}             
+          distanceM={distanceM}
         />
 
-         <div className="w-full mt-8 mb-8">
+        <div className="w-full mt-8 mb-8">
           <Button
             onClick={() => alert("궁합 결과 저장하기 기능 구현 예정!")}
             text="궁합 결과 저장하기"
@@ -283,7 +321,9 @@ export default function MatchingResult() {
 
         {/* 추천 영화 */}
         <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">함께 볼 추천 영화</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-6">
+            함께 볼 추천 영화
+          </h2>
 
           <RowMovieSection
             title="추천 영화"
@@ -295,15 +335,19 @@ export default function MatchingResult() {
             onMovieClick={handleMovieClick}
           />
 
-          <RowMovieSection
-            title="둘 다 재밌게 본 영화"
-            movies={togetherLiked.map((m) => ({
-              id: String(m.movieId),
-              title: m.title,
-              posterUrl: m.posterPath,
-            }))}
-            onMovieClick={handleMovieClick}
-          />
+          {togetherLiked.length > 0 && (
+            <div>
+              <RowMovieSection
+                title="둘 다 재밌게 본 영화"
+                movies={togetherLiked.map((m) => ({
+                  id: String(m.movieId),
+                  title: m.title,
+                  posterUrl: m.posterPath,
+                }))}
+                onMovieClick={handleMovieClick}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>
