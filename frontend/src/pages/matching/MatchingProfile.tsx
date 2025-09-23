@@ -15,6 +15,7 @@ interface UserProfile {
   profileImage: string;
   hashtags: string[];
   personalityComment: string;
+  level:number;
 }
 
 
@@ -32,6 +33,7 @@ export default function MatchingProfile() {
 
   // 추가 데이터
   const [ratingDistribution, setRatingDistribution] = useState<any[]>([]);
+  const [ratingCount, setRatingCount] = useState(0);
   const [genreData, setGenreData] = useState<{ genre: string; score: number }[]>(
     []
   );
@@ -58,6 +60,7 @@ export default function MatchingProfile() {
             profileImage: otherUser.profileUrl || "",
             hashtags: otherUser.hashtags || [],
             personalityComment: otherUser.oneLiner || "",
+            level:otherUser.level||0,
           };
           setUserProfile(user);
 
@@ -72,6 +75,10 @@ export default function MatchingProfile() {
                   : 0,
             }));
             setRatingDistribution(distribution);
+          }
+
+          if (otherUser.ratings) {
+            setRatingCount(ratingCount);
           }
 
           // 📊 userGenre → genreData 변환 (0~10 점수 → % 변환)
@@ -232,11 +239,12 @@ export default function MatchingProfile() {
           userProfile={userProfile}
           ratingDistribution={ratingDistribution}
           genreData={genreData}
-          bestGenres={genreData.filter((g) => g.score >= 80).map((g) => g.genre)}
-          worstGenres={genreData.filter((g) => g.score <= 50).map((g) => g.genre)}
+          // bestGenres={genreData.filter((g) => g.score >= 80).map((g) => g.genre)}
+          // worstGenres={genreData.filter((g) => g.score <= 50).map((g) => g.genre)}
           createSpiderChartPath={createSpiderChartPath}
           createGridLines={createGridLines}
           getGenreLabels={getGenreLabels}
+          ratingCount={ratingCount}
         />
 
         {/* 궁합 보기 버튼 */}
