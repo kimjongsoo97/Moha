@@ -48,7 +48,7 @@ export default function FriendSimpleProfile({ user, className = "" }: FriendSimp
       {/* 이미지 + 닉네임/이메일 */}
       <div className="flex items-center mb-5">
         <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0">
-          <img src={user.profileUrl ? user.profileUrl : "/assets/profile-default.png"} alt="프로필" className="w-full h-full object-cover object-top" />
+          <img src={user.profileUrl ? user.profileUrl : "/assets/common/profile-default.png"} alt="프로필" className="w-full h-full object-cover object-top" />
         </div>
 
         <div className="flex-1 ml-6">
