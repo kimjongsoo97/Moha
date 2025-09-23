@@ -41,7 +41,7 @@ app:
       base-url: "https://image.tmdb.org/t/p/"
       default-size: "original"
       fallback:
-        poster: "/static/images/poster-default.jpg"
+        poster: "/src/assets/common/movie_poster_placeholder.svg"
         backdrop: "/static/images/backdrop-default.jpg"
 
 level:
