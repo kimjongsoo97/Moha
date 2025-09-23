@@ -3,7 +3,8 @@
 import RowMovieCard from './RowMovieCard';
 
 interface Movie {
-  id: string;
+  id?: string;
+  movieId?: string | number;
   title: string;
   posterUrl: string;
 }
@@ -46,10 +47,18 @@ export default function RowMovieList({ movies, onMovieClick, className = '', hid
     <div className={`flex space-x-3 ${className}`}>
       {movies.map((movie, index) => (
         <RowMovieCard
-          key={movie.id ?? index} // id가 없으면 index로 fallback
+          key={movie.id || movie.movieId || index} // id 또는 movieId가 없으면 index로 fallback
           title={movie.title ?? "제목 없음"} // title이 없으면 기본값
           url={movie.posterUrl ?? "/default-poster.png"} // posterUrl 없으면 대체 이미지
-          onClick={() => movie.id && onMovieClick(movie.id)}
+          onClick={() => {
+            const id = movie.id || String(movie.movieId);
+            console.log('Movie clicked:', movie, 'ID:', id);
+            if (id) {
+              onMovieClick(id);
+            } else {
+              console.warn('Movie ID is missing:', movie);
+            }
+          }}
           rank={index + 1}
           hideRank={hideRank}
         />

@@ -24,8 +24,8 @@ export default function ProgressBar({
           </span>
         </div>
       )}
-       <div className={`w-full bg-gray-200 rounded-full ${heightClass}`}>
-        <div 
+      <div className={`w-full bg-gray-200 rounded-full ${heightClass}`}>
+        <div
           className={`bg-custom-red rounded-full transition-all duration-300 ${heightClass}`}
           style={{ width: `${progress}%` }}
         />

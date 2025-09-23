@@ -21,8 +21,8 @@ export default function PreferenceTestPreview() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-md mx-auto px-6 py-20">
+    <div className="w-full">
+      <div className="w-full mx-auto px-6 py-20">
         <div className="text-center">
           <PreferenceIntro />
           <Button

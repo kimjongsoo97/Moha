@@ -4,6 +4,8 @@ interface ResultButtonSectionProps {
   onDetailedRecommendation: () => void;
   onShareResult: () => void;
   onRetakeTest: () => void;
+  onSaveResult?: () => void;
+  showSaveButton?: boolean;
   className?: string;
 }
 
@@ -34,10 +36,12 @@ export default function ResultButtonSection({
   onDetailedRecommendation, 
   onShareResult, 
   onRetakeTest,
+  onSaveResult,
+  showSaveButton = false,
   className = '' 
 }: ResultButtonSectionProps) {
   return (
-    <div className={`space-y-3 px-4 ${className}`}>
+    <div className={`space-y-4 px-4 ${className}`}>
       <Button 
         onClick={onDetailedRecommendation} 
         text="더 자세한 영화 추천받기" 
@@ -54,6 +58,13 @@ export default function ResultButtonSection({
         variant='ghost'
         className='border border-custom-darkgray'
       />
+      {showSaveButton && onSaveResult && (
+        <Button
+          onClick={onSaveResult}
+          text="취향 저장하기"
+          variant="primary"
+        />
+      )}
     </div>
   );
 }
