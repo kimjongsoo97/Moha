@@ -14,6 +14,7 @@ import type { MoviePersonalityType } from '../../types/movie/MoviePersonalityTyp
 import {
   type OnboardingStatus,
   postOnboardingResult,
+  putOnboardingResult,
 } from '@/apis/testApi';
 
 export default function PreferenceTestResultPage() {
@@ -111,8 +112,8 @@ export default function PreferenceTestResultPage() {
       navigate('/login');
       return;
     }
-    if (status !== 'CREATE') {
-      alert('이미 온보딩을 완료한 사용자입니다.');
+    if (status !== 'CREATE' && status !== 'UPDATE') {
+      alert('잘못된 접근입니다.');
       return;
     }
 
@@ -124,8 +125,13 @@ export default function PreferenceTestResultPage() {
     };
 
     try {
-      await postOnboardingResult(payload);
-      alert('온보딩 결과 저장 완료');
+      if (status === 'CREATE') {
+        await postOnboardingResult(payload);
+        alert('온보딩 결과 저장 완료');
+      } else if (status === 'UPDATE') {
+        await putOnboardingResult(payload);
+        alert('프로필 저장을 완료했습니다');
+      }
       navigate('/');
     } catch (err: any) {
       const statusCode = err?.response?.status;
@@ -167,18 +173,9 @@ export default function PreferenceTestResultPage() {
           onDetailedRecommendation={handleGoToRecommend} 
           onShareResult={handleShareResult}
           onRetakeTest={handleRetakeTest}
+          onSaveResult={handleSaveResult}
+          showSaveButton={status !== 'GUEST'}
         />
-
-        {/* 저장 테스트용 버튼: 게스트는 안 보이게 */}
-        {status !== 'GUEST' && (
-          <div className="mt-6 text-center px-4">
-            <Button
-              onClick={handleSaveResult}
-              text="취향 저장하기"
-              variant="primary"
-            />
-          </div>
-        )}
       </div>
 
       <TestShareModal isOpen={showModal} onClose={() => setShowModal(false)} />

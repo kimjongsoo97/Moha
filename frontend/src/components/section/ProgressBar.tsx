@@ -24,15 +24,7 @@ export default function ProgressBar({
           </span>
         </div>
       )}
-       <div className={`w-full bg-gray-200 rounded-full ${heightClass}`}>
-      {showCounter && (
-        <div className="flex justify-end items-center mb-2">
-          <span className="text-sm text-gray-600">
-            {current + 1} / {total}
-          </span>
-        </div>
-      )}
-      <div className="w-full bg-gray-200 rounded-full h-2">
+      <div className={`w-full bg-gray-200 rounded-full ${heightClass}`}>
         <div
           className={`bg-custom-red rounded-full transition-all duration-300 ${heightClass}`}
           style={{ width: `${progress}%` }}
