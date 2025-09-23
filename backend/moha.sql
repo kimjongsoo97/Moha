@@ -44,7 +44,7 @@ CREATE TABLE movies.movies
     status           VARCHAR(20) DEFAULT 'pending',
     attempt_count    INT DEFAULT 0,
     last_attempted_at TIMESTAMPTZ,
-    movie_vector vector(128),
+    movie_vector vector(256),
     genre_cache TEXT[]
 );
 

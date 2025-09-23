@@ -71,7 +71,7 @@ public class UserService {
         try {
             userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
-            log.error("DB 입력 에러: " + e.getMessage());
+//            log.error("DB 입력 에러: " + e.getMessage());
             throw new IllegalArgumentException("회원가입에 실패했습니다.");
         }
 
@@ -158,7 +158,7 @@ public class UserService {
         if(Boolean.FALSE.equals(user.getIsActive())) return;
 
         userRepository.delete(user);
-        log.info("유저 탈퇴 완료: {}", userId);
+//        log.info("유저 탈퇴 완료: {}", userId);
     }
 
 
@@ -284,13 +284,13 @@ public class UserService {
                                            String provider,
                                            String providerUid,
                                            OauthSignUpDTO req) {
-        log.info("▶️ OAuth 회원가입 요청: email={}, provider={}, providerUid={}", email, provider, providerUid);
+//        log.info("▶️ OAuth 회원가입 요청: email={}, provider={}, providerUid={}", email, provider, providerUid);
 
         if (req != null) {
-            log.info("▶️ OnboardingType={}, profileUrl={}, oneLiner={}, hashtags={}",
-                    req.getOnboardingType(), req.getProfileUrl(), req.getOneLiner(), req.getHashtag());
+//            log.info("▶️ OnboardingType={}, profileUrl={}, oneLiner={}, hashtags={}",
+//                    req.getOnboardingType(), req.getProfileUrl(), req.getOneLiner(), req.getHashtag());
         } else {
-            log.info("▶️ Onboarding 정보 없음 (req=null)");
+//            log.info("▶️ Onboarding 정보 없음 (req=null)");
         }
 
         String uniqueNickname = generateUniqueNickname();
@@ -319,7 +319,7 @@ public class UserService {
 
         userProfileRepository.save(profile);
 
-        log.info("✅ UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
+//        log.info("✅ UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
 
         return savedUser;
     }
@@ -327,7 +327,7 @@ public class UserService {
     // OAuth용 유저생성 (기본 프로필)
     @Transactional
     public User createOauthUser(String email, String provider, String providerUid) {
-        log.info("▶️ OAuth 회원가입 요청 (기본 프로필): email={}, provider={}, providerUid={}", email, provider, providerUid);
+//        log.info("▶️ OAuth 회원가입 요청 (기본 프로필): email={}, provider={}, providerUid={}", email, provider, providerUid);
 
         String uniqueNickname = generateUniqueNickname();
 
@@ -354,7 +354,7 @@ public class UserService {
 
         userProfileRepository.save(profile);
 
-        log.info("✅ 기본 UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
+//        log.info("✅ 기본 UserProfile 저장 완료: userId={}, profileId={}", savedUser.getUserId(), profile.getUser().getUserId());
 
         return savedUser;
     }
@@ -368,7 +368,7 @@ public class UserService {
         try {
             return OAuthProviderType.valueOf(provider.toUpperCase());
         } catch (IllegalArgumentException e) {
-            log.warn("알 수 없는 OAuth provider: {}, LOCAL로 설정", provider);
+//            log.warn("알 수 없는 OAuth provider: {}, LOCAL로 설정", provider);
             return OAuthProviderType.LOCAL;
         }
     }

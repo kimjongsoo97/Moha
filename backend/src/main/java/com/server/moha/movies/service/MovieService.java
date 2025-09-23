@@ -267,12 +267,12 @@ public class MovieService {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
         // 검색어 유효성 검사
         if (!isValidSearchTerm(searchTerm)) {
-            log.warn("Invalid search term: {}", searchTerm);
+//            log.warn("Invalid search term: {}", searchTerm);
             throw new CustomException(ErrorCode.SEARCH_KEYWORD_TOO_SHORT);
         }
 
         String cleanedSearchTerm = preprocessSearchTerm(searchTerm);
-        log.info("Searching movies with term: '{}' -> '{}'", searchTerm, cleanedSearchTerm);
+//        log.info("Searching movies with term: '{}' -> '{}'", searchTerm, cleanedSearchTerm);
 
         try {
             Page<Object[]> results = movieRepository.searchMoviesWithGenresNative(cleanedSearchTerm, pageable);

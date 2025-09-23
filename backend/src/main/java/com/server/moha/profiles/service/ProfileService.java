@@ -163,7 +163,7 @@ public class ProfileService {
 
             GenreTrait trait = mapKoreanLabelToTrait(label);
             if (trait == null) {
-                log.warn("매핑되지 않은 장르 라벨: {}", label);
+//                log.warn("매핑되지 않은 장르 라벨: {}", label);
                 continue;
             }
 
