@@ -4,7 +4,6 @@ from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional
 from app.core.config import IMG_PREFIX
 
-
 class PosterPathMixin(BaseModel):
     """
     영화 포스터 이미지 경로 유효성 검사 스키마
