@@ -8,7 +8,8 @@ export interface MoviePersonalityType {
   characteristics: string[];
   imagePath: string;
   recommendedMovies: {
-    id: string;
+    id?: string;
+    movieId?: string | number;
     title: string;
     posterUrl: string;
   }[];

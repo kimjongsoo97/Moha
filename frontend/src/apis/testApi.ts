@@ -18,6 +18,12 @@ export interface OnboardingPostBody {
   oneLiner?: string;         // 선택
 }
 
+// 결과 수정(PUT 전용) 바디
+export interface OnboardingUpdateBody {
+  type: string;              // 필수
+  profileUrl: string;        // 필수
+}
+
 // CREATE일 때만 호출
 export async function postOnboardingResult(data: OnboardingPostBody) {
   return api.post(`${BASE_URL}/result/me`, data, {
@@ -25,4 +31,9 @@ export async function postOnboardingResult(data: OnboardingPostBody) {
     // 필요하면 아래 주석 해제해서 직접 넣어도 됨
     // headers: { Authorization: `Bearer ${token}` }
   });
+}
+
+// UPDATE일 때만 호출
+export async function putOnboardingResult(data: OnboardingUpdateBody) {
+  return api.put(`${BASE_URL}/result/me`, data);
 }

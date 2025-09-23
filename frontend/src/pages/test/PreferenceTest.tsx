@@ -49,21 +49,31 @@ export default function PreferenceTestPage() {
   // Quiz Page
   if (currentStep === 'quiz') {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="max-w-md mx-auto px-6 py-8">
+      <div className="w-full">
+        <div className="w-full mx-auto px-6 py-8">
 
-          <div className="relative mb-16">
-            {/* 뒤로가기 버튼 */}
-            <div className="absolute -top-3 -left-2 z-10">
-              <BackButton onClick={handleGoBack} position="inline" showText={true} className="bg-transparent -mx-3"/>
+          <div className="w-full mb-6">
+            {/* 상단 헤더: 왼쪽 이전질문으로 / 오른쪽 진행 개수 */}
+            <div className="w-full flex items-center justify-between mb-4 pt-4 -mx-2">
+              <BackButton 
+                onClick={handleGoBack} 
+                position="inline" 
+                showText={true}
+                text={currentQuestion === 0 ? "뒤로가기" : "이전질문으로"}
+                responsive
+                className="bg-transparent -ml-1"
+              />
+              <div className="flex items-center justify-center min-h-[clamp(46px,9.6vw,62px)] px-[clamp(16px,4vw,28px)] -mr-1">
+                <span className="text-gray-600 text-[clamp(18px,4vw,26px)] font-medium leading-none">{currentQuestion + 1} / {TEST_QUESTIONS.length}</span>
+              </div>
             </div>
 
-            {/* 질문 개수 표시 */}
-            <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} />
+            {/* 진행 바 (상단 카운터는 숨김) */}
+            <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} showNumbers={false} />
           </div>
 
           {/* Question */}
-          <div className="mb-8">
+          <div className="w-full mb-8">
             <QuestionSection 
               question={TEST_QUESTIONS[currentQuestion].question}
               questionIndex={currentQuestion}

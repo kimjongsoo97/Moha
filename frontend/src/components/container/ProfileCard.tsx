@@ -1,5 +1,6 @@
 import React from "react";
 import ProgressBar from "../section/ProgressBar";
+import defaultProfile from "@/assets/profile-default.png"
 
 interface ProfileCardProps {
   userProfile: {
@@ -63,12 +64,11 @@ export default function ProfileCard({
           {/* 프로필 이미지 */}
           <div className="w-20 h-20 bg-gray-200 rounded-full overflow-hidden flex-shrink-0">
             <img
-              src={userProfile.profileImage}
+              src={userProfile.profileImage || defaultProfile}
               alt="프로필"
               className="w-full h-full object-cover object-top"
             />
           </div>
-
           {/* 닉네임 & 레벨 */}
           <div className="ml-6 w-full">
             <p className="text-custom-red font-bold text-sm">
@@ -80,7 +80,7 @@ export default function ProfileCard({
             </h2>
             <div className=" mt-6">
               <ProgressBar
-                current={ratingCount - (level * level + 2 * level - 2)}
+                current={ratingCount - (level * level + 4 * level) - 1}
                 total={level * 2 + 5}
                 showNumbers={false}
                 heightClass="h-3"

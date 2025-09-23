@@ -14,6 +14,7 @@ import type { MoviePersonalityType } from '../../types/movie/MoviePersonalityTyp
 import {
   type OnboardingStatus,
   postOnboardingResult,
+  putOnboardingResult,
 } from '@/apis/testApi';
 
 export default function PreferenceTestResultPage() {
@@ -24,7 +25,6 @@ export default function PreferenceTestResultPage() {
   // 전달받은 값
   const answers = (location.state?.answers as string[]) || [];
   const status = (location.state?.status as OnboardingStatus) || undefined;
-  const profileUrlFromStore = location.state?.profileUrl as string | undefined;
 
   // 결과 계산
   const result: MoviePersonalityType = useMemo(() => {
@@ -36,18 +36,18 @@ export default function PreferenceTestResultPage() {
     answers.forEach((answer, index) => {
       const isA = answer === 'A';
       switch (index) {
-        case 0: isA ? (scores.artist += 2) : (scores.blockbuster += 2); break;
-        case 1: isA ? (scores.romantic += 2) : (scores.action += 2); break;
-        case 2: isA ? (scores.detective += 2) : (scores.romantic += 2); break;
-        case 3: isA ? (scores.romantic += 2) : (scores.fantasy += 2); break;
-        case 4: isA ? (scores.detective += 2) : (scores.comedy += 2); break;
-        case 5: isA ? (scores.romantic += 2) : (scores.action += 2); break;
-        case 6: isA ? (scores.artist += 2) : (scores.comedy += 2); break;
-        case 7: isA ? (scores.detective += 2) : (scores.comedy += 2); break;
-        case 8: isA ? (scores.artist += 2) : (scores.comedy += 2); break;
-        case 9: isA ? (scores.detective += 2) : (scores.comedy += 2); break;
-        case 10: isA ? (scores.artist += 2) : (scores.comedy += 2); break;
-        case 11: isA ? (scores.detective += 2) : (scores.blockbuster += 2); break;
+        case 0:  isA ? (scores.artist += 2)      : (scores.blockbuster += 2); break;
+        case 1:  isA ? (scores.romantic += 2)    : (scores.action += 2); break;
+        case 2:  isA ? (scores.artist += 2)      : (scores.detective += 2); break;
+        case 3:  isA ? (scores.romantic += 2)    : (scores.fantasy += 2); break;
+        case 4:  isA ? (scores.detective += 2)   : (scores.twist += 2); break;
+        case 5:  isA ? (scores.romantic += 2)    : (scores.action += 2); break;
+        case 6:  isA ? (scores.artist += 2)      : (scores.comedy += 2); break;
+        case 7:  isA ? (scores.twist += 2)       : (scores.comedy += 2); break;
+        case 8:  isA ? (scores.detective += 2)   : (scores.comedy += 2); break;
+        case 9:  isA ? (scores.artist += 2)      : (scores.comedy += 2); break;
+        case 10: isA ? (scores.fantasy += 2)     : (scores.blockbuster += 2); break;
+        case 11: isA ? (scores.detective += 2)   : (scores.blockbuster += 2); break;
         default: break;
       }
     });
@@ -63,10 +63,13 @@ export default function PreferenceTestResultPage() {
     );
   }, [answers]);
 
-  const recommendedMovies = result.recommendedMovies;
+  const recommendedMovies = result.recommendedMovies.map(movie => ({
+    ...movie,
+    id: String(movie.id || movie.movieId || '')
+  }));
 
   const defaultOneLiner = useMemo(() => {
-    return result?.title ? `${result.title} 타입이에요.` : '나만의 영화 취향을 찾았어요.';
+    return result?.name ? `${result.name} 타입이에요.` : '나만의 영화 취향을 찾았어요.';
   }, [result]);
 
   const defaultHashtags: string[] = useMemo(() => {
@@ -81,10 +84,8 @@ export default function PreferenceTestResultPage() {
     return null;
   }
 
-  // 저장 로직
-  const handleSaveResult = async () => {
-    const data=status;
-    console.log(data)
+  // ✅ "더 자세한 추천 받기" 로직: 로그인 상태면 /recommend로 이동
+  const handleGoToRecommend = () => {
     if (!status) {
       alert('잘못된 접근입니다.');
       navigate('/login');
@@ -95,21 +96,42 @@ export default function PreferenceTestResultPage() {
       navigate('/login');
       return;
     }
-    if (status !== 'CREATE') {
-      alert('이미 온보딩을 완료한 사용자입니다.');
+    // 로그인한 경우 → 추천 페이지로 이동
+    navigate('/recommend');
+  };
+
+  // "취향 저장하기" 로직
+  const handleSaveResult = async () => {
+    if (!status) {
+      alert('잘못된 접근입니다.');
+      navigate('/login');
+      return;
+    }
+    if (status === 'GUEST') {
+      alert('로그인이 필요합니다.');
+      navigate('/login');
+      return;
+    }
+    if (status !== 'CREATE' && status !== 'UPDATE') {
+      alert('잘못된 접근입니다.');
       return;
     }
 
     const payload = {
       type: (result as any)?.code || (result?.id?.toUpperCase?.() ?? 'A1'),
-      profileUrl: profileUrlFromStore || '/assets/profile-default.png',
+      profileUrl: result.imagePath || '/assets/profile-default.png',
       hashtag: defaultHashtags,
       oneLiner: defaultOneLiner,
     };
 
     try {
-      await postOnboardingResult(payload);
-      alert('온보딩 결과 저장 완료');
+      if (status === 'CREATE') {
+        await postOnboardingResult(payload);
+        alert('온보딩 결과 저장 완료');
+      } else if (status === 'UPDATE') {
+        await putOnboardingResult(payload);
+        alert('프로필 저장을 완료했습니다');
+      }
       navigate('/');
     } catch (err: any) {
       const statusCode = err?.response?.status;
@@ -133,8 +155,8 @@ export default function PreferenceTestResultPage() {
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-4xl mx-auto px-4 py-6">
+    <div className="w-full min-h-screen bg-white">
+      <div className="w-full mx-auto px-4 py-6">
         <MyPreferenceResult result={result} />
 
         <RowMovieSection
@@ -148,19 +170,12 @@ export default function PreferenceTestResultPage() {
         <PreferenceChemySection result={result} />
 
         <ResultButtonSection
-          onDetailedRecommendation={handleSaveResult}
+          onDetailedRecommendation={handleGoToRecommend} 
           onShareResult={handleShareResult}
           onRetakeTest={handleRetakeTest}
+          onSaveResult={handleSaveResult}
+          showSaveButton={status !== 'GUEST'}
         />
-
-        {/* 저장 테스트용 버튼 */}
-        <div className="mt-6 text-center px-4">
-          <Button
-            onClick={handleSaveResult}
-            text="취향 저장하기"
-            variant='primary'
-          />
-        </div>
       </div>
 
       <TestShareModal isOpen={showModal} onClose={() => setShowModal(false)} />

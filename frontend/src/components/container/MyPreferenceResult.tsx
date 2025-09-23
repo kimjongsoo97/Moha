@@ -44,7 +44,7 @@ export default function MyPreferenceResult({
       <img
         src={result.imagePath}
         alt={result.name}
-        className="w-full h-full object-cover object-top mb-6"
+        className="w-full max-w-[500px] mx-auto h-full object-cover object-top mb-6"
       />
 
       <p className="bg-gray-200 rounded-xl mb-6 text-gray-700 leading-relaxed p-3 px-16">

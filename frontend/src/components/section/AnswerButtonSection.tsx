@@ -42,7 +42,7 @@ export default function AnswerButtonSection({
   className = '' 
 }: AnswerButtonSectionProps) {
   return (
-    <div className={`space-y-4 mb-8 ${className}`}>
+    <div className={`w-full space-y-4 mb-8 ${className}`}>
       <AnswerButton 
         text={optionA}
         onClick={onAnswerA}

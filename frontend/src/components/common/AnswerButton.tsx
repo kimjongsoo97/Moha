@@ -30,7 +30,7 @@ export default function AnswerButton({ text, onClick, className = '' }: AnswerBu
   return (
     <button
       onClick={onClick}
-      className={`w-full max-w-lg h-12 text-mg rounded-lg mx-auto bg-gray-50 text-gray-700 border-2 border-gray-200 hover:bg-red-100 hover:border-red-600 hover:text-red-500 px-6 transition-colors cursor-pointer flex items-center justify-center ${className}`}
+      className={`w-full h-[clamp(44px,6vw,60px)] rounded-lg mx-auto bg-gray-50 text-gray-700 border-2 border-gray-200 hover:bg-red-100 hover:border-red-600 hover:text-red-500 px-[clamp(12px,2.5vw,24px)] text-[clamp(14px,2.2vw,18px)] transition-colors cursor-pointer flex items-center justify-center ${className}`}
     >
       {text}
     </button>
