@@ -77,18 +77,17 @@ public class MovieController {
      * GET /api/movies/search?q=avengers&page=0
      */
     @GetMapping("/search")
-    public ApiResponseDTO<Page<SearchResultDTO>> searchMovies(
+    public ApiResponseDTO<Page<?>> searchMovies(
             @RequestParam("keyword") String searchTerm,
-            @RequestParam(defaultValue = "0") int page) {
+            @RequestParam(defaultValue = "0") int page,
+            @AuthenticationPrincipal AuthPrincipal me) {
 
-//        log.info("Movie search request - term: '{}', page: {}", searchTerm, page);
+        Long userId = (me != null) ? me.getUserId() : null;
 
-        Page<SearchResultDTO> results = movieService.searchMovies(searchTerm, page);
-
-//        log.info("Search completed - term: '{}', found: {} movies",
-//                searchTerm, results.getTotalElements());
+        Page<?> results = (userId != null)
+                ? movieService.searchMoviesForUser(userId, searchTerm, page)   // Page<SearchResultForUserDTO>
+                : movieService.searchMovies(searchTerm, page);                 // Page<SearchResultDTO>
 
         return ApiResponseDTO.success(results);
     }
-
 }

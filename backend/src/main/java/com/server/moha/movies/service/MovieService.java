@@ -381,6 +381,105 @@ public class MovieService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public Page<SearchResultForUserDTO> searchMoviesForUser(Long userId, String searchTerm, int page) {
+        Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
+
+        if (!isValidSearchTerm(searchTerm)) {
+            throw new CustomException(ErrorCode.SEARCH_KEYWORD_TOO_SHORT);
+        }
+
+        String cleanedSearchTerm = preprocessSearchTerm(searchTerm);
+
+        Page<Object[]> results = movieRepository.searchMoviesWithGenresNative(cleanedSearchTerm, pageable);
+        if (results.isEmpty()) {
+            return new PageImpl<>(Collections.emptyList(), pageable, 0);
+        }
+
+        // 1) 검색된 movieIds 추출
+        List<Long> movieIds = results.getContent().stream()
+                .map(row -> ((Number) row[0]).longValue())
+                .toList();
+
+        // 2) 유저 평점
+        Map<Long, Double> ratingMap = userRatingRepository.findByUserIdAndMovieIds(userId, movieIds).stream()
+                .collect(Collectors.toMap(
+                        r -> r.getUserRatingId().getMovieId(),
+                        r -> r.getRating() / 2.0 // 10점제 → 5점제 변환
+                ));
+
+        // 3) 유저 위시리스트
+        Set<Long> wishlistedIds = wishlistRepository.findMovieIdsByUserIdAndMovieIds(userId, movieIds);
+
+        // 4) DTO 매핑
+        List<SearchResultForUserDTO> searchResults = results.getContent().stream()
+                .map(row -> mapToSearchResultForUserDTO(row, ratingMap, wishlistedIds))
+                .toList();
+
+        return new PageImpl<>(searchResults, pageable, results.getTotalElements());
+    }
+
+    private SearchResultForUserDTO mapToSearchResultForUserDTO(
+            Object[] row,
+            Map<Long, Double> ratingMap,
+            Set<Long> wishlistedIds
+    ) {
+        try {
+            // release_date 처리 (row[4])
+            LocalDate releaseDate = null;
+            if (row[4] != null) {
+                if (row[4] instanceof java.sql.Date sqlDate) {
+                    releaseDate = sqlDate.toLocalDate();
+                } else if (row[4] instanceof LocalDate ld) {
+                    releaseDate = ld;
+                }
+            }
+
+            // origin_country (row[5] → Postgres text[])
+            String[] countries = new String[0];
+            if (row[5] != null) {
+                if (row[5] instanceof java.sql.Array sqlArray) {
+                    countries = (String[]) sqlArray.getArray();
+                } else if (row[5] instanceof String[]) {
+                    countries = (String[]) row[5];
+                } else if (row[5] instanceof String s) {
+                    countries = new String[]{s};
+                }
+            }
+
+            // genres (row[7] → Postgres text[])
+            String[] genres = new String[0];
+            if (row[7] != null) {
+                if (row[7] instanceof java.sql.Array sqlArray) {
+                    genres = (String[]) sqlArray.getArray();
+                } else if (row[7] instanceof String[]) {
+                    genres = (String[]) row[7];
+                } else if (row[7] instanceof String s) {
+                    genres = new String[]{s};
+                }
+            }
+
+            Long movieId = ((Number) row[0]).longValue();
+
+            return new SearchResultForUserDTO(
+                    movieId,
+                    (String) row[1],
+                    (String) row[2],
+                    (Boolean) row[3],
+                    releaseDate,
+                    countries,
+                    imageUrlService.poster((String) row[6]),
+                    genres,
+                    ratingMap.getOrDefault(movieId, null),    // myRating
+                    wishlistedIds.contains(movieId)           // wishlisted
+            );
+        } catch (Exception e) {
+            throw new CustomException(ErrorCode.DATA_MAPPING_ERROR);
+        }
+    }
+
+
+
 }
 
 

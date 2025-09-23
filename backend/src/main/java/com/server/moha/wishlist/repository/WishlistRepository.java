@@ -67,4 +67,14 @@ public interface WishlistRepository extends JpaRepository<Wishlist, WishlistId> 
             @Param("limitPlusOne") int limitPlusOne
     );
 
+    @Query("""
+        SELECT w.id.movieId
+        FROM Wishlist w
+        WHERE w.id.userId = :userId
+          AND w.id.movieId IN :movieIds
+    """)
+        Set<Long> findMovieIdsByUserIdAndMovieIds(@Param("userId") Long userId,
+                                                  @Param("movieIds") List<Long> movieIds);
+
+
 }
