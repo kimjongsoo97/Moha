@@ -89,7 +89,7 @@ export default function Search() {
         setInitialFetched(true);
       }
     };
-  }, [searchQuery, loading, totalPages, mergeMovies]);
+  }, [searchQuery, loading, totalPages, mergeMovies, fetchPageRef.current]);
 
   // 검색 쿼리 변경 시: 디바운스 후 첫 페이지부터 다시 로드
   useEffect(() => {
