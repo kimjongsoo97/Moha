@@ -48,7 +48,7 @@ class MovieRepository:
         rows = result.fetchall()
         return [
             MovieSimple(
-                movie_id=str(row.movie_id),
+                movie_id=row.movie_id,
                 movie_title=row.title,
                 poster_path=row.poster_path,
                 wishlisted=row.wishlisted,
@@ -93,7 +93,7 @@ class MovieRepository:
         rows = result.fetchall()
         return [
             MovieSimple(
-                movie_id=str(row.movie_id),
+                movie_id=row.movie_id,
                 movie_title=row.title,
                 poster_path=row.poster_path,
                 wishlisted=row.wishlisted,
