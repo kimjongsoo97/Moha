@@ -69,7 +69,7 @@ export default function PreferenceTestPage() {
             </div>
 
             {/* 진행 바 (상단 카운터는 숨김) */}
-            <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} showCounter={false} />
+            <ProgressBar current={currentQuestion} total={TEST_QUESTIONS.length} showNumbers={false} />
           </div>
 
           {/* Question */}

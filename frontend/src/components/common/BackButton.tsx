@@ -50,8 +50,8 @@ export default function BackButton({
     }
   };
 
-  const baseClasses = "w-10 h-10  rounded-full flex items-center justify-center cursor-pointer z-50 transition-colors";
-  const positionClasses = position === 'fixed' ? 'fixed top-4 left-4' : 'flex items-center justify-center text-gray-500 hover:text-gray-700 text-sm';
+  const baseClasses = showText ? "w-10 h-10 rounded-full flex items-center justify-center cursor-pointer z-[100] transition-colors bg-white/10 hover:bg-white/20" : "w-12 h-12 rounded-full flex items-center justify-center cursor-pointer z-[100] transition-colors bg-white/10 hover:bg-white/20";
+  const positionClasses = position === 'fixed' ? 'fixed top-4 left-4' : (showText ? 'flex items-center justify-center text-gray-500 hover:text-gray-700 text-sm relative z-[100]' : 'inline-flex items-center justify-center text-gray-500 hover:text-gray-700 text-sm min-w-[48px] min-h-[48px] relative z-[100] bg-white/10 hover:bg-white/20 rounded-full');
   
   // responsive가 활성화되면 기본 스타일을 덮어쓰지 않도록 조건부 적용
   const textClasses = showText && !responsive ? 'px-3 py-2 rounded-lg bg-gray-50 ' : (showText ? 'rounded-lg bg-gray-50 ' : '');
@@ -61,12 +61,12 @@ export default function BackButton({
   const responsiveContainerClasses = (() => {
     if (!responsive) return '';
     if (position === 'fixed') {
-      return 'w-[clamp(40px,8vw,64px)] h-[clamp(40px,8vw,64px)]';
+      return showText ? 'w-[clamp(40px,8vw,64px)] h-[clamp(40px,8vw,64px)]' : 'w-[clamp(48px,10vw,72px)] h-[clamp(48px,10vw,72px)]';
     }
     // inline 모드
     return showText
       ? 'px-[clamp(16px,4vw,28px)] py-[clamp(10px,2.8vw,18px)] text-[clamp(18px,4vw,26px)]'
-      : 'w-[clamp(36px,7vw,52px)] h-[clamp(36px,7vw,52px)]';
+      : 'w-[clamp(44px,9vw,60px)] h-[clamp(44px,9vw,60px)]';
   })();
 
   const responsiveIconClasses = responsive
@@ -76,11 +76,12 @@ export default function BackButton({
   return (
     <button
       onClick={handleBack}
-      className={`${position === 'fixed' ? baseClasses : positionClasses} ${textClasses} ${className} ${responsiveContainerClasses}`}
+      className={`${position === 'fixed' ? baseClasses : positionClasses} ${textClasses} ${className} ${responsiveContainerClasses} min-w-0`}
       aria-label="이전질문으로"
+      style={{ touchAction: 'manipulation' }}
     >
-      <i className={`ri-arrow-left-s-line ${iconClasses} ${responsiveIconClasses}`}></i>
-      {showText && <span>{text}</span>}
+      <i className={`ri-arrow-left-s-line ${iconClasses} ${responsiveIconClasses} pointer-events-none`}></i>
+      {showText && <span className="pointer-events-none">{text}</span>}
     </button>
   );
 }
