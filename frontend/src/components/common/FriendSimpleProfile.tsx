@@ -1,6 +1,6 @@
 // frontend/src/components/common/FriendSimpleProfile.tsx
 import Button from "../common/Button";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 
 interface UserProfile {
   nickname: string;
@@ -36,11 +36,7 @@ interface FriendSimpleProfileProps {
  * @returns {JSX.Element} 친구 간단 프로필 컴포넌트
  */
 
-
-export default function FriendSimpleProfile({
-  user,
-  className = "",
-}: FriendSimpleProfileProps) {
+export default function FriendSimpleProfile({ user, className = "" }: FriendSimpleProfileProps) {
   const navigate = useNavigate();
 
   const handleButtonClick = () => {
@@ -48,23 +44,15 @@ export default function FriendSimpleProfile({
   };
 
   return (
-    <div
-      className={`bg-white border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow ${className}`}
-    >
+    <div className={`bg-white border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow ${className}`}>
       {/* 이미지 + 닉네임/이메일 */}
       <div className="flex items-center mb-5">
         <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0">
-          <img
-            src={user.profileUrl}
-            alt="프로필"
-            className="w-full h-full object-cover object-top"
-          />
+          <img src={user.profileUrl ? user.profileUrl : "/assets/profile-default.png"} alt="프로필" className="w-full h-full object-cover object-top" />
         </div>
 
         <div className="flex-1 ml-6">
-          <h3 className="text-xl font-semibold text-gray-900">
-            {user.nickname}
-          </h3>
+          <h3 className="text-xl font-semibold text-gray-900">{user.nickname}</h3>
           <p className="text-sm text-gray-500 mt-2">{user.email}</p>
         </div>
       </div>
@@ -72,21 +60,14 @@ export default function FriendSimpleProfile({
       {/* 해시태그 */}
       <div className="flex flex-wrap gap-3 mb-6">
         {user.hashtags.map((tag, index) => (
-          <span
-            key={index}
-            className="text-custom-red text-sm bg-red-100 px-3 py-1.5 rounded-full"
-          >
+          <span key={index} className="text-custom-red text-sm bg-red-100 px-3 py-1.5 rounded-full">
             {tag}
           </span>
         ))}
       </div>
 
       {/* 버튼 */}
-      <Button
-        onClick={handleButtonClick}
-        text="프로필 확인하기"
-        className="w-full bg-red-500 text-white hover:bg-red-600 py-3 text-base"
-      />
+      <Button onClick={handleButtonClick} text="프로필 확인하기" className="w-full bg-red-500 text-white hover:bg-red-600 py-3 text-base" />
     </div>
   );
 }
