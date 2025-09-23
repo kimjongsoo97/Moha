@@ -11,11 +11,10 @@ public class CookieUtil {
     public ResponseCookie createAccessTokenCookie(String token, int maxAgeSec) {
         ResponseCookie cookie = ResponseCookie.from(AT_COOKIE, token)
                         .httpOnly(true)
-                        .secure(false)
+                        .secure(true)
                         .sameSite("None")
                         .path("/")
                         .maxAge(maxAgeSec)
-                        .partitioned(true)
                         .build();
         return cookie;
     }
@@ -24,11 +23,10 @@ public class CookieUtil {
     public ResponseCookie createOAuthAccessTokenCookie(String token, long maxAgeSec) {
         ResponseCookie cookie = ResponseCookie.from(AT_COOKIE, token)
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .sameSite("None") // Oauth는 None
                 .path("/")
                 .maxAge(maxAgeSec)
-                .partitioned(true)
                 .build();
         return cookie;
     }
