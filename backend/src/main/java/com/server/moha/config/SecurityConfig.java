@@ -49,6 +49,7 @@ public class SecurityConfig {
                             "/v1/auth/signup",
                             "/v1/auth/login",
                             "/v1/auth/nickname",
+                            "/v1/auth/email",
                             "/v1/oauth/**",
                             "/v1/onboarding",
                             "/actuator/health",
