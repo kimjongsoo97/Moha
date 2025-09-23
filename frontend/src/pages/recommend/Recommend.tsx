@@ -42,7 +42,7 @@ export default function Recommend() {
         state: { inputs: payload.inputs, result: payload.result },
       });
     } catch (err) {
-      console.error("추천 처리 중 에러:", err);
+      // console.error("추천 처리 중 에러:", err);
       alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
     } finally {
       setLoading(false);

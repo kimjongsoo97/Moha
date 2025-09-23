@@ -88,7 +88,7 @@ export default function Search() {
           setHasNext(false);
         }
       } catch (e) {
-        console.error(e);
+        // console.error(e);
       } finally {
         setLoading(false);
         setInitialFetched(true);
@@ -212,7 +212,7 @@ export default function Search() {
       }
       setMovies((prev) => prev.map((m) => (String(m.movieId ?? m.tmdbMovieId) === key ? { ...m, wishlisted: !nowWish } : m)));
     } catch (e) {
-      console.error("위시리스트 토글 실패:", e);
+      // console.error("위시리스트 토글 실패:", e);
     }
   };
 

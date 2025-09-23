@@ -50,7 +50,7 @@ export default function HomeTopBar() {
     try {
       await requestLogout(); // 1) 서버 로그아웃 호출
     } catch (e) {
-      console.error("logout failed:", e); // 실패해도
+      // console.error("logout failed:", e); // 실패해도
     } finally {
       clearStore(); // 2) 전역 상태 초기화: isLogin=false, user=null
       setLoggingOut(false);

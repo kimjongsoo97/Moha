@@ -167,8 +167,8 @@ export default function PreferenceTestResultPage() {
         alert("사용자를 찾을 수 없습니다.");
         return;
       }
-      alert(msg || "저장 중 오류가 발생했습니다.");
-      console.error(err);
+      alert(msg || '저장 중 오류가 발생했습니다.');
+      // console.error(err);
     }
   };
 

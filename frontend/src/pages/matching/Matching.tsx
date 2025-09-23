@@ -53,7 +53,7 @@ export default function CompatibilityPage() {
 
     try {
       const response = await getEmail(email);
-      console.log(response)
+      // console.log(response)
 
       if (response.data) {
         // 백엔드 응답을 UserProfile 형식으로 매핑
@@ -68,7 +68,7 @@ export default function CompatibilityPage() {
         setNotFound(true);
       }
     } catch (error) {
-      console.error("검색 오류:", error);
+      // console.error("검색 오류:", error);
       setNotFound(true);
     } finally {
       setIsSearching(false);
