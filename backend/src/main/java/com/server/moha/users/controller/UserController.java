@@ -68,11 +68,11 @@ public class UserController {
     }
 
     @GetMapping("/nickname")
-    public ResponseEntity<ApiResponseDTO<NicknameAvailabilityResponse>> checkNickname(
+    public ResponseEntity<ApiResponseDTO<AvailabilityResponse>> checkNickname(
             @RequestParam("value") String value,
             @AuthenticationPrincipal(expression = "userId") Long userId) {
         boolean available = userService.isNicknameAvailable(value,userId);
-        return ResponseEntity.ok(ApiResponseDTO.success(new NicknameAvailabilityResponse(available)));
+        return ResponseEntity.ok(ApiResponseDTO.success(new AvailabilityResponse(available)));
     }
 
 

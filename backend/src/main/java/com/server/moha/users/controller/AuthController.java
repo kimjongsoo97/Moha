@@ -85,10 +85,17 @@ public class AuthController {
     }
 
     @GetMapping("/nickname")
-    public ResponseEntity<ApiResponseDTO<NicknameAvailabilityResponse>> checkNickname(
+    public ResponseEntity<ApiResponseDTO<AvailabilityResponse>> checkNickname(
             @RequestParam("value") String value) {
         boolean available = userService.isNicknameAvailable(value,null);
-        return ResponseEntity.ok(ApiResponseDTO.success(new NicknameAvailabilityResponse(available)));
+        return ResponseEntity.ok(ApiResponseDTO.success(new AvailabilityResponse(available)));
+    }
+
+    @GetMapping("/email")
+    public ResponseEntity<ApiResponseDTO<AvailabilityResponse>> checkEmail(
+            @RequestParam("value") String value) {
+        boolean available = authService.isEmailAvailable(value);
+        return ResponseEntity.ok(ApiResponseDTO.success(new AvailabilityResponse(available)));
     }
 
 }

@@ -42,4 +42,14 @@ public class AuthService {
 
         return new SigninResultDTO(userInfo, token, (int) jwtUtil.getAccessValiditySeconds());
     }
+
+    public boolean isEmailAvailable(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String normalized = email.trim();
+
+        boolean exists = userRepository.existsByEmailAndIsActiveTrue(normalized);
+        return !exists;
+    }
 }
