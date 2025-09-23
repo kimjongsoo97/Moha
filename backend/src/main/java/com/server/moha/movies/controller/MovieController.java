@@ -24,15 +24,15 @@ public class MovieController {
 
     //전체 리스트(레이팅용)
     @GetMapping
-    public ApiResponseDTO<Page<MovieListDTO>> getAllMovies(
+    public ApiResponseDTO<Page<?>> getAllMovies(
             @RequestParam(defaultValue = "0") int page,
             @AuthenticationPrincipal AuthPrincipal me) {
 
         Long userId = (me != null) ? me.getUserId() : null;
 
-        Page<MovieListDTO> moviePage = (userId != null)
-                ? movieService.getAllMoviesForUser(userId, page)
-                : movieService.getAllMovies(page);
+        Page<?> moviePage = (userId != null)
+                ? movieService.getRandomMoviesForUser(userId, page)   // Page<MovieListForUserDTO>
+                : movieService.getAllMovies(page);                    // Page<MovieListDTO>
 
         return ApiResponseDTO.success(moviePage);
     }

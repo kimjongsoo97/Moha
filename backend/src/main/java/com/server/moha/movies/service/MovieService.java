@@ -39,39 +39,21 @@ public class MovieService {
     private final WishlistRepository wishlistRepository;
     //한번에 몇개씩 보내줄 지는 추후 변경 가능 우선은 20개
     private static final int FIXED_PAGE_SIZE = 20;
+    //검색 키워드 최소 단위
     private static final int MIN_SEARCH_LENGTH = 2;
 
-    //랜덤하게 뿌려주는 리스트 (랜덤하게 뿌려줌)
-    //비로그인 기준
+    // 랜덤하게 뿌려주는 리스트 (비로그인 기준)
     @Transactional(readOnly = true)
     public Page<MovieListDTO> getAllMovies(int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
-//        System.out.println(("로그인 안한 유저 기준 진입 완료"));
-        // 1단계: 랜덤 영화 ID만 가져오기
-        Page<Long> randomMovieIds = movieRepository.findRandomMovieIds(pageable);
-
-        if (randomMovieIds.isEmpty()) {
-            return Page.empty();
-        }
-
-        // 2단계: 해당 ID들의 영화+장르 정보 가져오기
-        List<Movie> movies = movieRepository.findMoviesWithGenresByIds(randomMovieIds.getContent());
-
-        // ID 순서 유지 (랜덤 순서 보존)
-        Map<Long, Movie> movieMap = movies.stream()
-                .collect(Collectors.toMap(Movie::getMovieId, Function.identity()));
-
-        List<Movie> orderedMovies = randomMovieIds.getContent().stream()
-                .map(movieMap::get)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-
+        // 랜덤 영화 목록을 바로 가져옴
+        Page<Movie> movies = movieRepository.findRandomMovies(pageable);
         // DTO 변환
-        List<MovieListDTO> movieDTOs = orderedMovies.stream()
+        List<MovieListDTO> movieDTOs = movies.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
-
-        return new PageImpl<>(movieDTOs, pageable, randomMovieIds.getTotalElements());
+        // Page<MovieListDTO> 로 반환
+        return new PageImpl<>(movieDTOs, pageable, movies.getTotalElements());
     }
 
     // DTO 변환 - 리스트
@@ -83,49 +65,39 @@ public class MovieService {
         dto.setPosterPath(imageUrlService.poster(movie.getPosterPath()));
         dto.setReleaseDate(movie.getReleaseDate());
         dto.setCountries(movie.getCountries());
-
-        String[] genres = movie.getGenres() != null
-                ? movie.getGenres().stream()
-                .map(Genre::getGenreName)
-                .toArray(String[]::new)
-                : new String[0];
-        dto.setGenres(genres);
-
+        dto.setGenres(movie.getGenreCache() != null ? movie.getGenreCache() : new String[0]);
         return dto;
     }
 
 
 
-    //로그인 기준 리스트
     @Transactional(readOnly = true)
-    public Page<MovieListDTO> getAllMoviesForUser(Long userId, int page) {
+    public Page<MovieListForUserDTO> getRandomMoviesForUser(Long userId, int page) {
         Pageable pageable = PageRequest.of(page, FIXED_PAGE_SIZE);
 
-        // 1단계: 유저가 평가하지 않은 랜덤 영화 ID만 가져오기
-        Page<Long> randomMovieIds = movieRepository.findRandomUnratedMovieIds(userId, pageable);
-//        System.out.println("로그인 한 유저 기준 출력");
-        if (randomMovieIds.isEmpty()) {
-            return Page.empty();
-        }
+        // 유저가 평가하지 않은 랜덤 영화들
+        Page<Movie> movies = movieRepository.findRandomUnratedMoviesForUser(userId, pageable);
 
-        // 2단계: 해당 ID들의 영화+장르 정보 가져오기
-        List<Movie> movies = movieRepository.findMoviesWithGenresByIds(randomMovieIds.getContent());
+        // 유저 위시리스트 영화 ID들
+        Set<Long> wishlistedMovieIds = wishlistRepository.findMovieIdsByUserId(userId);
 
-        // ID 순서 유지 (랜덤 순서 보존)
-        Map<Long, Movie> movieMap = movies.stream()
-                .collect(Collectors.toMap(Movie::getMovieId, Function.identity()));
+        // DTO 변환
+        List<MovieListForUserDTO> movieDTOs = movies.stream()
+                .map(movie -> new MovieListForUserDTO(
+                        movie.getMovieId(),
+                        movie.getTitle(),
+                        movie.getOriginalTitle(),
+                        movie.getAdult(),
+                        movie.getReleaseDate(),
+                        movie.getCountries(),
+                        movie.getPosterPath(),
+                        movie.getGenreCache(),
+                        null, // myRating은 로그인 랜덤 조회에서는 항상 null
+                        wishlistedMovieIds.contains(movie.getMovieId()) // 위시리스트 포함 여부
+                ))
+                .toList();
 
-        List<Movie> orderedMovies = randomMovieIds.getContent().stream()
-                .map(movieMap::get)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-
-        // DTO 변환 (비로그인 버전과 동일)
-        List<MovieListDTO> movieDTOs = orderedMovies.stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-
-        return new PageImpl<>(movieDTOs, pageable, randomMovieIds.getTotalElements());
+        return new PageImpl<>(movieDTOs, pageable, movies.getTotalElements());
     }
 
 
@@ -164,7 +136,7 @@ public class MovieService {
             // 유사 영화 조회 실패시 빈 리스트로 설정
             dto.setSimilarMovies(new ArrayList<>());
             // 로그 기록
-            log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
+//            log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
         }
 
         return dto;
@@ -235,7 +207,7 @@ public class MovieService {
                     dto.setSimilarMovies(similarMovies);
         } catch (Exception e) {
             dto.setSimilarMovies(new ArrayList<>());
-            log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
+//            log.warn("Failed to fetch similar movies for movieId: {}", movieId, e);
         }
 
         return dto;
@@ -306,16 +278,16 @@ public class MovieService {
             Page<Object[]> results = movieRepository.searchMoviesWithGenresNative(cleanedSearchTerm, pageable);
             // 검색 결과가 없는 경우
             if (results.isEmpty()) {
-                log.info("No movies found for search term: '{}'", cleanedSearchTerm);
+//                log.info("No movies found for search term: '{}'", cleanedSearchTerm);
                 return new PageImpl<>(Collections.emptyList(), pageable, 0); // ✅ 빈 페이지 반환
             }
             List<SearchResultDTO> searchResults = convertToSearchResultDTO(results.getContent());
 
-            log.info("Found {} movies for search term: '{}'", results.getTotalElements(), cleanedSearchTerm);
+//            log.info("Found {} movies for search term: '{}'", results.getTotalElements(), cleanedSearchTerm);
             return new PageImpl<>(searchResults, pageable, results.getTotalElements());
 
         } catch (Exception e) {
-            log.error("Error searching movies with term: {}", cleanedSearchTerm, e);
+//            log.error("Error searching movies with term: {}", cleanedSearchTerm, e);
             throw new CustomException(ErrorCode.SEARCH_ERROR); // 일반적인 검색 에러용 코드
         }
     }
@@ -404,7 +376,7 @@ public class MovieService {
                     genres
             );
         } catch (Exception e) {
-            log.error("Error mapping search result row: {}", Arrays.toString(row), e);
+//            log.error("Error mapping search result row: {}", Arrays.toString(row), e);
             throw new CustomException(ErrorCode.DATA_MAPPING_ERROR);
         }
     }

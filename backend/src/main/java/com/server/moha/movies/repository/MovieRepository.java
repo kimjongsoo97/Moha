@@ -26,20 +26,50 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
     @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId IN :movieIds")
     List<Movie> findMoviesWithGenresByIds(@Param("movieIds") List<Long> movieIds);
 
-    //로그인 시에는 ID를 FETCH 해올시, 해당 USERID 가 RATING 한 이력이 없는지 확인 후, 없는 경우에만 랜덤으로 리스트를 가져옴
-    // 1단계: 유저가 평가하지 않은 랜덤 영화 ID
-    @Query("""
-            SELECT m.movieId
-            FROM Movie m
-            WHERE m.overview IS NOT NULL
-              AND m.movieId NOT IN (
-                SELECT r.userRatingId.movieId
-                FROM UserRating r
-                WHERE r.userRatingId.userId = :userId
-              )
-            ORDER BY RANDOM()
-        """)
-    Page<Long> findRandomUnratedMovieIds(@Param("userId") Long userId, Pageable pageable);
+        // PostgreSQL 네이티브 랜덤 조회 (로그인 전용: 평가하지 않은 영화만)
+        @Query(value = """
+        SELECT m.*
+        FROM movies.movies m
+        WHERE m.overview IS NOT NULL
+          AND NOT EXISTS (
+            SELECT 1
+            FROM app.user_rating ur
+            WHERE ur.user_id = :userId
+              AND ur.movie_id = m.movie_id
+          )
+        ORDER BY RANDOM()
+        """,
+                countQuery = """
+        SELECT COUNT(*)
+        FROM movies.movies m
+        WHERE m.overview IS NOT NULL
+          AND NOT EXISTS (
+            SELECT 1
+            FROM app.user_rating ur
+            WHERE ur.user_id = :userId
+              AND ur.movie_id = m.movie_id
+          )
+        """,
+                nativeQuery = true)
+        Page<Movie> findRandomUnratedMoviesForUser(@Param("userId") Long userId, Pageable pageable);
+
+
+    // PostgreSQL 네이티브 랜덤 조회 (genre_cache 사용)
+    @Query(value = """
+        SELECT m.*
+        FROM movies.movies m
+        WHERE m.overview IS NOT NULL
+        ORDER BY RANDOM()
+        """,
+            countQuery = """
+        SELECT COUNT(*)
+        FROM movies.movies m
+        WHERE m.overview IS NOT NULL
+        """,
+            nativeQuery = true)
+    Page<Movie> findRandomMovies(Pageable pageable);
+
+
 
 
 

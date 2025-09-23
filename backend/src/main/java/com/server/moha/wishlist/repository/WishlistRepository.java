@@ -8,12 +8,17 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Set;
 
 public interface WishlistRepository extends JpaRepository<Wishlist, WishlistId> {
 
     boolean existsById(WishlistId id);
 
     long deleteById_UserIdAndId_movieId(Long userId, Long movieId);
+    
+    //d아이디 별로
+    @Query("SELECT w.id.movieId FROM Wishlist w WHERE w.id.userId = :userId")
+    Set<Long> findMovieIdsByUserId(@Param("userId") Long userId);
 
 
     @Query(value = """
