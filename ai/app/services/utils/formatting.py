@@ -11,7 +11,7 @@ def format_user_ratings_embedding(comment: str, ratings_data: List[UserRating]) 
     """
     
     combined_text = COMBINED_TEXT_TEMPLATE.format(comment=comment)
-    for i in range(2):
+    for i in range(min(2, len(ratings_data))):
         user_rating_template = USER_RATING_TEMPLATE.format(movie_id=ratings_data[i].movie_id,
                                                            title=ratings_data[i].title,
                                                            original_title=ratings_data[i].original_title,
