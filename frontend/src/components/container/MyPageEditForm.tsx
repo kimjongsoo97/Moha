@@ -22,6 +22,7 @@ export default function MyPageEditForm() {
       try {
         const res = await getProfile();
         const data = res.data.data;
+        console.log("해시태그", JSON.stringify(hashtags));
 
         setEmail(data.email);
         setHashtags(data.hashtags || {});

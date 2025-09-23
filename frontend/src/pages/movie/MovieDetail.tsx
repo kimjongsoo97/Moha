@@ -39,6 +39,7 @@ export default function MovieDetail() {
           // API가 userRating을 준다고 가정
           setCurrentRating(res.data.data.userRating || 0); 
           setIsFavorite(res.data.data.wishlisted || false);
+          console.log('영화 정보', res.data.data);
         }
       } catch (e) {
         // console.error("영화 상세 불러오기 실패:", e);

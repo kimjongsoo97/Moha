@@ -53,6 +53,7 @@ export default function CompatibilityPage() {
 
     try {
       const response = await getEmail(email);
+      console.log(response)
 
       if (response.data) {
         // 백엔드 응답을 UserProfile 형식으로 매핑

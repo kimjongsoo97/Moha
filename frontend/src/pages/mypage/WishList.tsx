@@ -62,7 +62,7 @@ export default function Wishlist() {
       setWlNextCursor(meta.nextCursor ?? null);
       setWlHasNext(Boolean(meta.hasNext));
     } catch (e) {
-      // console.error("위시리스트 불러오기 실패:", e);
+      console.error("위시리스트 불러오기 실패:", e);
     } finally {
       paging ? setLoadingMore(false) : setLoading(false);
     }
@@ -92,7 +92,7 @@ export default function Wishlist() {
       setRtNextCursor(meta.nextCursor ?? null);
       setRtHasNext(Boolean(meta.hasNext));
     } catch (e) {
-      // console.error("평가 영화 불러오기 실패:", e);
+      console.error("평가 영화 불러오기 실패:", e);
     } finally {
       paging ? setLoadingMore(false) : setLoading(false);
     }
@@ -142,7 +142,7 @@ export default function Wishlist() {
         }
       }
     } catch (e) {
-      // console.error("위시 토글 실패:", e);
+      console.error("위시 토글 실패:", e);
       alert("위시리스트 처리에 실패했습니다.");
     }
   };
@@ -190,14 +190,14 @@ export default function Wishlist() {
         }
       }
     } catch (e) {
-      // console.error("별점 저장 실패:", e);
+      console.error("별점 저장 실패:", e);
       alert("평가 저장에 실패했습니다.");
     }
   };
 
   const handleMovieClick = (movieId: string) => {
     navigate(`/movie/${movieId}`);
-    // console.log(movieId);
+    console.log(movieId);
   };
 
   const displayed = activeTab === "wishlist" ? movies : ratingMovies;
