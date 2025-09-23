@@ -52,8 +52,11 @@ export default function RowMovieList({ movies, onMovieClick, className = '', hid
           url={movie.posterUrl ?? "/default-poster.png"} // posterUrl 없으면 대체 이미지
           onClick={() => {
             const id = movie.id || String(movie.movieId);
+            console.log('Movie clicked:', movie, 'ID:', id);
             if (id) {
               onMovieClick(id);
+            } else {
+              console.warn('Movie ID is missing:', movie);
             }
           }}
           rank={index + 1}

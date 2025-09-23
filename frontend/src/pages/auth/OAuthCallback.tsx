@@ -36,6 +36,7 @@ export default function GoogleOAuthCallback() {
       // 중복 실행 방지
       const processedCode = sessionStorage.getItem("processedOAuthCode");
       if (processedCode === code) {
+        console.log("이미 처리된 OAuth 코드입니다.");
         navigate("/");
         return;
       }
@@ -45,6 +46,7 @@ export default function GoogleOAuthCallback() {
       sessionStorage.setItem("processedOAuthCode", code);
 
       try {
+        console.log("구글 로그인 콜백 처리 시작, 코드:", code);
 
         const response = await fetch(
           `${import.meta.env.VITE_API_URL}/v1/oauth/google/login?code=${encodeURIComponent(code)}&redirect=false`,
@@ -61,6 +63,7 @@ export default function GoogleOAuthCallback() {
         }
 
         const api = await response.json();
+        console.log("구글 로그인 성공:", api);
 
         if (!api?.success) {
           throw new Error(api?.message || "OAuth failed");

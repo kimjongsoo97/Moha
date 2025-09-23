@@ -34,10 +34,10 @@ export default function MyProfile() {
       const res = await getMyProfile();
       if (res.data.success) {
         setUserData(res.data.data);
-        // console.log("userData", res.data.data);
+        console.log("userData", res.data.data);
       }
     } catch (e) {
-      // console.log("프로필 로드 실패", e);
+      console.log("프로필 로드 실패", e);
       navigate("/login", { replace: true });
     } finally {
       setLoading(false);
