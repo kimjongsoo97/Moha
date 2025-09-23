@@ -1,10 +1,6 @@
 // frontend/src/components/common/PreferenceChemyCard.tsx
 
-import {
-  COMPATIBILITY_DESCRIPTIONS,
-  PERSONALITY_IMAGES,
-  PERSONALITY_NAMES,
-} from "../../constants/CompatibilityData";
+import { COMPATIBILITY_DESCRIPTIONS, PERSONALITY_IMAGES, PERSONALITY_NAMES } from "../../constants/CompatibilityData";
 
 interface PreferenceChemyCardProps {
   type: "best" | "worst";
@@ -34,48 +30,32 @@ interface PreferenceChemyCardProps {
  * @param {string} resultId - 현재 사용자 유형 ID (현재 미사용)
  * @returns {JSX.Element} 궁합 카드 컴포넌트
  */
-export default function PreferenceChemyCard({
-  type,
-  personalityTypeId,
-  percentage,
-  resultId,
-}: PreferenceChemyCardProps) {
+export default function PreferenceChemyCard({ type, personalityTypeId, percentage, resultId }: PreferenceChemyCardProps) {
   const isBest = type === "best";
   const bgColor = isBest ? "bg-green-50" : "bg-red-50";
   const iconBgColor = isBest ? "bg-green-100" : "bg-red-100";
-  const textColor = isBest ? "text-custom-red" : "text-custom-black";
+  const textColor = isBest ? "text-custom-red" : "text-grayscale-40";
   const percentageColor = isBest ? "text-green-600" : "text-red-600";
   const descriptionColor = isBest ? "text-green-700" : "text-red-700";
   const titleText = isBest ? "BEST" : "WORST";
 
-  const personalityName =
-    PERSONALITY_NAMES[personalityTypeId as keyof typeof PERSONALITY_NAMES];
-  const imagePath =
-    PERSONALITY_IMAGES[personalityTypeId as keyof typeof PERSONALITY_IMAGES];
+  const personalityName = PERSONALITY_NAMES[personalityTypeId as keyof typeof PERSONALITY_NAMES];
+  const imagePath = PERSONALITY_IMAGES[personalityTypeId as keyof typeof PERSONALITY_IMAGES];
   const description = COMPATIBILITY_DESCRIPTIONS[type];
 
   return (
     <div className={`border border-1 border-gray-200 rounded-lg p-4 shadow-sm`}>
       <div className="flex items-center justify-between mb-1">
         <h3 className={`font-bold ${textColor} text-lg`}>{titleText}</h3>
-        <div className={`text-2xl font-bold ${percentageColor}`}>
-          {percentage}%
-        </div>
+        <div className={`text-2xl font-bold ${percentageColor}`}>{percentage}%</div>
       </div>
       <div className="flex items-center mb-3">
-        <img
-          src={imagePath}
-          alt={personalityName}
-          className="w-full h-full object-cover object-top"
-        />
+        <img src={imagePath} alt={personalityName} className="w-full h-full object-cover object-top" />
       </div>
       <div className="flex items-center mb-3">
-
         <div className="flex-1">
-          <h3 className={`font-bold ${textColor} text-lg`}>
-            {personalityName}
-          </h3>
-          <p className='text-custom-darkgray text-sm'>{description}</p>
+          <h3 className={`font-bold ${textColor} text-lg`}>{personalityName}</h3>
+          <p className="text-custom-darkgray text-sm">{description}</p>
         </div>
       </div>
     </div>
