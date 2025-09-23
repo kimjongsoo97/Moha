@@ -38,11 +38,11 @@ export default function MovieDetail() {
           setMovieData(res.data.data);
           // API가 userRating을 준다고 가정
           setCurrentRating(res.data.data.userRating || 0); 
-          setIsFavorite(res.data.data.isWished || false);
+          setIsFavorite(res.data.data.wishlisted || false);
           console.log('영화 정보', res.data.data);
         }
       } catch (e) {
-        console.error("영화 상세 불러오기 실패:", e);
+        // console.error("영화 상세 불러오기 실패:", e);
       } finally {
         
         setLoading(false);
@@ -56,14 +56,14 @@ export default function MovieDetail() {
     try {
       if (isFavorite) {
         await deleteWish(Number(id));
-        console.log("위시리스트 삭제 성공");
+        // console.log("위시리스트 삭제 성공");
       } else {
         await addWish(Number(id));
-        console.log("위시리스트 추가 성공");
+        // console.log("위시리스트 추가 성공");
       }
       setIsFavorite(!isFavorite); 
     } catch (e) {
-      console.error("위시리스트 토글 실패:", e);
+      // console.error("위시리스트 토글 실패:", e);
     }
   };
 
@@ -153,8 +153,8 @@ export default function MovieDetail() {
 
           {/* 개봉년도 / 장르 / 국가 */}
           <p className="text-gray-200 text-sm mb-1">
-            {movieData.releaseDate?.split("-")[0]} · {movieData.genres?.join(", ")} ·{" "}
-            {movieData.countries?.join(", ")}
+           {movieData.releaseDate?.split("-")[0]} · {movieData.genres?.join(", ")} ·{" "}
+  {movieData.countries?.includes("KR") ? "국내" : "해외"}
           </p>
 
           {/* 러닝타임 / 청불 여부 */}
