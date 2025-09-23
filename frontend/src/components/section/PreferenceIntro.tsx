@@ -16,7 +16,7 @@ export default function PreferenceIntro() {
       <img
       src={resultMoha}
       alt="영화취향테스트 시작"
-      className="mx-auto w-[80%] block max-w-lg"
+      className="mx-auto w-full max-w-[400px] block max-w-lg"
       />
     </div>
   );

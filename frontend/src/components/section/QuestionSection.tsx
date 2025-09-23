@@ -87,7 +87,7 @@ export default function QuestionSection({
 
       {/* 캐릭터 & 아이콘 */}
       <div className="relative w-full flex items-center justify-center mb-8">
-        <img className="w-full max-w-4xl h-auto" src={characterImage} alt={question} />
+        <img className="w-full max-w-[500px] max-w-4xl h-auto" src={characterImage} alt={question} />
       </div>
     </div>
   );
