@@ -8,7 +8,7 @@ COMBINED_TEXT_TEMPLATE = """
 다음은 영화에 대한 사용자의 평가 정보입니다.
 
 유저가 원하는 영화는 다음과 같습니다.
-{comment}
+comment : {comment}
 
 각 feature의 의미는 다음과 같습니다.
 
@@ -32,14 +32,14 @@ USER_RATING_TEMPLATE = """
   "title": "{title}",
   "original_title": "{original_title}",
   "director": "{director}",
-  "genre": [{genre_list}],
+  "genre": {genre_list},
   "keywords": [{keyword_list}],
   "adult": "{adult}",
   "runtime": {runtime},
   "release_date": "{release_date}",
   "vote_count": {vote_count},
-  "country_code": [{country_codes}],
-  "country": [{countries}],
+  "country_code": {country_codes},
+  "country": {countries},
 }}
 """
 

@@ -59,7 +59,10 @@ class MovieService:
             # 5. 평점 데이터를 기반으로 영화 벡터를 조회합니다.
             user_preference_vector = np.zeros(256, dtype=np.float64)
             for rating in user_ratings:
-              weight = (rating.rating / 10.0) ** 2
+              if rating.rating < 5:
+                weight = -(((5 - rating.rating) / 10) ** 2)
+              else:
+                weight = ((rating.rating - 5) / 10) ** 2
               user_preference_vector += rating.movie_vector * weight
 
             norm = np.linalg.norm(user_preference_vector)
@@ -67,14 +70,15 @@ class MovieService:
             similar_movies_prepared = await self.movie_repo.search_similar_movies(user_id, user_preference_vector_l2, top_k)
 
             # 6. 결과 정리 및 중복제거
-            result = similar_movies_realtime + similar_movies_prepared
+            result = similar_movies_prepared + similar_movies_realtime
             seen = set()
             unique_result = []
             for m in result:
                 if m.movie_id not in seen:
                     seen.add(m.movie_id)
                     unique_result.append(m)
-            unique_result.sort(key=lambda x: (getattr(x, 'vote_count', 0), str(getattr(x, 'release_date', '') or '')), reverse=True)
+            # TODO : 사용자한테 어떤 기준으로 노출시킬지
+            # unique_result.sort(key=lambda x: (getattr(x, 'vote_count', 0), str(getattr(x, 'release_date', '') or '')), reverse=True)
             result = unique_result[:20]
             
             # 7. 유사한 영화의 상세 정보를 텍스트로 포맷팅합니다.
