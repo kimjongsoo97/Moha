@@ -191,8 +191,8 @@ export default function Search() {
       <PageHeader title="영화 검색" showBackButton={false} />
 
       {/* 검색창 */}
-      <div className="z-40 mt-4 px-5">
-        <div className="w-full mx-auto py-3">
+      <div className="pt-4 px-5">
+        <div className="w-full mx-auto">
           <SearchBar value={searchQuery} onChange={setSearchQuery} onSearch={() => {}} onClear={clearSearch} placeholder="영화 제목을 검색해보세요" />
         </div>
       </div>
