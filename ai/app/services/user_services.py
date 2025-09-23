@@ -63,7 +63,8 @@ class UserService:
             partner_embedding = self.processor.embedding(partner_text)
             
             # 취향 간 거리 계산
-            distance = round(np.dot(user_embedding, partner_embedding) / (np.linalg.norm(user_embedding) * np.linalg.norm(partner_embedding)), 2)
+            similarity = round(np.dot(user_embedding, partner_embedding) / (np.linalg.norm(user_embedding) * np.linalg.norm(partner_embedding)), 2)
+            distance = round((1 - similarity) / 2, 2)
 
             # 3. 함께 볼 추천 영화 (임베딩 + 평점 기반, 6개 이상 2의 배수)
             recommended_movies = await self._get_recommended_movies_together(user_id, partner_user_id, top_k=10)
