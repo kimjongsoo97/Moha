@@ -45,20 +45,20 @@ export default function WishTag({
     try {
       let res;
       if (next) {
-        console.log('add 요청')
+        // console.log('add 요청')
         res = await addWish(movieId);
       } else {
-        console.log('delete요청')
+        // console.log('delete요청')
         res = await deleteWish(movieId);
       }
 
-        console.log("WishTag API 응답:", res.data); 
+        // console.log("WishTag API 응답:", res.data); 
 
       // ### 변경: 요청 성공 시 부모 콜백으로 상태 알림
       onWishCheck?.( next);
     } catch (e) {
       // ### 변경: 실패 시 롤백
-      console.error("찜 상태 변경 실패", e);
+      // console.error("찜 상태 변경 실패", e);
       setNowWished(!next); // 이전 상태로 되돌림
       // 부모에도 실패를 알리고 싶다면 여기서 알릴 수 있음
     } finally {

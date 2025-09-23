@@ -27,7 +27,7 @@ export default function MatchingInputPage() {
           setProfile(data);
         }
       } catch (e) {
-        console.error("프로필 불러오기 실패:", e);
+        // console.error("프로필 불러오기 실패:", e);
       }
     })();
     return () => { cancelled = true; };
@@ -64,14 +64,14 @@ export default function MatchingInputPage() {
       
       const payload = { inputs: { user: userEmail, info }, result, ts: Date.now() };
       sessionStorage.setItem("chemistry:last", JSON.stringify(payload));
-      console.log(payload);
+      // console.log(payload);
 
       navigate("/matching/result", {
         replace: true,
         state: { inputs: payload.inputs, result: payload.result },
       });
     } catch (e) {
-      console.error("궁합 요청 실패:", e);
+      // console.error("궁합 요청 실패:", e);
       alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
     } finally {
       setLoading(false);

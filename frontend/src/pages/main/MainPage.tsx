@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-
+import HomeTopBar from "@/components/layout/HomeTopBar";
 import ServiceDescriptionModal from "../../components/modal/ServiceDescriptionModal";
 import Button from "../../components/common/Button";
 import RowMovieSection from "../../components/section/RowMovieSection";
@@ -53,7 +53,7 @@ export default function Home() {
           );
         }
       } catch (e) {
-        console.error("홈 화면 영화 리스트 불러오기 실패:", e);
+        // console.error("홈 화면 영화 리스트 불러오기 실패:", e);
       }
     }
     fetchData();
@@ -70,7 +70,7 @@ export default function Home() {
         navigate(`/movie/${movieId}`);
       }
     } catch (e) {
-      console.error("영화 상세 불러오기 실패:", e);
+      // console.error("영화 상세 불러오기 실패:", e);
       navigate(`/movie/${movieId}`);
     }
   };
@@ -81,6 +81,8 @@ export default function Home() {
 
   return (
     <div className="w-full bg-white">
+      {/* ★ 메인 전용 상단바 */}
+      <HomeTopBar />
       {/* Hero Section */}
       <div className="px-4 py-4">
         {/* 배경을 카드(wrapper)에 깔고 반응형 비율로 줄어듦 */}
@@ -102,7 +104,7 @@ export default function Home() {
 
           {/* 텍스트: 왼쪽 상단 */}
           <div className="absolute text-white top-[7%] left-[7%] md:top-[8%] md:left-[7%]">
-            {/* 보조 문구: 13px ~ 16px 사이에서 카드 폭에 맞춰 유동 */}
+            {/* 보조 구: 13px ~ 16px 사이에서 카드 폭에 맞춰 유동 */}
             <p className="opacity-90 text-[clamp(13px,2.8vw,16px)]">지금 이순간,</p>
             {/* 타이틀: 20px ~ 34px 사이에서 유동 (모바일에서도 크게 보이도록 하한↑) */}
             <p className="mt-1 font-extrabold leading-tight text-[clamp(20px,7vw,34px)]">

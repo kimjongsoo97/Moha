@@ -68,7 +68,7 @@ export default function MatchingResult() {
       setMetrics(payload.metrics ?? null);
       return true;
     } catch (e) {
-      console.error("응답 파싱 실패:", e);
+      // console.error("응답 파싱 실패:", e);
       return false;
     }
   };
@@ -134,7 +134,7 @@ export default function MatchingResult() {
           setIsLoading(false);
           if (ok) return;
         } catch (err) {
-          console.error("fetchData 오류(최종):", err);
+          // console.error("fetchData 오류(최종):", err);
           setIsLoading(false);
         }
       }

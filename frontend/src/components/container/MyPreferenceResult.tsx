@@ -26,9 +26,7 @@ interface MyPreferenceResultProps {
  * @param {MoviePersonalityType} result - 사용자의 영화 취향 유형 정보
  * @returns {JSX.Element} 취향 검사 결과 카드 컴포넌트
  */
-export default function MyPreferenceResult({
-  result,
-}: MyPreferenceResultProps) {
+export default function MyPreferenceResult({ result }: MyPreferenceResultProps) {
   return (
     <div className="bg-white text-center p-6 mb-8 shadow-sm rounded-xl overflow-hidden">
       {/* 결과 유형 */}
@@ -41,17 +39,9 @@ export default function MyPreferenceResult({
       {/* 유형별 특징 키워드 */}
       <UserFeatureSection items={result.characteristics} />
 
-      <img
-        src={result.imagePath}
-        alt={result.name}
-        className="w-full h-full object-cover object-top mb-6"
-      />
+      <img src={result.imagePath} alt={result.name} className="w-full max-w-[500px] mx-auto h-full object-cover object-top mb-6" />
 
-      <p className="bg-gray-200 rounded-xl mb-6 text-gray-700 leading-relaxed p-3 px-16">
-        {result.description}
-      </p>
-
-      
+      <p className="bg-grayscale-10 rounded-xl mb-6 text-grayscale-40 leading-relaxed p-6 px-16">{result.description}</p>
     </div>
   );
 }
