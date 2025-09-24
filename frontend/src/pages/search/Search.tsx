@@ -138,7 +138,7 @@ export default function Search() {
 
     io.observe(node);
     return () => io.disconnect();
-  }, [isAllSelected, page, hasNext]);
+  }, [isAllSelected, page, hasNext, loading]);
 
   // 장르 필터링 (전체가 아니면 로컬에서만 필터)
   const filteredMovies = useMemo(() => {
