@@ -49,6 +49,7 @@ public class OnboardingService {
                 .orElseGet(() -> UserProfile.builder().user(user).build());
 
 
+
         if (req.getType() != null) profile.setOnboardingType(req.getType());
         if (req.getProfileUrl() != null) profile.setOnboardingProfileUrl(req.getProfileUrl());
         if (req.getOneLiner() != null) profile.setOneLiner(req.getOneLiner());
@@ -59,7 +60,8 @@ public class OnboardingService {
         }
 
         userProfileRepository.save(profile);
-        userProfileRepository.promoteLevelToOneIfZero(user.getUserId());
+        // userProfileRepository.promoteLevelToOneIfZero(user.getUserId());
+        userProfileRepository.promoteToLevel1AndEnableRefreshIfLevelZero(user.getUserId());
     }
 
     private Map<String, Boolean> toTrueMap(List<String> list) {

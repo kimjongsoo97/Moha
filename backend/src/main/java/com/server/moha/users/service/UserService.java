@@ -92,7 +92,7 @@ public class UserService {
         userProfileRepository.save(profile);
 
         if (onboarding) {
-            userProfileRepository.promoteLevelToOneIfZero(user.getUserId());
+            userProfileRepository.promoteToLevel1AndEnableRefreshIfLevelZero(user.getUserId());
         }
 
     }
