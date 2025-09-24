@@ -60,15 +60,17 @@ public class OauthController {
 
             // 1) code 없으면 구글 로그인 페이지로 리다이렉트
             if (code == null || code.isBlank()) {
+                String scope = "email profile";
                 URI authorize = UriComponentsBuilder
-                        .fromHttpUrl("https://accounts.google.com/o/oauth2/v2/auth")
-                        .queryParam("client_id", googleClientId)
-                        .queryParam("redirect_uri", redirectUri)
-                        .queryParam("response_type", "code")
-                        .queryParam("scope", "email profile")
-                        .build(true)
-                        .toUri();
-
+                                .fromHttpUrl("https://accounts.google.com/o/oauth2/v2/auth")
+                                .queryParam("client_id", googleClientId)
+                                .queryParam("redirect_uri", redirectUri)
+                                .queryParam("response_type", "code")
+                                .queryParam("scope", scope)
+                                .encode()  // ✅ 명시적으로 인코딩
+                                .build()
+                                .toUri();
+                log.info("🔍 구글 인증 URL: {}", authorize);
                 return ResponseEntity.status(HttpStatus.FOUND)
                         .location(authorize)
                         .build();
@@ -149,6 +151,7 @@ public class OauthController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponseDTO.fail("구글 로그인 중 오류가 발생했습니다: " + e.getMessage()));
+
         }
     }
 
