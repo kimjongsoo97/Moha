@@ -152,7 +152,7 @@ export default function ProfileCard({
             </div>
 
             {/* ✅ 숫자 레이블: border-b 선 아래 */}
-            <div className="flex justify-between w-full mt-2">
+            {/* <div className="flex justify-between w-full mt-2">
               {ratingDistribution
                 .slice()
                 .sort((a, b) => a.stars - b.stars)
@@ -166,7 +166,7 @@ export default function ProfileCard({
                     {item.stars}
                   </span>
                 ))}
-            </div>
+            </div> */}
           </div>
 
           {/* 평균/총 개수 표시 */}
