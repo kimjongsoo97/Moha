@@ -1,6 +1,6 @@
 import React from "react";
 import ProgressBar from "../section/ProgressBar";
-import defaultProfile from "@/assets/profile-default.png"
+import defaultProfile from "@/assets/profile-default.png";
 
 interface ProfileCardProps {
   userProfile: {
@@ -55,6 +55,13 @@ export default function ProfileCard({
 
   const totalGenreScore = genreData.reduce((acc, cur) => acc + cur.score, 0);
   const level = userProfile.level;
+  const progressCount = Math.max(
+    -1,
+    ratingCount - (level * level + 4 * level) - 1
+  );
+  const profileComment =
+    userProfile.personalityComment ||
+    "취향 검사 또는 영화 평가 후 프로필을 갱신해주세요.";
 
   return (
     <div className="rounded-lg py-6 mb-8">
@@ -80,7 +87,7 @@ export default function ProfileCard({
             </h2>
             <div className=" mt-6">
               <ProgressBar
-                current={ratingCount - (level * level + 4 * level) - 1}
+                current={progressCount}
                 total={level * 2 + 5}
                 showNumbers={false}
                 heightClass="h-3"
@@ -96,14 +103,14 @@ export default function ProfileCard({
               key={index}
               className="text-custom-red text-xs bg-red-100 px-2 py-0.5  rounded-full"
             >
-              {tag}
+              # {tag}
             </span>
           ))}
         </div>
 
         {/* 한줄평 */}
         <p className="text-gray-700 text-sm bg-gray-100 rounded-lg p-3">
-          {userProfile.personalityComment}
+          {profileComment}
         </p>
 
         {/* 구분선 */}
@@ -111,36 +118,55 @@ export default function ProfileCard({
         {/* ⭐ 평점 분포 영역 */}
         <div className="mb-8">
           <h3 className="text-lg font-bold mb-4">평점 분포</h3>
+          {/* 히스토그램 컨테이너 */}
+          <div className="w-full px-4">
+            {/* ▶ 막대 + 경계선 영역 */}
+            <div className="flex items-end h-48 border-b-2 border-custom-lightgray justify-between w-full">
+              {ratingDistribution
+                .slice()
+                .sort((a, b) => a.stars - b.stars)
+                .map((item) => {
+                  const relativeHeight =
+                    (item.percentage / maxPercentage) * 100;
 
-          {/* 세로 막대그래프 */}
-          <div className="flex items-end h-48 border-b-2 border-custom-lightgray justify-between w-full px-4">
-            {ratingDistribution
-              .slice()
-              .sort((a, b) => a.stars - b.stars)
-              .map((item) => {
-                // ### 상대 높이 계산 (최댓값 기준)
-                const relativeHeight = (item.percentage / maxPercentage) * 100;
-
-                return (
-                  <div
-                    key={item.stars}
-                    className="flex flex-col items-center h-full flex-1 mx-1"
-                  >
-                    <div className="relative w-full h-full flex items-end">
-                      <div className="w-full h-full rounded-t-md">
-                        <div
-                          className={`absolute bottom-0 w-full rounded-t-md ${
-                            item.percentage === maxPercentage
-                              ? "bg-red-500" // ### 최댓값 막대 강조
-                              : "bg-red-200"
-                          }`}
-                          style={{ height: `${relativeHeight}%` }} // ### 상대 높이 적용
-                        />
+                  return (
+                    <div
+                      key={item.stars}
+                      className="flex flex-col items-center h-full flex-1 mx-1"
+                    >
+                      <div className="relative w-full h-full flex items-end">
+                        <div className="w-full h-full rounded-t-md">
+                          <div
+                            className={`absolute bottom-0 w-full rounded-t-md ${
+                              item.percentage === maxPercentage
+                                ? "bg-red-500"
+                                : "bg-red-200"
+                            }`}
+                            style={{ height: `${relativeHeight}%` }}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+            </div>
+
+            {/* ✅ 숫자 레이블: border-b 선 아래 */}
+            <div className="flex justify-between w-full mt-2">
+              {ratingDistribution
+                .slice()
+                .sort((a, b) => a.stars - b.stars)
+                // 정수 값만 필터링
+                .filter((item) => Number.isInteger(item.stars))
+                .map((item) => (
+                  <span
+                    key={`label-${item.stars}`}
+                    className="text-xs text-gray-700 flex-1 text-center"
+                  >
+                    {item.stars}
+                  </span>
+                ))}
+            </div>
           </div>
 
           {/* 평균/총 개수 표시 */}
