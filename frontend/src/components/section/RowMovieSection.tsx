@@ -5,7 +5,7 @@ import RowMovieList from "../common/movieList/RowMovieList";
 import RowMovieButton from "../common/movieList/RowMovieButton";
 
 interface Movie {
-  id: string;
+  movieId: string;
   title: string;
   posterUrl: string;
 }
