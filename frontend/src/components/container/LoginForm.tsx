@@ -168,25 +168,14 @@ export default function LoginForm() {
         </div>
 
         {/* 추가 링크들 */}
-        <div className="text-center space-y-3">
+        {/* <div className="text-center space-y-3">
           <button
             onClick={() => alert("비밀번호 찾기 기능을 준비 중입니다.")}
             className="text-gray-600 hover:text-gray-800 text-sm cursor-pointer"
           >
             비밀번호를 잊으셨나요?
           </button>
-          <div className="text-gray-500 text-xs">
-            <p>
-              계정이 없으신가요?
-              <button
-                onClick={handleSignUp}
-                className="text-blue-600 hover:text-blue-800 ml-1 cursor-pointer"
-              >
-                회원가입하기
-              </button>
-            </p>
-          </div>
-        </div>
+        </div> */}
       </form>
     </div>
   );

@@ -233,27 +233,27 @@ export default function MyProfile() {
           <button
             onClick={handleUpdateProfile}
             disabled={!userData?.canRefresh}
-            className="w-auto text-sm text-white py-1 px-2 rounded-md bg-custom-red hover:bg-custom-redhover transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="w-auto text-sm text-white py-1 px-2 rounded-md bg-custom-red hover:bg-custom-redhover transition disabled:bg-gray-400 disabled:cursor-not-allowed md:text-xs"
           >
-            프로필 갱신하기
+            프로필 갱신
           </button>
 
           {/* 오른쪽 : 두 개 버튼 묶음 */}
           <div className="flex space-x-3">
             <button
               onClick={handleWishlist}
-              className="flex items-center gap-2 w-auto py-1 px-2 text-custom-darkgray hover:text-bold hover:text-custom-black transition"
+              className="flex text-sm items-center gap-2 w-auto py-1 px-2 text-custom-darkgray hover:text-bold hover:text-custom-black transition md:text-xs"
             >
-              내 영화 목록
-              <i className="ri-bookmark-line text-lg"></i>
+              내 영화
+              <i className="ri-bookmark-line text-lg md:text-md"></i>
             </button>
 
             <button
               onClick={handleEditProfile}
-              className="flex items-center gap-2 w-auto py-1 px-2 text-custom-darkgray hover:text-bold hover:text-custom-black transition"
+              className="flex text-sm items-center gap-2 w-auto py-1 px-2 text-custom-darkgray hover:text-bold hover:text-custom-black transition md:text-xs"
             >
-              프로필 수정하기
-              <i className="ri-edit-2-line text-lg"></i>
+              프로필 수정
+              <i className="ri-edit-2-line text-lg md:text-md"></i>
             </button>
           </div>
         </div>
