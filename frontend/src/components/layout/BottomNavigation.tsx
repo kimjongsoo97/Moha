@@ -1,3 +1,6 @@
+import { useAuthStore } from "../../stores/auth";
+import { useConfirm } from "../common/ConfirmContext";
+
 interface NavigationItem {
   id: string;
   label: string;
@@ -10,18 +13,56 @@ interface BottomNavigationProps {
   onNavigate: (path: string) => void;
 }
 
-export default function BottomNavigation({ currentPath, onNavigate }: BottomNavigationProps) {
+export default function BottomNavigation({
+  currentPath,
+  onNavigate,
+}: BottomNavigationProps) {
+  const { user } = useAuthStore();
+  const { alert, confirm } = useConfirm();
+
   const navigationItems: NavigationItem[] = [
-    { id: "search", label: "검색 / 평가", icon: "ri-search-line", path: "/search" },
-    { id: "matching", label: "궁합보기", icon: "ri-heart-2-line", path: "/matching" },
+    {
+      id: "search",
+      label: "검색 / 평가",
+      icon: "ri-search-line",
+      path: "/search",
+    },
+    {
+      id: "matching",
+      label: "궁합보기",
+      icon: "ri-heart-2-line",
+      path: "/matching",
+    },
     { id: "home", label: "홈", icon: "ri-home-line", path: "/" },
-    { id: "recommend", label: "추천받기", icon: "ri-star-line", path: "/recommend" },
-    { id: "mypage", label: "마이페이지", icon: "ri-user-line", path: "/mypage/profile" },
+    {
+      id: "recommend",
+      label: "추천받기",
+      icon: "ri-star-line",
+      path: "/recommend",
+    },
+    {
+      id: "mypage",
+      label: "마이페이지",
+      icon: "ri-user-line",
+      path: "/mypage/profile",
+    },
   ];
 
-  const handleNavigate = (path: string) => {
+  const handleNavigate = async (path: string) => {
     window.scrollTo(0, 0);
-    onNavigate(path);
+
+    if (
+      (path === "/recommend" ||
+        path === "/matching" ||
+        path === "/mypage/profile") &&
+      !user
+    ) {
+      await alert("로그인이 필요한 기능입니다.", "로그인하러 가기", () => {
+        onNavigate("/login");
+      });
+    } else {
+      onNavigate(path);
+    }
   };
 
   const isCurrentPath = (itemPath: string) => {
@@ -40,7 +81,11 @@ export default function BottomNavigation({ currentPath, onNavigate }: BottomNavi
           <button
             key={item.id}
             onClick={() => handleNavigate(item.path)}
-            className={`flex flex-col items-center justify-center px-2 py-1 cursor-pointer ${isCurrentPath(item.path) ? "text-custom-red" : "text-custom-darkgray"}`}
+            className={`flex flex-col items-center justify-center px-2 py-1 cursor-pointer ${
+              isCurrentPath(item.path)
+                ? "text-custom-red"
+                : "text-custom-darkgray"
+            }`}
           >
             <div className="w-6 h-6 flex items-center justify-center mb-1">
               <i className={`${item.icon} text-lg`}></i>

@@ -2,6 +2,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AppRoutes } from "./router";
 import type React from "react";
 import { useGoogleAnalytics } from "./hooks/useGoogleAnalytics";
+import { ConfirmProvider } from "./components/common/ConfirmContext";
 
 const LayoutWithAnalytics = ({ children }: { children: React.ReactNode }) => {
   useGoogleAnalytics();
@@ -13,9 +14,11 @@ function App() {
     <div className="mx-auto bg-gray-50">
       <BrowserRouter basename={__BASE_PATH__}>
         <LayoutWithAnalytics>
-          <div className="min-h-screen">
-            <AppRoutes />
-          </div>
+          <ConfirmProvider>
+            <div className="min-h-screen">
+              <AppRoutes />
+            </div>
+          </ConfirmProvider>
         </LayoutWithAnalytics>
       </BrowserRouter>
     </div>
