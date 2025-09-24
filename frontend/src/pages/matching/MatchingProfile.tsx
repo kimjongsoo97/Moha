@@ -35,7 +35,7 @@ export default function MatchingProfile() {
     { genre: string; score: number }[]
   >([]);
   const [favoriteMovies, setFavoriteMovies] = useState<
-    { id: string; title: string; posterUrl: string }[]
+    { movieId: string; title: string; posterUrl: string }[]
   >([]);
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export default function MatchingProfile() {
           // 🎬 items → favoriteMovies 변환
           if (otherUser.items) {
             const movies = otherUser.items.map((m: any) => ({
-              id: m.tmdbMovieId,
+              movieId: m.movieId,
               title: m.title,
               posterUrl: m.posterPath,
             }));
@@ -198,7 +198,7 @@ export default function MatchingProfile() {
     });
   };
 
-  const handleMovieClick = (id: string) => navigate(`/movie/${id}`);
+  const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
 
   if (loading) {
     return (
