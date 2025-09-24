@@ -1,6 +1,8 @@
 import { type ReactElement } from "react";
 import MatchingDistanceSection from "../section/MatchingDistanceSection";
 import GenreSection from "../section/GenreSection";
+import defaultProfile from "@/assets/profile-default.png";
+
 
 interface GenreData {
   genre: string;
@@ -10,7 +12,7 @@ interface GenreData {
 interface UserProfile {
   nickname: string;
   email: string;
-  profileImage: string;
+  profileUrl: string;
   hashtags: string[];
   personalityComment: string;
   genreData: { genre: string; score: number }[];
@@ -103,7 +105,7 @@ export default function MatchingResultContainer({
         <div className="flex flex-col items-center">
           <div className="w-16 h-16 rounded-full overflow-hidden mb-2">
             <img
-              src={currentUserProfile.profileImage}
+              src={currentUserProfile.profileUrl || defaultProfile}
               alt="내 프로필"
               className="w-full h-full object-cover"
             />
@@ -116,11 +118,12 @@ export default function MatchingResultContainer({
         <div className="flex flex-col items-center">
           <div className="w-16 h-16 rounded-full overflow-hidden mb-2">
             <img
-              src={friendProfile.profileImage}
+              src={friendProfile.profileUrl || defaultProfile}
               alt="친구 프로필"
               className="w-full h-full object-cover"
             />
           </div>
+          
           <span className="text-sm font-semibold">{friendProfile.nickname}</span>
         </div>
       </div>

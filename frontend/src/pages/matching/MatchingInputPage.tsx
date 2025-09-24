@@ -39,6 +39,7 @@ export default function MatchingInputPage() {
     // 레벨 유효성 검사
     const myLevel: number | undefined = profile?.data?.myLevel;
     const partnerLevel: number | undefined = profile?.data?.otherUser?.level;
+    
     if (myLevel === undefined || partnerLevel === undefined) {
       alert("프로필 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
       return;
@@ -80,6 +81,7 @@ export default function MatchingInputPage() {
 
   const charCount = inputValue.length;
   const isOverLimit = charCount > 100;
+  const partnerNickname = profile?.data?.otherUser?.nickname;
 
   // textarea 자동 높이
   useEffect(() => {
@@ -105,8 +107,9 @@ export default function MatchingInputPage() {
           <p className="text-custom-darkgray text-lg font-bold">
             {/* <span className="text-red-500">{userEmail ? userEmail.split("@")[0] : "친구"}</span>
             님과 <br />영화 궁합보기 */}
-            <span className="text-red-500">{userEmail ? userEmail.split("@")[0] : "친구"}</span>
+            <span className="text-red-500">{partnerNickname ? partnerNickname.split("@")[0] : "친구"}</span>
             님과 영화 궁합보기
+            {partnerNickname}
           </p>
         </div>
 
