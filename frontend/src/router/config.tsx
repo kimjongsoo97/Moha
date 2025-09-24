@@ -30,6 +30,7 @@ import TestResult from "../pages/test/TestResult";
 import NotFound from "../pages/NotFoundPage";
 import MatchingInputPage from "../pages/matching/MatchingInputPage";
 import GoogleLogin from '../pages/auth/GoogleLogin';
+import BackendOAuthRedirect from '../pages/auth/BackendOAuthRedirect';
 
 const routes: RouteObject[] = [
   // 1. Main Layout (Footer and BottomNavigation are included)
@@ -93,12 +94,18 @@ const routes: RouteObject[] = [
 
       //공통
       { path: "/failure", element: <FailurePage /> },
-      { path: "/v1/oauth/callback?success=true", element: <GoogleLogin /> },
+      { path: "googlelogin", element: <GoogleLogin /> },
       { path: "*", element: <NotFound /> },
     ]
   },
   
-  // 2. 레이아웃 (Footer 적용 안 할 페이지)는 이 아래에
+  // 2. OAuth 콜백 처리 (백엔드 리다이렉트 경로)
+  {
+    path: "/v1/oauth/callback",
+    element: <BackendOAuthRedirect />
+  },
+  
+  // 3. 레이아웃 (Footer 적용 안 할 페이지)는 이 아래에
   
 ];
 

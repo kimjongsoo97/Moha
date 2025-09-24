@@ -14,17 +14,17 @@ export default function GoogleLogin() {
       try {
         const res = await getProfile();
         if (res.data?.success) {
-          // Assuming the structure is { success: true, data: { nickname: ..., type: ... } }
+          // 일반 로그인과 동일한 구조로 처리
           const user = res.data.data;
           setLogin({
             nickname: user.nickname,
             provider: user.type,
           });
-          // Redirect to the previous page after successful login
-          navigate(prevPath, { replace: true });
+          
+          // 일반 로그인과 동일하게 완료 메시지 표시 후 메인으로 이동
+          alert("로그인이 완료되었습니다!");
+          navigate("/", { replace: true });
         } else {
-          // Handle case where getProfile is not successful
-          // console.error("Failed to get profile:", res.data?.message);
           alert("구글 로그인에 실패했습니다. 다시 시도해주세요.");
           navigate('/login', { replace: true });
         }
