@@ -44,10 +44,13 @@ class MovieRepository:
                 m.movie_vector <=> :embedding_vector DESC
             LIMIT :top_k;
         """)
-
-        result = await self.db.execute(query, {"user_id": user_id, "embedding_vector": embedding_vector, "top_k": top_k})
-        rows = result.mappings()
-        return [MovieSimple.model_validate(row) for row in rows]  
+        
+        try:  
+            result = await self.db.execute(query, {"user_id": user_id, "embedding_vector": embedding_vector, "top_k": top_k})
+            rows = result.mappings()
+            return [MovieSimple.model_validate(row) for row in rows]  
+        except Exception as e:
+            raise
 
     async def search_similar_movies_for_intersection(self, user_id: int, embedding_vector: np.ndarray, top_k: int) -> List[MovieRecommendation]:
         """
@@ -88,19 +91,12 @@ class MovieRepository:
             LIMIT :top_k;
         """)
 
-        result = await self.db.execute(query, {"user_id": user_id, "embedding_vector": embedding_vector, "top_k": top_k})
-        rows = result.fetchall()
-        
-        return [
-            MovieRecommendation(
-                movie_id=int(row.movie_id),
-                title=row.title,
-                poster_path=row.poster_path or "",
-                wishlisted=row.wishlisted,
-                watched=row.watched
-            )
-            for row in rows
-        ]
+        try:
+            result = await self.db.execute(query, {"user_id": user_id, "embedding_vector": embedding_vector, "top_k": top_k})
+            rows = result.mappings()
+            return [MovieRecommendation.model_validate(row) for row in rows]
+        except Exception as e:
+            raise
     
     async def get_together_liked_movies(self, user_id: int, partner_user_id: int, min_rating: float = 8.0) -> List[MovieTogetherLiked]:
         """
@@ -135,56 +131,42 @@ class MovieRepository:
         """)
         
         try:
-            result = await self.db.execute(query, {
-                "user_id": user_id, 
-                "partner_user_id": partner_user_id, 
-                "min_rating": min_rating
-            })
-            rows = result.fetchall()
-            
-            return [
-                MovieTogetherLiked(
-                    movie_id=int(row.movie_id),
-                    title=row.title,
-                    poster_path=row.poster_path or "",
-                    wishlisted=row.wishlisted,
-                    watched=row.watched
-                )
-                for row in rows
-            ]
+            result = await self.db.execute(query, {"user_id": user_id, "partner_user_id": partner_user_id, "min_rating": min_rating})
+            rows = result.mappings()
+            return [MovieTogetherLiked.model_validate(row) for row in rows]
         except Exception as e:
             raise
           
     async def get_movies_by_ids(self, user_id: int, movie_ids: List[int]) -> List[MovieSimple]:
-      """
-      영화 ID 리스트를 기반으로 유사한 영화를 검색합니다.
-      Args:
-          user_id (int): 사용자 ID
-          movie_ids (List[int]): 영화 ID 리스트
-      Returns:
-          List[MovieSimple]: 영화 정보 리스트
-      """
-      query = text("""
-            SELECT 
-                m.movie_id,
-                m.title,
-                m.poster_path,
-                COALESCE(w1.user_id IS NOT NULL, FALSE) AS wishlisted,
-                COALESCE(r1.user_id IS NOT NULL, FALSE) AS watched
-            FROM
-                movies.movies m
-            LEFT JOIN
-                app.user_rating r1 ON m.movie_id = r1.movie_id AND r1.user_id = :user_id
-            LEFT JOIN
-                app.wishlist w1 ON m.movie_id = w1.movie_id AND w1.user_id = :user_id
-            WHERE
-                m.movie_id IN :movie_ids
-      """)\
-      .bindparams(bindparam("movie_ids", expanding=True))
-      
-      try:
-        result = await self.db.execute(query, {"user_id": user_id, "movie_ids": movie_ids})
-        rows = result.mappings()
-        return [MovieSimple.model_validate(row) for row in rows]
-      except Exception as e:
-        raise
+        """
+        영화 ID 리스트를 기반으로 유사한 영화를 검색합니다.
+        Args:
+            user_id (int): 사용자 ID
+            movie_ids (List[int]): 영화 ID 리스트
+        Returns:
+            List[MovieSimple]: 영화 정보 리스트
+        """
+        query = text("""
+              SELECT 
+                  m.movie_id,
+                  m.title,
+                  m.poster_path,
+                  COALESCE(w1.user_id IS NOT NULL, FALSE) AS wishlisted,
+                  COALESCE(r1.user_id IS NOT NULL, FALSE) AS watched
+              FROM
+                  movies.movies m
+              LEFT JOIN
+                  app.user_rating r1 ON m.movie_id = r1.movie_id AND r1.user_id = :user_id
+              LEFT JOIN
+                  app.wishlist w1 ON m.movie_id = w1.movie_id AND w1.user_id = :user_id
+              WHERE
+                  m.movie_id IN :movie_ids
+        """)\
+        .bindparams(bindparam("movie_ids", expanding=True))
+        
+        try:
+          result = await self.db.execute(query, {"user_id": user_id, "movie_ids": movie_ids})
+          rows = result.mappings()
+          return [MovieSimple.model_validate(row) for row in rows]
+        except Exception as e:
+          raise
