@@ -53,16 +53,8 @@ class MovieService:
                 onboarding_type = user_profile.onboarding_type
                 recommended_movie_ids = RECOMMENDED_MOVIE_IDS.get(onboarding_type.upper(), ())
                 result = await self.movie_repo.get_movies_by_ids(user_id, recommended_movie_ids)
-                return MovieRecommendResponse(movie_list=[
-                  MovieSimple(
-                    movie_id=movie.movie_id,
-                    title=movie.title,
-                    poster_path=movie.poster_path,
-                    wishlisted=movie.wishlisted,
-                    watched=movie.watched
-                  )
-                  for movie in result
-                ])
+                return MovieRecommendResponse(movie_list=[MovieSimple.model_validate(movie) for movie in result],
+                                              comment="영화 취향 검사에 맞춰서 추천해드렸어요.")
                 
             # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
             combined_text = format_user_ratings_embedding(comment, user_ratings)

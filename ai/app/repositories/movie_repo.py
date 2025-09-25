@@ -184,16 +184,7 @@ class MovieRepository:
       
       try:
         result = await self.db.execute(query, {"user_id": user_id, "movie_ids": movie_ids})
-        rows = result.fetchall()
-        return [
-            MovieSimple(
-                movie_id=row.movie_id,
-                title=row.title,
-                poster_path=row.poster_path,
-                wishlisted=row.wishlisted,
-                watched=row.watched
-            )
-            for row in rows
-        ]
+        rows = result.mappings()
+        return [MovieSimple.model_validate(row) for row in rows]
       except Exception as e:
         raise
