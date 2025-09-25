@@ -1,6 +1,6 @@
 // frontend/src/pages/test/PreferenceTest.tsx
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import ProgressBar from '../../components/section/ProgressBar';
 import AnswerButtonSection from '../../components/section/AnswerButtonSection';
@@ -19,6 +19,14 @@ export default function PreferenceTestPage() {
   const [currentStep, setCurrentStep] = useState<'start' | 'quiz'>('quiz');
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
+
+  // 모바일에서 포커스 문제 해결을 위한 useEffect
+  useEffect(() => {
+    // 질문이 바뀔 때마다 포커스 해제
+    if (document.activeElement && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }, [currentQuestion]);
 
   const handleAnswer = (answer: 'A' | 'B') => {
     const newAnswers = [...answers, answer];
