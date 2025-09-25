@@ -1,43 +1,49 @@
+// App.tsx
+import type React from "react";
+import { useEffect } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { AppRoutes } from "./router";
-import type React from "react";
 import { useGoogleAnalytics } from "./hooks/useGoogleAnalytics";
 import { ConfirmProvider } from "./components/common/ConfirmContext";
-import { useEffect } from "react";
 import { useUserStore } from "@/stores/userStore";
-
 
 const LayoutWithAnalytics = ({ children }: { children: React.ReactNode }) => {
   useGoogleAnalytics();
   return <>{children}</>;
 };
 
-
+/** 탭이 다시 활성화되거나 BFCache로 복귀할 때 재검증 */
 function useAuthRevalidateOnFocus() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
+
   useEffect(() => {
     let t: number | null = null;
     const debounce = (fn: () => void, ms = 200) => {
       if (t) window.clearTimeout(t);
       t = window.setTimeout(fn, ms);
     };
+
     const onFocus = () => debounce(() => bootstrapAuth());
-    const onVis = () => document.visibilityState === "visible" && onFocus();
-    const onPageShow = (e: PageTransitionEvent) => e.persisted && onFocus();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") onFocus();
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      // BFCache 복귀일 때만
+      if ((e as any).persisted) onFocus();
+    };
 
     window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVis);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pageshow", onPageShow as any);
 
     return () => {
       window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVis);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pageshow", onPageShow as any);
       if (t) window.clearTimeout(t);
     };
   }, [bootstrapAuth]);
 }
-
 
 function App() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
