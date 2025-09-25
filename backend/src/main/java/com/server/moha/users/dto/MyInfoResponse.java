@@ -16,5 +16,6 @@ public class MyInfoResponse {
     private String profileUrl;
     private Map<String, Boolean> hashtags;
     private boolean showMyRating;
+    private String type;
 
 }
