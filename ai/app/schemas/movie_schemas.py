@@ -40,9 +40,9 @@ class MovieSimple(PosterPathMixin):
     추천 영화 리스트를 반환하는 응답 스키마입니다.
     """
     movie_id: int = Field(..., alias="movieId", description="영화 ID")
-    movie_title: str = Field(..., alias="movieTitle", description="영화 제목")
+    title: str = Field(..., alias="title", description="영화 제목")
     wishlisted: bool = Field(..., alias="wishlisted", description="위시리스트 추가 여부")
-    watched: bool = Field(..., alias="watched", description="시청 여부")
+    watched: bool = Field(False, alias="watched", description="시청 여부")
 
 class MovieSimpleResponse(ExternalBase):
     """

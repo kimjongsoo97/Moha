@@ -22,6 +22,7 @@ class MovieRepository:
                 m.movie_id,
                 m.title,
                 m.poster_path,
+                COALESCE(r.user_id IS NOT NULL, FALSE) AS watched,
                 COALESCE(w.user_id IS NOT NULL, FALSE) AS wishlisted
             FROM
                 movies.movies m
@@ -45,63 +46,9 @@ class MovieRepository:
         """)
 
         result = await self.db.execute(query, {"user_id": user_id, "embedding_vector": embedding_vector, "top_k": top_k})
-        rows = result.fetchall()
-        return [
-            MovieSimple(
-                movie_id=row.movie_id,
-                movie_title=row.title,
-                poster_path=row.poster_path,
-                wishlisted=row.wishlisted,
-                watched=False  # 개인 추천에서는 안 본 영화만 반환
-            )
-            for row in rows
-        ]
-    
-    async def search_similar_movies_all(self, user_id: int, embedding_vector: np.ndarray, top_k: int = 50) -> List[MovieSimple]:
-        """
-        임베딩 벡터를 기반으로 유사한 영화를 검색합니다.
-        본 영화와 안 본 영화 모두 포함합니다. (궁합 추천용)
-        """
-        embedding_vector = str(embedding_vector.tolist())
+        rows = result.mappings()
+        return [MovieSimple.model_validate(row) for row in rows]  
 
-        query = text("""
-            SELECT
-                m.movie_id,
-                m.title,
-                m.poster_path,
-                COALESCE(w.user_id IS NOT NULL, FALSE) AS wishlisted,
-                COALESCE(r.user_id IS NOT NULL, FALSE) AS watched
-            FROM
-                movies.movies m
-            LEFT JOIN 
-                app.wishlist w
-                ON m.movie_id = w.movie_id
-                AND w.user_id = :user_id
-            LEFT JOIN
-                app.user_rating r
-                ON m.movie_id = r.movie_id
-                AND r.user_id = :user_id
-            WHERE
-                m.movie_vector IS NOT NULL
-                AND m.movie_vector <=> :embedding_vector <= 0.7
-            ORDER BY
-                m.movie_vector <=> :embedding_vector DESC
-            LIMIT :top_k;
-        """)
-
-        result = await self.db.execute(query, {"user_id": user_id, "embedding_vector": embedding_vector, "top_k": top_k})
-        rows = result.fetchall()
-        return [
-            MovieSimple(
-                movie_id=row.movie_id,
-                movie_title=row.title,
-                poster_path=row.poster_path,
-                wishlisted=row.wishlisted,
-                watched=row.watched  # 궁합 추천에서는 실제 watched 상태 반환
-            )
-            for row in rows
-        ]
-    
     async def search_similar_movies_for_intersection(self, user_id: int, embedding_vector: np.ndarray, top_k: int) -> List[MovieRecommendation]:
         """
         교집합을 위한 유사한 영화를 검색합니다.
@@ -241,7 +188,7 @@ class MovieRepository:
         return [
             MovieSimple(
                 movie_id=row.movie_id,
-                movie_title=row.title,
+                title=row.title,
                 poster_path=row.poster_path,
                 wishlisted=row.wishlisted,
                 watched=row.watched

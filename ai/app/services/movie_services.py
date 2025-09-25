@@ -56,7 +56,7 @@ class MovieService:
                 return MovieRecommendResponse(movie_list=[
                   MovieSimple(
                     movie_id=movie.movie_id,
-                    movie_title=movie.movie_title,
+                    title=movie.title,
                     poster_path=movie.poster_path,
                     wishlisted=movie.wishlisted,
                     watched=movie.watched
@@ -148,7 +148,7 @@ class MovieService:
             for movie in result:
                 movie_list.append(MovieSimple(
                     movie_id=movie.movie_id,
-                    movie_title=movie.movie_title,
+                    title=movie.title,
                     poster_path=movie.poster_path,
                     wishlisted=movie.wishlisted,
                     watched=movie.watched

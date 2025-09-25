@@ -153,7 +153,7 @@ class UserService:
         for movie in unique_movies:  # 상위 20개로 제한
             recommended_movies.append(MovieRecommendation(
                 movie_id=int(movie.movie_id),
-                title=movie.movie_title,
+                title=movie.title,
                 poster_path=movie.poster_path,
                 wishlisted=movie.wishlisted,
                 watched=movie.watched
