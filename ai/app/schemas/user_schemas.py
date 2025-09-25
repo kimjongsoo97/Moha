@@ -42,7 +42,6 @@ class UserProfileRequest(ExternalBase):
     사용자 프로필 요청 스키마
     """
     user_id: int = Field(..., alias="userId")
-    comment: str = Field(..., alias="comment")
 
 # ================================================ #
 # Response Schemas
