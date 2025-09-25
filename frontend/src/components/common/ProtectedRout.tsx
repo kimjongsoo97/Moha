@@ -1,6 +1,6 @@
 // src/components/common/ProtectedRoute.tsx
-import React from "react";
-import { Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { useUserStore } from "@/stores/userStore";
 
 interface ProtectedRouteProps {
@@ -8,13 +8,21 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const isLogin = useUserStore((state) => state.isLogin);
+  const { isLogin, bootstrapAuth } = useUserStore();
+  const [checked, setChecked] = useState(false);
+  const loc = useLocation();
 
-  if (!isLogin) {
-    // 로그인 되어 있지 않으면 로그인 페이지로 이동
-    return <Navigate to="/login" replace />;
-  }
+  useEffect(() => {
+    (async () => {
+      // 페이지에 들어올 때 서버로 세션 유효성 재검증
+      await bootstrapAuth();
+      setChecked(true);
+    })();
+  }, [bootstrapAuth]);
 
-  // 로그인되어 있으면 자식 컴포넌트 렌더
-  return children;
+  // 재검증 끝나기 전엔 아무 것도 렌더하지 않음 (원하면 로딩 UI로 교체 가능)
+  if (!checked) return null;
+
+  // 서버 판정 기준으로 접근 제어
+  return isLogin ? children : <Navigate to="/login" replace state={{ from: loc, reason: "auth-required" }} />;
 }
