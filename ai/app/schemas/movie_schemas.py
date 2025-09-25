@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional
-from app.core.config import IMG_PREFIX
+from app.constants.image import IMG_PREFIX
 
 # ================================================ #
 # Common Base Classes
