@@ -2,14 +2,18 @@
 
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.constants.prompts import (
+    MATCHING_COMMENT_PROMPT_TEMPLATE, MATCHING_COMMENT_SYSTEM_PROMPT,
+    PROFILE_COMMENT_PROMPT_TEMPLATE, PROFILE_SYSTEM_PROMPT)
+from app.constants.genres import GENRES_MAP
+from app.core.config import GMS_HEADER, GMS_API_URL
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.user_repo import UserRepository
 from app.repositories.movie_repo import MovieRepository
 from app.schemas.movie_schemas import MovieChemistryResponse, MovieRecommendation, MovieTogetherLiked, MovieSimple
-from app.schemas.user_schemas import UserChemistryRequest, UserRating, UserRatingAgg, UserProfileRequest, UserProfileResponse, UserProfile, UserRatingDistribution
-from app.constants.prompts import MATCHING_COMMENT_PROMPT_TEMPLATE, PROFILE_COMMENT_PROMPT_TEMPLATE
-from app.constants.genres import GENRES_MAP
-from app.core.config import GMS_HEADER, GMS_API_URL
+from app.schemas.user_schemas import (
+    UserChemistryRequest, UserRating, UserRatingAgg,
+    UserProfileRequest, UserProfileResponse, UserProfile)
 from app.services.utils.formatting import (
     format_user_ratings, format_user_rating_aggs, format_recommended_movies, 
     format_together_liked_movies, format_user_profile, format_user_ratings_distribution
@@ -30,7 +34,7 @@ class UserService:
         self.processor = processor
         self.user_repo = UserRepository(db)
         self.movie_repo = MovieRepository(db)
-  
+
     # ================================ #
     #  API: /api/v1/user/chemistry    #
     # ================================ #
@@ -151,14 +155,8 @@ class UserService:
         unique_movies = unique_movies[:20]
         
         recommended_movies: List[MovieRecommendation] = []
-        for movie in unique_movies:  # 상위 20개로 제한
-            recommended_movies.append(MovieRecommendation(
-                movie_id=int(movie.movie_id),
-                title=movie.title,
-                poster_path=movie.poster_path,
-                wishlisted=movie.wishlisted,
-                watched=movie.watched
-            ))
+        for movie in unique_movies:
+            recommended_movies.append(MovieRecommendation(MovieSimple.model_validate(movie)))
         
         # 5. 6개 이상 2의 배수로 제한
         return self._limit_to_even_count(recommended_movies, min_count=6)
@@ -218,43 +216,11 @@ class UserService:
             comment=comment
         )
         
-        url : str = GMS_API_URL
-        headers : dict = GMS_HEADER
-        
-        data : dict = {
-            "model": "gpt-4.1-mini",
-            "messages": [
-                {"role": "system", "content": "당신은 전문적인 영화 추천 전문가입니다."},
-                {"role": "user", "content": user_prompt}
-            ],
-            "response_format": {"type": "json_object"},
-        }
-        
-        async with httpx.AsyncClient() as client:
-            try:
-                response = await client.post(url, headers=headers, json=data, timeout=30)
-                response.raise_for_status()
-                response_data : dict = response.json()
-                
-                # 안전한 응답 파싱
-                choices = response_data.get("choices", [])
-                if choices and len(choices) > 0:
-                    llm_response_content = choices[0].get("message", {}).get("content", "")
-                else:
-                    llm_response_content = ""
-                    
-            except httpx.HTTPStatusError as exc:
-                logger.error(f"HTTP 에러: {exc.response.status_code} - {exc.response.text}")
-                llm_response_content = json.dumps({"error": "LLM API 호출 실패"})
-            except (httpx.RequestError, json.JSONDecodeError) as exc:
-                logger.error(f"요청/파싱 에러: {exc}")
-                llm_response_content = json.dumps({"error": "요청 처리 중 오류 발생"})
-        
-        try:
-            llm_data : dict = json.loads(llm_response_content)
-        except json.JSONDecodeError:
-            logger.error(f"LLM 응답이 유효한 JSON이 아닐 경우")
-            llm_data : dict = {}
+        # GPT API를 호출하여 매칭 코멘트를 생성합니다.
+        llm_data = await self._call_gpt_api(
+          system_prompt=MATCHING_COMMENT_SYSTEM_PROMPT,
+            user_prompt=user_prompt
+        )
         
         return llm_data.get("comment", "추천 이유를 불러올 수 없습니다")
     
@@ -301,43 +267,8 @@ class UserService:
             user_rating_genre_aggs=user_rating_genre_aggs_formatted,
             user_rating_distributions=user_rating_distributions_formatted)
         
-        url : str = GMS_API_URL
-        headers : dict = GMS_HEADER
-        
-        data : dict = {
-            "model": "gpt-4.1-mini",
-            "messages": [
-                {"role": "system", "content": "당신은 전문적인 영화 추천 전문가입니다."},
-                {"role": "user", "content": user_prompt}
-            ],
-            "response_format": {"type": "json_object"},
-        }
-        
-        async with httpx.AsyncClient() as client:
-            try:
-                response = await client.post(url, headers=headers, json=data, timeout=30)
-                response.raise_for_status() 
-                response_data : dict = response.json()
-                
-                # 안전한 응답 파싱
-                choices = response_data.get("choices", [])
-                if choices and len(choices) > 0:
-                    llm_response_content = choices[0].get("message", {}).get("content", "")
-                else:
-                    llm_response_content = ""
-                    
-            except httpx.HTTPStatusError as exc:
-                logger.error(f"HTTP 에러: {exc.response.status_code} - {exc.response.text}")
-                llm_response_content = json.dumps({"error": "LLM API 호출 실패"})
-            except (httpx.RequestError, json.JSONDecodeError) as exc:
-                logger.error(f"요청/파싱 에러: {exc}")
-                llm_response_content = json.dumps({"error": "요청 처리 중 오류 발생"})
-                
-        try:
-            llm_data : dict = json.loads(llm_response_content)
-        except json.JSONDecodeError:
-            logger.error(f"LLM 응답이 유효한 JSON이 아닐 경우")
-            llm_data : dict = {}
+        # 5. GPT API를 호출하여 프로필 정보를 생성합니다.
+        llm_data = await self._call_gpt_api(PROFILE_SYSTEM_PROMPT, user_prompt)
         
         one_liner = llm_data.get("one_liner", "")
         raw_hashtags = llm_data.get("hashtags", [])
@@ -362,15 +293,8 @@ class UserService:
         데이터가 없으면 모든 장르를 0점으로 설정합니다.
         """
         # 기본 장르 카테고리들
-        default_genres = {
-            "액션/모험": 0.0,
-            "판타지/SF": 0.0,
-            "드라마": 0.0,
-            "코미디/가족": 0.0,
-            "스릴러": 0.0,
-            "로맨스": 0.0,
-            "다큐멘터리": 0.0
-        }
+        genre_list : List[str] = ['액션/모험', '판타지/SF', '드라마', '코미디/가족', '스릴러', '로맨스', '다큐멘터리']
+        default_genres : dict = {genre: 0.0 for genre in genre_list}
         
         # 사용자 평점 데이터가 없으면 기본값 반환
         if not user_rating_genre_aggs:
@@ -394,3 +318,54 @@ class UserService:
 
         return genre_avg_scores
 
+    async def _call_gpt_api(self, system_prompt: str, user_prompt: str) -> dict:
+        """
+        GPT API를 호출하고 응답을 파싱합니다.
+        
+        Args:
+            system_prompt: 시스템 프롬프트
+            user_prompt: 사용자 프롬프트
+            
+        Returns:
+            dict: 파싱된 JSON 응답
+        """
+        data = {
+            "model": "gpt-4.1-mini",
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ],
+            "response_format": {"type": "json_object"},
+        }
+        
+        async with httpx.AsyncClient() as client:
+            try:
+                response = await client.post(
+                    url=GMS_API_URL, 
+                    headers=GMS_HEADER, 
+                    json=data, 
+                    timeout=30
+                )
+                response.raise_for_status()
+                response_data = response.json()
+                
+                # 안전한 응답 파싱
+                choices = response_data.get("choices", [])
+                if choices and len(choices) > 0:
+                    llm_response_content = choices[0].get("message", {}).get("content", "")
+                else:
+                    llm_response_content = ""
+                    
+            except httpx.HTTPStatusError as exc:
+                logger.error(f"HTTP 에러: {exc.response.status_code} - {exc.response.text}")
+                llm_response_content = json.dumps({"error": "LLM API 호출 실패"})
+            except (httpx.RequestError, json.JSONDecodeError) as exc:
+                logger.error(f"요청/파싱 에러: {exc}")
+                llm_response_content = json.dumps({"error": "요청 처리 중 오류 발생"})
+        
+        try:
+            return json.loads(llm_response_content)
+        except json.JSONDecodeError:
+            logger.error("LLM 응답이 유효한 JSON이 아닙니다")
+            return {}
+  
