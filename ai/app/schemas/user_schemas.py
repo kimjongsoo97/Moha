@@ -1,9 +1,11 @@
 # ai/app/schemas/user_schemas.py
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Dict, Optional, List
 from datetime import date
 import numpy as np
+import json
+
 
 # ================================================ #
 # Common Base Classes
@@ -78,6 +80,13 @@ class UserRating(InternalBase):
     vote_count: Optional[int] = Field(None)
     adult: bool = Field(False)
     movie_vector: np.ndarray = Field(default_factory=np.array)
+
+    @field_validator('movie_vector', mode='before')
+    @classmethod  
+    def parse_movie_vector(cls, v):
+        if isinstance(v, str):
+            return np.array(json.loads(v))
+        return v
 
 class UserRatingAgg(InternalBase):
     """
