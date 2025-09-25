@@ -5,6 +5,8 @@ import recommendMoha from "../../assets/추천모하.png";
 import Button from "../../components/common/Button";
 import { getLevel, postComment } from "@/apis/recommandationApi";
 import { useUserStore } from "@/stores/userStore";
+import { useConfirm } from "@/components/common/ConfirmContext";
+
 
 export default function Recommend() {
   const navigate = useNavigate();
@@ -12,6 +14,8 @@ export default function Recommend() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [loading, setLoading] = useState(false); 
   const nickname = useUserStore((s) => s.user?.nickname) ?? "";
+  const {alert} = useConfirm();
+
   // Recommend.tsx
   const handleRecommendation = async () => {
     if (loading) return;
@@ -22,7 +26,7 @@ export default function Recommend() {
     const level = res.data.data?.level;
 
     if (level == null || level < 1) {
-      alert("유효하지 않은 레벨입니다.");
+      await alert("유효하지 않은 레벨입니다.");
       return;
     }
 
@@ -43,7 +47,7 @@ export default function Recommend() {
       });
     } catch (err) {
       // console.error("추천 처리 중 에러:", err);
-      alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
+      await alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
     } finally {
       setLoading(false);
     }

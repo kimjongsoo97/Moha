@@ -1,6 +1,6 @@
 // components/common/ConfirmContext.tsx
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
 
 // 커스텀 Confirm의 타입 정의
 type DialogState = {
@@ -9,6 +9,12 @@ type DialogState = {
   onClickCancel?: () => void;
   okLabel?: string;
   cancelLabel?: string;
+};
+
+type ToastState = {
+  id?: string;
+  message: string;
+  duration: number;
 };
 
 type Type = {
@@ -24,11 +30,14 @@ type Type = {
     okLabel?: string,
     onClickOK?: () => void
   ) => Promise<void>;
+
+  toast: (id: string | undefined, message: string, duration?: number) => void;
 };
 
 const ConfirmContext = createContext<Type>({
   confirm: () => new Promise((_, reject) => reject()), // 기본 reject 반환
   alert: () => new Promise((_, reject) => reject()),
+  toast: () => {},
 });
 
 export const useConfirm = () => {
@@ -37,24 +46,24 @@ export const useConfirm = () => {
 
 export const ConfirmProvider: React.FC = ({ children }) => {
   const [state, setState] = useState<DialogState | undefined>(undefined);
+  const [toast, setToast] = useState<ToastState | undefined>(undefined);
 
   // confirm 처리
   const confirm = (
     message: string,
     okLabel?: string,
     cancelLabel?: string,
-        onClickOK?: () => void,  
-    onClickCancel?: () => void 
-
+    onClickOK?: () => void,
+    onClickCancel?: () => void
   ): Promise<boolean> => {
     return new Promise((resolve) => {
       setState({
         message: message,
         okLabel,
         cancelLabel,
-         onClickOK: () => {
+        onClickOK: () => {
           setState(undefined);
-          if (onClickOK) onClickOK();  // onClickOK 함수 실행
+          if (onClickOK) onClickOK(); // onClickOK 함수 실행
           resolve(true);
         },
         onClickCancel: () => {
@@ -85,13 +94,28 @@ export const ConfirmProvider: React.FC = ({ children }) => {
     });
   };
 
+  // toast
+  const showToast = (
+    id: string | undefined,
+    message: string,
+
+    duration: number = 3000
+  ) => {
+    if (toast?.id && id && toast.id === id) return; // 같은 id면 중복 방지
+    setToast({ id, message, duration });
+
+    setTimeout(() => {
+      setToast(undefined);
+    }, duration);
+  };
+
   // confirm 창 외부 클릭 시 창 닫기
   const closeConfirm = () => {
     setState(undefined); // state 초기화로 창 닫기
   };
 
   return (
-    <ConfirmContext.Provider value={{ confirm, alert }}>
+    <ConfirmContext.Provider value={{ confirm, alert, toast: showToast }}>
       {children}
 
       {/* Confirm 다이얼로그 렌더링 */}
@@ -130,6 +154,16 @@ export const ConfirmProvider: React.FC = ({ children }) => {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Toast */}
+      {toast && (
+        <div
+          className="fixed top-6 left-1/2 transform -translate-x-1/2 j
+        px-8 py-4 rounded-lg shadow-lg text-black bg-white border border-2 z-50"
+        >
+          {toast.message}
         </div>
       )}
     </ConfirmContext.Provider>

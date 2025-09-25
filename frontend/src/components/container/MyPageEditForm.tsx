@@ -7,6 +7,7 @@ import Checkbox from "../common/Checkbox";
 import { getProfile, patchProfile } from "@/apis/userApi";
 import { checkNickname } from "@/apis/authApi";
 import { useUserStore } from "@/stores/userStore";
+import { useConfirm } from "../common/ConfirmContext";
 
 export default function MyPageEditForm() {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ export default function MyPageEditForm() {
   const [hashtags, setHashtags] = useState<Record<string, boolean>>({});
   const [showMyRating, setShowMyRating] = useState(true);
   const provider = useUserStore((state) => state.user?.provider);
+  const { alert } = useConfirm();
 
   useEffect(() => {
     (async () => {
@@ -74,12 +76,12 @@ export default function MyPageEditForm() {
   // 프로필 변경후 저장하는곳
   const handleSave = async () => {
     if (!nickname.trim()) {
-      alert("닉네임을 입력해주세요.");
+      await alert("닉네임을 입력해주세요.");
       return;
     }
 
     if (isNicknameDuplicated) {
-      alert("이미 사용 중인 닉네임입니다. 다른 닉네임을 사용해주세요.");
+      await alert("이미 사용 중인 닉네임입니다. 다른 닉네임을 사용해주세요.");
       return;
     }
 

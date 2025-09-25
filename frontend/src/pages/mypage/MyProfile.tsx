@@ -26,7 +26,7 @@ interface UserData {
 
 export default function MyProfile() {
   const navigate = useNavigate();
-  const { alert } = useConfirm();
+  const { alert, toast } = useConfirm();
   const [loading, setLoading] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
   const [userData, setUserData] = useState<any | null>(null);
@@ -287,7 +287,8 @@ export default function MyProfile() {
       link.click();
 
       // 성공 알림
-      await alert('프로필 이미지가 성공적으로 저장되었습니다!');
+      toast(undefined, "프로필 이미지가 성공적으로 저장되었습니다!", 2500);
+      // await alert('프로필 이미지가 성공적으로 저장되었습니다!');
 
     } catch (error) {
       console.error('이미지 캡처 중 오류가 발생했습니다:', error);
@@ -321,7 +322,8 @@ export default function MyProfile() {
       if (res.data.success) {
         // 재분석이 끝났으면 프로필을 다시 조회
         await fetchMyProfile();
-        await alert("프로필이 갱신되었습니다.");
+        // await alert("프로필이 갱신되었습니다.");
+        toast(undefined, "프로필이 갱신되었습니다.", 2500);
       } else {
         await alert("프로필 갱신 실패");
       }

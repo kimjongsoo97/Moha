@@ -5,6 +5,8 @@ import { useNavigate } from "react-router-dom";
 import Button from "../common/Button";
 import Input from "../common/Input";
 import { changePassword } from "@/apis/userApi";
+import { useConfirm } from "../common/ConfirmContext";
+
 
 export default function PasswordForm() {
   const navigate = useNavigate();
@@ -12,22 +14,29 @@ export default function PasswordForm() {
   const [newPassword, setNewPassword] = useState("");
   const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const { alert, toast } = useConfirm();
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !newPasswordConfirm) {
-      alert("모든 필드를 입력해주세요.");
+      await alert("모든 필드를 입력해주세요.");
       return;
     }
 
     if (newPassword !== newPasswordConfirm) {
-      alert("새 비밀번호가 일치하지 않습니다.");
+      await alert("새 비밀번호가 일치하지 않습니다.");
       return;
     }
 
     if (newPassword.length < 8) {
-      alert("새 비밀번호는 8자 이상이어야 합니다.");
+      await alert("새 비밀번호는 8자 이상이어야 합니다.");
       return;
     }
+
+    if (newPassword.length > 64) {
+      await alert("새 비밀번호는 64자 이하이어야 합니다.");
+      return;
+    }
+
 
     // 비밀번호 변경 로직
     setIsLoading(true);
@@ -37,11 +46,12 @@ export default function PasswordForm() {
         newPassword,
         newPasswordConfirm,
       });
-      // alert('비밀번호가 성공적으로 변경되었습니다.');
+      // await alert('비밀번호가 성공적으로 변경되었습니다.');
+      toast(undefined, "비밀번호가 성공적으로 변경되었습니다.", 2500);
       navigate("/mypage/profile");
     } catch (e) {
       const message = e.response.data.message;
-      alert(message);
+      await alert(message);
       // console.log("비밀번호 변경 실패:", e);
     } finally {
       setIsLoading(false);
