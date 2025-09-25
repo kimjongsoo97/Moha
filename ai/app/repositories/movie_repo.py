@@ -98,14 +98,14 @@ class MovieRepository:
         except Exception as e:
             raise
     
-    async def get_together_liked_movies(self, user_id: int, partner_user_id: int, min_rating: float = 8.0) -> List[MovieTogetherLiked]:
+    async def get_together_liked_movies(self, user_id: int, partner_user_id: int, min_rating: int) -> List[MovieTogetherLiked]:
         """
         두 사용자가 모두 8점 이상으로 평가한 영화를 조회합니다.
         
         Args:
             user_id (int): 첫 번째 사용자 ID
             partner_user_id (int): 두 번째 사용자 ID
-            min_rating (float): 최소 평점 (기본값: 8.0)
+            min_rating (float): 최소 평점
             
         Returns:
             List[MovieTogetherLiked]: 함께 본 영화 정보 리스트

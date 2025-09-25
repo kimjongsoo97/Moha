@@ -74,7 +74,7 @@ class UserService:
             # 3. 함께 볼 추천 영화 (임베딩 + 평점 기반, 6개 이상 2의 배수)
             recommended_movies : List[MovieRecommendation] = await self._get_recommended_movies_together(user_id, partner_user_id, top_k=10)
             
-            # 4. 둘다 재미있게 본 영화 (8점 이상, 조건에 맞지 않으면 빈 리스트)
+            # 4. 둘다 재미있게 본 영화
             together_liked_movies : List[MovieTogetherLiked] = await self._get_together_liked_movies(user_id, partner_user_id)
             
             # 5. GPT에 넘겨서 추천 이유 생성
@@ -141,21 +141,18 @@ class UserService:
         partner_movies_rating : List[MovieSimple] = await self.movie_repo.search_similar_movies(partner_user_id, partner_preference_vector_l2, top_k)
         
         # 3. 결과 합치기 및 중복 제거
-        all_movies : List[MovieSimple] = user_movies_embedding + partner_movies_embedding + user_movies_rating + partner_movies_rating
+        temp_list : List[MovieSimple] = user_movies_embedding + partner_movies_embedding + user_movies_rating + partner_movies_rating
         seen = set()
-        unique_movies : List[MovieSimple] = []
+        result : List[MovieSimple] = []
         
-        for movie in all_movies:
+        for movie in temp_list:
             if movie.movie_id not in seen:
                 seen.add(movie.movie_id)
-                unique_movies.append(movie)
-        
-        # 4. 정렬 및 변환 (랜덤성 추가로 다양성 확보)
-        unique_movies.sort(key=lambda x: (getattr(x, 'vote_count', 0), str(getattr(x, 'release_date', '') or '')), reverse=True)
-        unique_movies = unique_movies[:20]
+                result.append(movie)
+        result = result[:20]
         
         recommended_movies: List[MovieRecommendation] = []
-        for movie in unique_movies:
+        for movie in result:
             recommended_movies.append(MovieRecommendation(MovieSimple.model_validate(movie)))
         
         # 5. 6개 이상 2의 배수로 제한
@@ -176,14 +173,14 @@ class UserService:
         
         return movies[:max_even_count]
     
-    async def _get_together_liked_movies(self, user_id: int, partner_user_id: int) -> List[MovieTogetherLiked]:
+    async def _get_together_liked_movies(self, user_id: int, partner_user_id: int, min_rating: int = 7) -> List[MovieTogetherLiked]:
         """
-        두 사용자가 모두 8점 이상으로 평가한 영화를 반환합니다.
+        두 사용자가 모두 긍정적으로 평가한 영화를 반환합니다.
         조건에 맞는 영화가 없으면 빈 리스트를 반환합니다.
         """
         try:
-            # Repository에서 두 사용자가 모두 8점 이상으로 평가한 영화를 조회
-            return await self.movie_repo.get_together_liked_movies(user_id, partner_user_id, min_rating=8.0)
+            # Repository에서 두 사용자가 모두 긍정적으로 평가한 영화를 조회
+            return await self.movie_repo.get_together_liked_movies(user_id, partner_user_id, min_rating=min_rating)
         except Exception as e:
             logger.error(f"함께 본 영화 조회 중 오류 발생: {e}", exc_info=True)
             return []
@@ -194,7 +191,7 @@ class UserService:
         """
         user_ratings : List[UserRating] = await self.user_repo.get_user_ratings(user_id)
         user_ratings_agg : List[UserRatingAgg] = await self.user_repo.get_user_ratings_by_genre(user_id)
-        user_text = self._format_user_ratings_for_embedding(user_ratings, user_ratings_agg)
+        user_text : str = self._format_user_ratings_for_embedding(user_ratings, user_ratings_agg)
         return self.processor.embedding(user_text)
     
     async def _generate_matching_comment(self, user_text: str, partner_text: str, 
