@@ -215,10 +215,10 @@ class UserService:
             together_liked_movies=together_liked_text,
             comment=comment
         )
-        
+        system_prompt : str = MATCHING_COMMENT_SYSTEM_PROMPT
         # GPT API를 호출하여 매칭 코멘트를 생성합니다.
-        llm_data = await self._call_gpt_api(
-          system_prompt=MATCHING_COMMENT_SYSTEM_PROMPT,
+        llm_data : dict = await self._call_gpt_api(
+          system_prompt=system_prompt,
             user_prompt=user_prompt
         )
         
