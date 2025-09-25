@@ -5,29 +5,30 @@ export default function BackendOAuthRedirect() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    useEffect(() => {
-        const queryParams = new URLSearchParams(location.search);
-        const success = queryParams.get("success");
-        const error = queryParams.get("error");
+  useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+    const success = queryParams.get("success");
+    const error = queryParams.get("error");
 
-        console.log("🔄 백엔드 OAuth 리다이렉트 처리", { success, error });
+    console.log("🔄 백엔드 OAuth 리다이렉트 처리", { success, error });
 
-        if (error) {
-            console.error("❌ OAuth 에러:", error);
-            navigate("/?error=oauth_failed", { replace: true });
-            return;
-        }
+    if (error) {
+      console.error("❌ OAuth 에러:", error);
+      navigate("/?error=oauth_failed", { replace: true });
+      return;
+    }
 
-        if (success === "true") {
-            console.log("✅ OAuth 성공, GoogleLogin 페이지로 이동");
-            navigate("/googlelogin", { replace: true });
-            return;
-        }
+    if (success === "true") {
+      console.log("✅ OAuth 성공, GoogleLogin 페이지로 이동");
+      // window.location 사용하여 강제 페이지 이동
+      window.location.href = "/googlelogin";
+      return;
+    }
 
-        // 기본적으로 로그인 페이지로
-        console.warn("⚠️ 예상치 못한 OAuth 콜백, 로그인 페이지로 이동");
-        navigate("/login", { replace: true });
-    }, [navigate, location.search]);
+    // 기본적으로 로그인 페이지로
+    console.warn("⚠️ 예상치 못한 OAuth 콜백, 로그인 페이지로 이동");
+    navigate("/login", { replace: true });
+  }, [navigate, location.search]);
 
     return (
         <div className="flex justify-center items-center h-screen bg-gray-700 text-white">

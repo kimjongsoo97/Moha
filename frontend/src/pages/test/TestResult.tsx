@@ -1,22 +1,26 @@
 import Button from "../../components/common/Button";
 
 // src/pages/test/TestResult.tsx
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import MyPreferenceResult from "../../components/container/MyPreferenceResult";
 import PreferenceChemySection from "../../components/section/PreferenceChemySection";
 import ResultButtonSection from "../../components/section/ResultButtonSection";
-import TestShareModal from "../../components/modal/TestShareModal";
 import { MOVIE_PERSONALITY_TYPES } from "../../constants/MoviePersonalityData";
 import type { MoviePersonalityType } from "../../types/movie/MoviePersonalityType";
 
 import { type OnboardingStatus, postOnboardingResult, putOnboardingResult } from "@/apis/testApi";
+import { toPng } from 'html-to-image'; // 패키지 설치 후 주석 해제
+import { useConfirm } from "../../components/common/ConfirmContext";
 
 export default function PreferenceTestResultPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [showModal, setShowModal] = useState(false);
+  const { alert } = useConfirm();
+  const [isCapturing, setIsCapturing] = useState(false);
+  const resultPageRef = useRef<HTMLDivElement>(null);
+  const captureAreaRef = useRef<HTMLDivElement>(null);
 
   // 전달받은 값
   const answers = (location.state?.answers as string[]) || [];
@@ -107,14 +111,14 @@ export default function PreferenceTestResultPage() {
   }
 
   // ✅ "더 자세한 추천 받기" 로직: 로그인 상태면 /recommend로 이동
-  const handleGoToRecommend = () => {
+  const handleGoToRecommend = async () => {
     if (!status) {
-      alert("잘못된 접근입니다.");
+      await alert("잘못된 접근입니다.");
       navigate("/login");
       return;
     }
     if (status === "GUEST") {
-      alert("로그인이 필요합니다.");
+      await alert("로그인이 필요합니다.");
       navigate("/login");
       return;
     }
@@ -125,17 +129,17 @@ export default function PreferenceTestResultPage() {
   // "취향 저장하기" 로직
   const handleSaveResult = async () => {
     if (!status) {
-      alert("잘못된 접근입니다.");
+      await alert("잘못된 접근입니다.");
       navigate("/login");
       return;
     }
     if (status === "GUEST") {
-      alert("로그인이 필요합니다.");
+      await alert("로그인이 필요합니다.");
       navigate("/login");
       return;
     }
     if (status !== "CREATE" && status !== "UPDATE") {
-      alert("잘못된 접근입니다.");
+      await alert("잘못된 접근입니다.");
       return;
     }
 
@@ -149,10 +153,10 @@ export default function PreferenceTestResultPage() {
     try {
       if (status === "CREATE") {
         await postOnboardingResult(payload);
-        alert("온보딩 결과 저장 완료");
+        await alert("온보딩 결과 저장 완료");
       } else if (status === "UPDATE") {
         await putOnboardingResult(payload);
-        alert("프로필 저장을 완료했습니다");
+        await alert("프로필 저장을 완료했습니다");
       }
       navigate("/");
     } catch (err: any) {
@@ -160,26 +164,122 @@ export default function PreferenceTestResultPage() {
       const msg = err?.response?.data?.message;
 
       if (statusCode === 409) {
-        alert("온보딩 결과가 이미 존재합니다.");
+        await alert("온보딩 결과가 이미 존재합니다.");
         return;
       }
       if (statusCode === 404) {
-        alert("사용자를 찾을 수 없습니다.");
+        await alert("사용자를 찾을 수 없습니다.");
         return;
       }
-      alert(msg || '저장 중 오류가 발생했습니다.');
+      await alert(msg || '저장 중 오류가 발생했습니다.');
       // console.error(err);
     }
   };
 
-  const handleShareResult = () => setShowModal(true);
+  // 결과 페이지를 이미지로 캡처하고 공유하는 함수
+  const handleShareResult = async () => {
+    console.log('handleShareResult 함수 호출됨');
+    console.log('captureAreaRef.current:', captureAreaRef.current);
+    
+    if (!captureAreaRef.current) {
+      await alert('캡처할 영역을 찾을 수 없습니다.');
+      return;
+    }
+
+    // 로딩 시작
+    setIsCapturing(true);
+
+    try {
+      // console.log('이미지 캡처 시작...');
+      
+      // 약간의 지연 후 캡처 (DOM 준비 시간)
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // 지정된 영역만 이미지로 캡처 (CORS 에러 방지 옵션 적용)
+      const dataUrl = await toPng(captureAreaRef.current, {
+        quality: 0.8, // 품질을 약간 낮춰서 속도 향상
+        backgroundColor: '#ffffff',
+        pixelRatio: 1,
+        cacheBust: false, // 캐시 사용으로 속도 향상
+        skipFonts: true, // 외부 폰트 스킵으로 CORS 에러 방지
+        includeQueryParams: false, // 쿼리 파라미터 제외
+        style: {
+          transform: 'scale(1)',
+          transformOrigin: 'top left'
+        },
+        filter: (node) => {
+          // 문제가 될 수 있는 요소들 제외
+          if (node.tagName === 'STYLE') return false;
+          if (node.tagName === 'SCRIPT') return false;
+          if (node.tagName === 'LINK') return false; // 외부 CSS 링크 제외
+          
+          // 외부 이미지로 인한 CORS 에러 방지
+          if (node.tagName === 'IMG') {
+            const img = node as HTMLImageElement;
+            // 로컬 이미지가 아닌 경우 제외 (CORS 방지)
+            if (img.src && !img.src.startsWith(window.location.origin) && !img.src.startsWith('data:')) {
+              // console.warn('외부 이미지 제외:', img.src);
+              return false;
+            }
+          }
+          
+          return true;
+        }
+      });
+
+      // 이미지를 다운로드
+      // console.log('이미지 캡처 완료, 다운로드 시작...');
+      const timestamp = Date.now();
+      const randomNum = Math.floor(Math.random() * 10000);
+      const filename = `mohacinema_${timestamp}_${randomNum}.png`;
+      
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = dataUrl;
+      link.click();
+      // console.log('이미지 다운로드 완료:', filename);
+
+      // 성공 알림
+      await alert('이미지가 성공적으로 저장되었습니다!');
+
+    } catch (error) {
+      // console.error('이미지 캡처 중 오류가 발생했습니다:', error);
+      
+      // 폴백: Web Share API 시도
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: '영화 취향 검사 결과',
+            text: `나는 ${result.name} 타입이에요! 모하에서 영화 취향 검사를 해보세요.`,
+            url: window.location.href
+          });
+        } else {
+          // Web Share API를 지원하지 않는 경우 URL 복사
+          await navigator.clipboard.writeText(window.location.href);
+          // alert('이미지 저장에 실패했지만, 결과 페이지 링크가 클립보드에 복사되었습니다!');
+        }
+        } catch (fallbackError) {
+          // console.error('폴백 공유도 실패:', fallbackError);
+          // 마지막 폴백: 에러 알림
+          await alert('공유 기능에 문제가 발생했습니다.');
+        }
+    } finally {
+      // 로딩 상태 해제
+      setIsCapturing(false);
+    }
+  };
+
   const handleRetakeTest = () => navigate("/test/preview");
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
 
   return (
     <div className="w-full min-h-screen bg-white">
       <div className="w-full mx-auto px-4 py-6">
-        <MyPreferenceResult result={result} />
+        {/* 이미지 캡처 대상 영역 */}
+        <div ref={captureAreaRef}>
+          <MyPreferenceResult result={result} />
+          <PreferenceChemySection result={result} />
+        </div>
 
         <RowMovieSection
           title="나에게 맞는 추천 영화"
@@ -189,7 +289,6 @@ export default function PreferenceTestResultPage() {
           hideRank={true}
         />
 
-        <PreferenceChemySection result={result} />
 
         <ResultButtonSection
           onDetailedRecommendation={handleGoToRecommend}
@@ -197,10 +296,9 @@ export default function PreferenceTestResultPage() {
           onRetakeTest={handleRetakeTest}
           onSaveResult={handleSaveResult}
           showSaveButton={status !== "GUEST"}
+          isCapturing={isCapturing}
         />
       </div>
-
-      <TestShareModal isOpen={showModal} onClose={() => setShowModal(false)} />
     </div>
   );
 }
