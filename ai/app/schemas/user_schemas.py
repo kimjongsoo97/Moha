@@ -71,13 +71,13 @@ class UserRating(InternalBase):
     original_title: str = Field(...)
     keywords: List[str] = Field(default_factory=list)
     genre_cache: List[str] = Field(default_factory=list)
-    director: str = Field(...)
+    director: Optional[str] = Field(None)
     release_date: Optional[date] = Field(None)
     origin_country: List[str] = Field(default_factory=list)
-    runtime: int = Field(...)
-    vote_count: int = Field(...)
-    adult: bool = Field(...)
-    movie_vector: np.ndarray = Field(...)
+    runtime: Optional[int] = Field(None)
+    vote_count: Optional[int] = Field(None)
+    adult: bool = Field(False)
+    movie_vector: np.ndarray = Field(default_factory=np.array)
 
 class UserRatingAgg(InternalBase):
     """
