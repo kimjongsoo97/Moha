@@ -276,13 +276,11 @@ class UserService:
         
         # 1. 사용자 프로필 정보를 조회합니다.
         user_id : int = request.user_id
-        try:
-            user_profile : UserProfile = await self.user_repo.get_user_profile(user_id)
-            user_profile_formatted : str = format_user_profile(user_profile)
-        except ValueError as e:
-            if "user_profile not found" in str(e):
-                raise HTTPException(status_code=404, detail="사용자 프로필을 찾을 수 없습니다")
-            raise HTTPException(status_code=500, detail=f"프로필 조회 중 오류 발생: {str(e)}")
+        user_profile : UserProfile = await self.user_repo.get_user_profile(user_id)
+        
+        if not user_profile:
+            raise HTTPException(status_code=404, detail="사용자 프로필을 찾을 수 없습니다")
+        user_profile_formatted : str = format_user_profile(user_profile)
 
         # 2. 사용자 레이팅 정보를 조회합니다.
         user_ratings : List[UserRating] = await self.user_repo.get_user_ratings(user_id)

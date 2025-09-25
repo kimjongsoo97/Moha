@@ -123,13 +123,8 @@ class UserRepository:
         """)
         try:
             result = await self.db.execute(query, {"user_id": user_id})
-            row = result.fetchone()
-            if row is None:
-                raise ValueError("user_profile not found")
-            return UserProfile(
-                onboarding_type=row.onboarding_type,
-                one_liner=row.one_liner,
-                hashtags=row.hashtags)
+            row = result.mappings()
+            return UserProfile.model_validate(row)
         except Exception as e:
             raise
         
@@ -150,14 +145,8 @@ class UserRepository:
         """)
         try:
             result = await self.db.execute(query, {"user_id": user_id})
-            rows = result.fetchall()
-            return [
-                UserRatingDistribution(
-                    rating=row.rating,
-                    count=row.count
-                )
-                for row in rows
-            ]
+            rows = result.mappings()
+            return [UserRatingDistribution.model_validate(row) for row in rows]
         except Exception as e:
             raise
     
