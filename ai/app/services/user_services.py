@@ -15,6 +15,7 @@ from app.services.utils.formatting import (
     format_together_liked_movies, format_user_profile, format_user_ratings_distribution
 )
 from typing import List
+import asyncio
 import logging
 import numpy as np
 import httpx
@@ -280,21 +281,20 @@ class UserService:
         
         if not user_profile:
             raise HTTPException(status_code=404, detail="사용자 프로필을 찾을 수 없습니다")
-        user_profile_formatted : str = format_user_profile(user_profile)
-
-        # 2. 사용자 레이팅 정보를 조회합니다.
-        user_ratings : List[UserRating] = await self.user_repo.get_user_ratings(user_id)
-        user_ratings_formatted : str = format_user_ratings(user_ratings)
-            
-        # 3. 사용자 장르 별 선호도 정보를 조회합니다. (장르 매핑 전 데이터를 그대로 전송송)
-        user_rating_genre_aggs : List[UserRatingAgg] = await self.user_repo.get_user_ratings_by_genre(user_id)
-        user_rating_genre_aggs_formatted : str = format_user_rating_aggs(user_rating_genre_aggs)
+          
+        # 2. 사용자 레이팅 정보 / 장르별 선호도 / 레이팅 분포 정보를 조회합니다.
+        user_ratings, user_rating_genre_aggs, user_rating_distributions = await asyncio.gather(
+            self.user_repo.get_user_ratings(user_id),
+            self.user_repo.get_user_ratings_by_genre(user_id), 
+            self.user_repo.get_user_ratings_distribution(user_id))
         
-        # 4. 사용자 레이팅 분포 정보를 조회합니다.
-        user_rating_distributions : List[UserRatingDistribution] = await self.user_repo.get_user_ratings_distribution(user_id)
+        # 3. 사용자 프로필 정보 / 레이팅 정보 / 장르별 선호도 / 레이팅 분포 정보를 포맷팅합니다.
+        user_profile_formatted : str = format_user_profile(user_profile)
+        user_ratings_formatted : str = format_user_ratings(user_ratings)
+        user_rating_genre_aggs_formatted : str = format_user_rating_aggs(user_rating_genre_aggs)
         user_rating_distributions_formatted : str = format_user_ratings_distribution(user_rating_distributions)
         
-        # 5. GMS API를 활용하여 사용자 프로필 정보를 생성합니다.
+        # 4. GMS API를 활용하여 사용자 프로필 정보를 생성합니다.
         user_prompt : str = PROFILE_COMMENT_PROMPT_TEMPLATE.format(
             user_profile=user_profile_formatted,  
             user_ratings=user_ratings_formatted,
