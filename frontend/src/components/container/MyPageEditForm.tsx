@@ -6,6 +6,7 @@ import Input from "../common/Input";
 import Checkbox from "../common/Checkbox";
 import { getProfile, patchProfile } from "@/apis/userApi";
 import { checkNickname } from "@/apis/authApi";
+import { useUserStore } from "@/stores/userStore";
 
 export default function MyPageEditForm() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function MyPageEditForm() {
   const [availableHashtags, setAvailableHashtags] = useState<string[]>([]);
   const [hashtags, setHashtags] = useState<Record<string, boolean>>({});
   const [showMyRating, setShowMyRating] = useState(true);
+  const provider = useUserStore((state) => state.user?.provider);
 
   useEffect(() => {
     (async () => {
@@ -34,7 +36,7 @@ export default function MyPageEditForm() {
         setAvailableHashtags(Object.keys(data.hashtags || {}));
       } catch (err) {
         // console.error("프로필 불러오기 실패:", err);
-        navigate('/login');
+        navigate("/login");
       }
     })();
   }, []);
@@ -46,8 +48,10 @@ export default function MyPageEditForm() {
     }));
   };
 
-  // 닉네임 중복 확인 
-  const handleNicknameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // 닉네임 중복 확인
+  const handleNicknameChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const newNickname = e.target.value;
     setNickname(newNickname);
 
@@ -91,12 +95,12 @@ export default function MyPageEditForm() {
     }
   };
 
-  const handleChangePassword = () => navigate('/mypage/editPassword');
- const handleDeleteAccount = () => {
-  navigate("/mypage/delete", {
-    state: { email },   // ✅ email 전달
-  });
-};
+  const handleChangePassword = () => navigate("/mypage/editPassword");
+  const handleDeleteAccount = () => {
+    navigate("/mypage/delete", {
+      state: { email }, // ✅ email 전달
+    });
+  };
 
   return (
     <div className="w-full mx-auto px-6 py-12">
@@ -115,7 +119,7 @@ export default function MyPageEditForm() {
             value={nickname}
             onChange={handleNicknameChange}
             placeholder="닉네임을 입력하세요"
-            className={isNicknameDuplicated ? "pr-40 border-red-500" : ""} 
+            className={isNicknameDuplicated ? "pr-40 border-red-500" : ""}
           />
           {isNicknameDuplicated && (
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-red-500 whitespace-nowrap">
@@ -150,28 +154,29 @@ export default function MyPageEditForm() {
         <Button
           onClick={handleSave}
           text="저장하기"
-          variant={isNicknameDuplicated? "secondary":"primary"}
+          variant={isNicknameDuplicated ? "secondary" : "primary"}
           className="w-full font-bold py-4 px-6 rounded-full"
         />
-                <div className="flex space-x-3">
-          <Button
-            onClick={handleChangePassword}
-            text="비밀번호 변경하기"
-            variant="secondary"
-            className="w-auto font-bold py-4 px-6 rounded-full"
-            // className="w-auto flex-1 bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium"
-          />
-          </div>
 
-          <div className="flex justify-end">
-            <button
-              onClick={handleDeleteAccount}
-              className="text-sm text-gray-500 hover:text-gray-700 underline"
-            >
-              탈퇴하기
-            </button>
+        {provider === "LOCAL" && (
+          <div className="flex space-x-3">
+            <Button
+              onClick={handleChangePassword}
+              text="비밀번호 변경하기"
+              variant="secondary"
+              className="w-auto font-bold py-4 px-6 rounded-full"
+              // className="w-auto flex-1 bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium"
+            />
           </div>
-
+        )}
+        <div className="flex justify-end">
+          <button
+            onClick={handleDeleteAccount}
+            className="text-sm text-gray-500 hover:text-gray-700 underline"
+          >
+            탈퇴하기
+          </button>
+        </div>
       </div>
     </div>
   );
