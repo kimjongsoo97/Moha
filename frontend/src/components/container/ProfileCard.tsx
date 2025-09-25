@@ -103,7 +103,7 @@ export default function ProfileCard({
               key={index}
               className="text-custom-red text-xs bg-red-100 px-2 py-0.5  rounded-full"
             >
-              # {tag}
+              {tag}
             </span>
           ))}
         </div>
