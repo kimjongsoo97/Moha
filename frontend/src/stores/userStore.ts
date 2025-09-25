@@ -89,7 +89,7 @@ export const useUserStore = create<UserState>()(
               id: d?.userId ?? d?.id,
               email: d?.email ?? null,
               nickname: d?.nickname ?? null,
-              provider: (d?.oauthProvider ?? d?.provider ?? "LOCAL") as "GOOGLE" | "LOCAL",
+              provider: (d?.type as "GOOGLE" | "LOCAL") ?? "LOCAL", 
               profileUrl: d?.profileUrl ?? null,
             },
           });
