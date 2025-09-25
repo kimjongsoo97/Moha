@@ -16,15 +16,15 @@ import java.util.Optional;
 @Repository
 public interface MovieRepository extends JpaRepository<Movie,Long> {
 
-    // 랜덤하게 뿌리기 (장르 포함)
-    // 두단계 조회
-    // 1단계: 랜덤 영화 ID만 가져오기 (빠름)
-    @Query("SELECT m.movieId FROM Movie m WHERE m.overview IS NOT NULL ORDER BY RANDOM()")
-    Page<Long> findRandomMovieIds(Pageable pageable);
-
-    // 2단계: 해당 ID들의 영화+장르 정보 가져오기
-    @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId IN :movieIds")
-    List<Movie> findMoviesWithGenresByIds(@Param("movieIds") List<Long> movieIds);
+//    // 랜덤하게 뿌리기 (장르 포함)
+//    // 두단계 조회
+//    // 1단계: 랜덤 영화 ID만 가져오기 (빠름)
+//    @Query("SELECT m.movieId FROM Movie m WHERE m.overview IS NOT NULL ORDER BY RANDOM()")
+//    Page<Long> findRandomMovieIds(Pageable pageable);
+//
+//    // 2단계: 해당 ID들의 영화+장르 정보 가져오기
+//    @Query("SELECT m FROM Movie m LEFT JOIN FETCH m.genres WHERE m.movieId IN :movieIds")
+//    List<Movie> findMoviesWithGenresByIds(@Param("movieIds") List<Long> movieIds);
 
         // PostgreSQL 네이티브 랜덤 조회 (로그인 전용: 평가하지 않은 영화만)
         @Query(value = """

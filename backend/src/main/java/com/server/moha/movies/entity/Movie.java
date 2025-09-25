@@ -79,13 +79,13 @@ public class Movie extends BaseTimeEntity {
     @JdbcTypeCode(SqlTypes.ARRAY)   // Postgres text[] 매핑
     private String[] genreCache;
 
-    // 장르 매핑 (movie_id <-> genre_id 기반)
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "movie_genres",
-            schema = "movies",
-            joinColumns = @JoinColumn(name = "movie_id"),
-            inverseJoinColumns = @JoinColumn(name = "genre_id")
-    )
-    private Set<Genre> genres = new HashSet<>();
+//    // 장르 매핑 (movie_id <-> genre_id 기반)
+//    @ManyToMany(fetch = FetchType.LAZY)
+//    @JoinTable(
+//            name = "movie_genres",
+//            schema = "movies",
+//            joinColumns = @JoinColumn(name = "movie_id"),
+//            inverseJoinColumns = @JoinColumn(name = "genre_id")
+//    )
+//    private Set<Genre> genres = new HashSet<>();
 }
