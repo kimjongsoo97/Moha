@@ -46,8 +46,8 @@ export default function PreferenceChemyCard({ type, personalityTypeId, percentag
   return (
     <div className={`border border-1 border-gray-200 rounded-lg p-4 shadow-sm`}>
       <div className="flex items-center justify-between mb-1">
-        <h3 className={`font-bold ${textColor} text-lg`}>{titleText}</h3>
-        <div className={`text-2xl font-bold ${percentageColor}`}>{percentage}%</div>
+        <h3 className={`font-bold ${textColor} md:text-lg text-base`}>{titleText}</h3>
+        <div className={`md:text-xl text-base font-bold ${percentageColor}`}>{percentage}%</div>
       </div>
       <div className="flex items-center mb-3">
         <img src={imagePath} alt={personalityName} className="w-full h-full object-cover object-top" />

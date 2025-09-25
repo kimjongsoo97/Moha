@@ -6,6 +6,7 @@ interface ResultButtonSectionProps {
   onRetakeTest: () => void;
   onSaveResult?: () => void;
   showSaveButton?: boolean;
+  isCapturing?: boolean;
   className?: string;
 }
 
@@ -38,6 +39,7 @@ export default function ResultButtonSection({
   onRetakeTest,
   onSaveResult,
   showSaveButton = false,
+  isCapturing = false,
   className = '' 
 }: ResultButtonSectionProps) {
   return (
@@ -46,23 +48,33 @@ export default function ResultButtonSection({
         onClick={onDetailedRecommendation} 
         text="더 자세한 영화 추천받기" 
         variant='primary'
+        disabled={isCapturing}
       />
-      <Button 
-        onClick={onShareResult} 
-        text="결과 공유하기" 
-        variant='empty'
-      />
+      {isCapturing ? (
+        <div className="h-14 w-full text-lg py-3 px-8 rounded-lg font-bold transition-colors whitespace-nowrap bg-transparent border border-custom-red text-custom-red opacity-80 cursor-not-allowed flex items-center justify-center">
+          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+          이미지 저장 중...
+        </div>
+      ) : (
+        <Button 
+          onClick={onShareResult} 
+          text="결과 저장하기"
+          variant='empty'
+        />
+      )}
       <Button 
         onClick={onRetakeTest} 
         text="다시 검사하기" 
         variant='ghost'
-        className='border border-custom-darkgray'
+        className={`border border-custom-darkgray ${isCapturing ? "opacity-50 cursor-not-allowed" : ""}`}
+        disabled={isCapturing}
       />
       {showSaveButton && onSaveResult && (
         <Button
           onClick={onSaveResult}
-          text="취향 저장하기"
+          text="프로필 업데이트 하기"
           variant="primary"
+          disabled={isCapturing}
         />
       )}
     </div>

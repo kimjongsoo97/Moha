@@ -1,5 +1,7 @@
 // frontend/src/components/common/AnswerButton.tsx
 
+import { useEffect } from 'react';
+
 interface AnswerButtonProps {
   text: string;
   onClick: () => void;
@@ -27,10 +29,44 @@ interface AnswerButtonProps {
  * @returns {JSX.Element} 답변 버튼 컴포넌트
  */
 export default function AnswerButton({ text, onClick, className = '' }: AnswerButtonProps) {
+  useEffect(() => {
+    // 컴포넌트가 마운트될 때 한 번만 스타일 추가
+    const styleId = 'answer-button-hover-styles';
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement('style');
+      style.id = styleId;
+      style.textContent = `
+        @media (hover: hover) and (pointer: fine) {
+          .answer-button:hover {
+            background-color: #fef2f2 !important;
+            border-color: #dc2626 !important;
+            color: #ef4444 !important;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+  }, []);
+
   return (
     <button
       onClick={onClick}
-      className={`w-full h-[clamp(44px,6vw,60px)] rounded-lg mx-auto bg-gray-50 text-gray-700 border-2 border-gray-200 hover:bg-red-100 hover:border-red-600 hover:text-red-500 px-[clamp(12px,2.5vw,24px)] text-[clamp(14px,2.2vw,18px)] transition-colors cursor-pointer flex items-center justify-center ${className}`}
+      tabIndex={-1}
+      className={`
+        answer-button
+        w-full h-[clamp(44px,6vw,60px)] rounded-lg mx-auto 
+        bg-gray-50 text-gray-700 border-2 border-gray-200 
+        px-[clamp(12px,2.5vw,24px)] text-[clamp(14px,2.2vw,18px)] 
+        transition-colors cursor-pointer flex items-center justify-center
+        outline-none select-none
+        ${className}
+      `}
+      style={{
+        WebkitTapHighlightColor: 'transparent',
+        WebkitUserSelect: 'none',
+        userSelect: 'none',
+        outline: 'none'
+      }}
     >
       {text}
     </button>
