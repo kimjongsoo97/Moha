@@ -46,12 +46,12 @@ export default function ProfileCard({
   const bestGenres = genreData
     .filter((item) => item.score === maxScore)
     .map((item) => item.genre)
-    .slice(0, 2);
+    .slice(0, 1);
 
   const worstGenres = genreData
     .filter((item) => item.score === minScore)
     .map((item) => item.genre)
-    .slice(0, 2);
+    .slice(0, 1);
 
   const totalGenreScore = genreData.reduce((acc, cur) => acc + cur.score, 0);
   const level = userProfile.level;
@@ -103,7 +103,7 @@ export default function ProfileCard({
               key={index}
               className="text-custom-red text-xs bg-red-100 px-2 py-0.5  rounded-full"
             >
-              # {tag}
+              {tag}
             </span>
           ))}
         </div>

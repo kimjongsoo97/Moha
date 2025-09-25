@@ -28,7 +28,7 @@ interface MyPreferenceResultProps {
  */
 export default function MyPreferenceResult({ result }: MyPreferenceResultProps) {
   return (
-    <div className="bg-white text-center p-6 mb-8 shadow-sm rounded-xl overflow-hidden">
+    <div className="bg-white text-center p-6  rounded-xl overflow-hidden">
       {/* 결과 유형 */}
 
       <h1 className="text-lg text-gray-800 text-center">나의 영화 취향은</h1>
@@ -41,7 +41,7 @@ export default function MyPreferenceResult({ result }: MyPreferenceResultProps) 
 
       <img src={result.imagePath} alt={result.name} className="w-full max-w-[500px] mx-auto h-full object-cover object-top mb-6" />
 
-      <p className="bg-grayscale-10 rounded-xl mb-6 text-grayscale-40 leading-relaxed p-6 px-16">{result.description}</p>
+      <p className="bg-grayscale-10 rounded-xl mb-6 text-grayscale-40 leading-relaxed p-8 px-16 break-all">{result.description}</p>
     </div>
   );
 }
