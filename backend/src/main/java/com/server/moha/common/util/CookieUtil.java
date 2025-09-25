@@ -34,7 +34,7 @@ public class CookieUtil {
     public ResponseCookie expireAccessTokenCookie() {
         return ResponseCookie.from(AT_COOKIE, "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .sameSite("None")
                 .path("/")
                 .maxAge(0)
