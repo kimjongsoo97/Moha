@@ -109,7 +109,6 @@ export default function MatchingInputPage() {
             님과 <br />영화 궁합보기 */}
             <span className="text-red-500">{partnerNickname ? partnerNickname.split("@")[0] : "친구"}</span>
             님과 영화 궁합보기
-            {partnerNickname}
           </p>
         </div>
 
