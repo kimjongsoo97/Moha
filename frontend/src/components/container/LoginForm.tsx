@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import Button from "../common/Button";
 import Input from "../common/Input";
 import { login, redirectToGoogleLogin } from "@/apis/authApi";
@@ -8,10 +8,29 @@ import { useUserStore } from "../../stores/userStore";
 
 export default function LoginForm() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const setLogin = useUserStore((state) => state.setLogin);
+
+  const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
+
+  // ✅ 보호 라우트에서 튕겨왔을 때 한 번만 안내
+  useEffect(() => {
+    const reason = (location.state as any)?.reason;
+    if (reason === "auth-required") {
+      alert("로그인 후 이용가능한 서비스입니다.");
+      // 뒤로가기 시 중복 알림 방지
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location, navigate]);
+
+  // ✅ 로그인 성공 후 되돌아갈 경로 계산
+  const returnTo = useMemo(() => {
+    const from = (location.state as any)?.from?.pathname;
+    return typeof from === "string" ? from : "/";
+  }, [location.state]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,8 +54,14 @@ export default function LoginForm() {
         nickname: res.data.data.nickname,
         provider: res.data.data.type,
       });
+
+      // 서버 기준 세션 재검증 → store 동기화
+      await bootstrapAuth();
+
       alert("로그인이 완료되었습니다!");
-      navigate("/"); // 메인 페이지로 이동
+      // 메인 페이지로 이동
+      // navigate("/"); // 메인 페이지로 이동
+      navigate(returnTo, { replace: true });
     } catch (err: any) {
       // console.error("로그인 실패:", err);
       alert("이메일 또는 비밀번호가 올바르지 않습니다.");
@@ -49,22 +74,22 @@ export default function LoginForm() {
   // const handleLogin = async (e: React.FormEvent) => {
   //   e.preventDefault();
   //   if (isLoading) return;
-
+  //
   //   if (!email.trim() || !password.trim()) {
   //     alert("이메일과 비밀번호를 입력해주세요.");
   //     return;
   //   }
-
+  //
   //   setIsLoading(true);
-
+  //
   //   try {
   //     const res = await login({ email, password });
-
+  //
   //     console.log("✅ 로그인 응답 전체:", res);
   //     console.log("✅ 응답 데이터:", res.data.data);
-
+  //
   //     //  개발환경용
-
+  //
   //     const token = res?.data?.data?.token;
   //     const expiresIn = res?.data?.expiresIn ?? 3600;
   //     if (token) {
@@ -77,19 +102,19 @@ export default function LoginForm() {
   //       const expireDate = new Date();
   //       expireDate.setSeconds(expireDate.getSeconds() + expiresIn);
   //       console.log("✅ 계산된 만료 시각:", expireDate.toUTCString());
-
+  //
   //       // 쿠키 세팅
   //       document.cookie = `AT=${token}; path=/; expires=${expireDate.toUTCString()}`;
   //       console.log("✅ 세팅 직후 document.cookie:", document.cookie);
   //     } else {
   //       console.warn("⚠️ 응답에 token 없음!");
   //     }
-
+  //
   //     setLogin({
   //       nickname: res.data.data.userInfo.nickname,
   //       provider: res.data.data.userInfo.type,
   //     });
-
+  //
   //     alert("로그인이 완료되었습니다!");
   //     navigate("/");
   //   } catch (err: any) {
