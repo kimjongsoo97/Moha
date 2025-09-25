@@ -104,15 +104,8 @@ class UserRepository:
         """)
         try:
             result = await self.db.execute(query, {"user_id": user_id})
-            rows = result.fetchall()
-            return [
-                UserRatingAgg(
-                    genre_name=row.genre_name,
-                    avg_rating=float(row.avg_rating),
-                    count=int(row.count)
-                )
-                for row in rows
-            ]
+            rows = result.mappings()
+            return [UserRatingAgg.model_validate(row) for row in rows]
         except Exception as e:
             raise
         
