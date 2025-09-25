@@ -29,17 +29,12 @@ public interface WishlistRepository extends JpaRepository<Wishlist, WishlistId> 
           m.poster_path     AS posterPath,
           m.adult           AS adult,
           w.created_at      AS createdAt,
-          COALESCE(
-            ARRAY_AGG(g.genre_name ORDER BY g.genre_name) FILTER (WHERE g.genre_id IS NOT NULL),
-            '{}'
-          )                 AS genres,
+          COALESCE(m.genre_cache, '{}') AS genres,
           m.origin_country  AS countries,
           m.release_date    AS releaseDate,
           MAX(ur.rating)::double precision / 2.0 AS myRating
         FROM app.wishlist w
         JOIN movies.movies m ON m.movie_id = w.movie_id
-        LEFT JOIN movies.movie_genres mg ON mg.movie_id = w.movie_id
-        LEFT JOIN movies.genres g ON g.genre_id = mg.genre_id
         LEFT JOIN app.user_rating ur
                ON ur.user_id = w.user_id
               AND ur.movie_id = w.movie_id
@@ -56,7 +51,8 @@ public interface WishlistRepository extends JpaRepository<Wishlist, WishlistId> 
           m.adult,
           w.created_at,
           m.origin_country,
-          m.release_date
+          m.release_date,
+          m.genre_cache
         ORDER BY w.created_at DESC, w.movie_id DESC
         LIMIT :limitPlusOne
         """, nativeQuery = true)
