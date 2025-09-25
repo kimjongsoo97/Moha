@@ -175,12 +175,16 @@ public class UserService {
 
         String profileUrl = (profile != null) ? profile.getOnboardingProfileUrl() : null;
 
+        OAuthProviderType type = user.getOauthProvider() != null ? user.getOauthProvider() : OAuthProviderType.LOCAL;
+
+
         return MyInfoResponse.builder()
                 .email(user.getEmail())
                 .nickname(user.getNickname())
                 .profileUrl(profileUrl)              // 조회 전용
                 .hashtags(hashtags)
                 .showMyRating(user.getShowMyRating())
+                .type(type.toString())
                 .build();
     }
 
