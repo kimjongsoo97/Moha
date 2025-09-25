@@ -7,7 +7,7 @@ import Button from "../../components/common/Button";
 import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "@/components/section/RowMovieSection";
 import { getMyProfile, analysisProfile } from "@/apis/profileApi";
-import { toPng } from 'html-to-image';
+import html2canvas from 'html2canvas';
 import { useConfirm } from "../../components/common/ConfirmContext";
 
 interface UserData {
@@ -219,43 +219,67 @@ export default function MyProfile() {
     setIsCapturing(true);
 
     try {
-      // 약간의 지연 후 캡처 (DOM 준비 시간)
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // DOM 렌더링을 위한 대기 시간
+      await new Promise(resolve => setTimeout(resolve, 300));
       
-      // ProfileCard 영역만 이미지로 캡처
-      const dataUrl = await toPng(profileCardRef.current, {
-        quality: 0.8,
-        backgroundColor: '#ffffff',
-        pixelRatio: 1,
-        cacheBust: false,
-        skipFonts: true,
-        includeQueryParams: false,
-        style: {
-          transform: 'scale(1)',
-          transformOrigin: 'top left'
-        },
-        filter: (node) => {
-          // 문제가 될 수 있는 요소들 제외
-          if (node.tagName === 'STYLE') return false;
-          if (node.tagName === 'SCRIPT') return false;
-          if (node.tagName === 'LINK') return false;
-          
-          // 외부 이미지로 인한 CORS 에러 방지
-          if (node.tagName === 'IMG') {
-            const img = node as HTMLImageElement;
-            if (img.src && !img.src.startsWith(window.location.origin) && !img.src.startsWith('data:')) {
-              return false;
-            }
-          }
-          
-          return true;
+      // 레이아웃 강제 안정화 및 스타일 고정
+      const element = profileCardRef.current;
+      element.style.transform = 'translateZ(0)';
+      element.style.position = 'relative';
+      element.style.top = '0';
+      element.style.left = '0';
+      element.style.margin = '0';
+      element.style.padding = element.style.padding || '0';
+      
+      // 모든 텍스트 요소의 line-height 고정
+      const textElements = element.querySelectorAll('*');
+      textElements.forEach((el: any) => {
+        if (el.style) {
+          el.style.lineHeight = el.style.lineHeight || 'normal';
+          el.style.verticalAlign = 'baseline';
         }
       });
+      
+      // 해시태그 텍스트만 위로 조정
+      const hashtagElements = element.querySelectorAll('[class*="bg-red"], [class*="bg-pink"], span');
+      hashtagElements.forEach((el: any) => {
+        if (el.textContent && el.textContent.includes('#')) {
+          el.style.transform = 'translateY(-3px)';
+          el.style.display = 'inline-block';
+        }
+      });
+      
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // html2canvas로 ProfileCard 영역 캡처
+      const canvas = await html2canvas(profileCardRef.current, {
+        backgroundColor: '#ffffff',
+        scale: 1,
+        useCORS: true,
+        allowTaint: true,
+        scrollX: 0,
+        scrollY: 0,
+        x: 0,
+        y: 0,
+        ignoreElements: (element) => {
+          // 외부 이미지만 제외
+          if (element.tagName === 'IMG') {
+            const img = element as HTMLImageElement;
+            if (img.src && !img.src.startsWith(window.location.origin) && !img.src.startsWith('data:') && !img.src.startsWith('blob:')) {
+              console.log('외부 이미지 제외:', img.src);
+              return true;
+            }
+          }
+          return false;
+        }
+      });
+      
+      const dataUrl = canvas.toDataURL('image/png', 0.9);
 
       // 이미지를 다운로드
       const timestamp = Date.now();
       const randomNum = Math.floor(Math.random() * 10000);
-      const filename = `mohacinema_profile_${timestamp}_${randomNum}.png`;
+      const filename = `mohaprofile_${timestamp}_${randomNum}.png`;
       
       const link = document.createElement('a');
       link.download = filename;
@@ -266,6 +290,8 @@ export default function MyProfile() {
       await alert('프로필 이미지가 성공적으로 저장되었습니다!');
 
     } catch (error) {
+      console.error('이미지 캡처 중 오류가 발생했습니다:', error);
+      
       // 폴백: Web Share API 시도
       try {
         if (navigator.share) {
