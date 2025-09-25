@@ -1,12 +1,14 @@
 // frontend/src/pages/mypage/MyProfile.tsx
 
-import { type ReactElement, useEffect, useState, useCallback } from "react";
+import { type ReactElement, useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
 import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "@/components/section/RowMovieSection";
 import { getMyProfile, analysisProfile } from "@/apis/profileApi";
+import { toPng } from 'html-to-image';
+import { useConfirm } from "../../components/common/ConfirmContext";
 
 interface UserData {
   nickname: string;
@@ -24,8 +26,11 @@ interface UserData {
 
 export default function MyProfile() {
   const navigate = useNavigate();
+  const { alert } = useConfirm();
   const [loading, setLoading] = useState(false);
+  const [isCapturing, setIsCapturing] = useState(false);
   const [userData, setUserData] = useState<any | null>(null);
+  const profileCardRef = useRef<HTMLDivElement>(null);
 
   // 🔹 1️⃣ 재사용 가능한 fetch 함수
   const fetchMyProfile = useCallback(async () => {
@@ -202,22 +207,101 @@ export default function MyProfile() {
   const handleWishlist = () => navigate("/mypage/wishlist");
   const handleEditProfile = () => navigate("/mypage/edit");
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
-  const handleProfileSave = () => navigate("/mypage/edit");
-  // 1️⃣ MyProfile 컴포넌트 안쪽
+  
+  // 프로필 이미지 저장 함수
+  const handleProfileSave = async () => {
+    if (!profileCardRef.current) {
+      await alert('캡처할 영역을 찾을 수 없습니다.');
+      return;
+    }
+
+    // 로딩 시작
+    setIsCapturing(true);
+
+    try {
+      // 약간의 지연 후 캡처 (DOM 준비 시간)
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // ProfileCard 영역만 이미지로 캡처
+      const dataUrl = await toPng(profileCardRef.current, {
+        quality: 0.8,
+        backgroundColor: '#ffffff',
+        pixelRatio: 1,
+        cacheBust: false,
+        skipFonts: true,
+        includeQueryParams: false,
+        style: {
+          transform: 'scale(1)',
+          transformOrigin: 'top left'
+        },
+        filter: (node) => {
+          // 문제가 될 수 있는 요소들 제외
+          if (node.tagName === 'STYLE') return false;
+          if (node.tagName === 'SCRIPT') return false;
+          if (node.tagName === 'LINK') return false;
+          
+          // 외부 이미지로 인한 CORS 에러 방지
+          if (node.tagName === 'IMG') {
+            const img = node as HTMLImageElement;
+            if (img.src && !img.src.startsWith(window.location.origin) && !img.src.startsWith('data:')) {
+              return false;
+            }
+          }
+          
+          return true;
+        }
+      });
+
+      // 이미지를 다운로드
+      const timestamp = Date.now();
+      const randomNum = Math.floor(Math.random() * 10000);
+      const filename = `mohacinema_profile_${timestamp}_${randomNum}.png`;
+      
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = dataUrl;
+      link.click();
+
+      // 성공 알림
+      await alert('프로필 이미지가 성공적으로 저장되었습니다!');
+
+    } catch (error) {
+      // 폴백: Web Share API 시도
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: '마이 프로필',
+            text: `${userData.nickname}님의 프로필을 확인해보세요!`,
+            url: window.location.href
+          });
+        } else {
+          // Web Share API를 지원하지 않는 경우 URL 복사
+          await navigator.clipboard.writeText(window.location.href);
+        }
+      } catch (fallbackError) {
+        // 마지막 폴백: 에러 알림
+        await alert('이미지 저장 중 문제가 발생했습니다.');
+      }
+    } finally {
+      // 로딩 상태 해제
+      setIsCapturing(false);
+    }
+  };
+  // 프로필 갱신 함수
   const handleUpdateProfile = async () => {
     try {
-      setLoading(true); // 로딩 스피너 표시 (선택)
+      setLoading(true);
       const res = await analysisProfile();
       if (res.data.success) {
         // 재분석이 끝났으면 프로필을 다시 조회
         await fetchMyProfile();
-        alert("프로필이 갱신되었습니다.");
+        await alert("프로필이 갱신되었습니다.");
       } else {
-        alert("프로필 갱신 실패");
+        await alert("프로필 갱신 실패");
       }
     } catch (e) {
       console.error("프로필 갱신 에러", e);
-      alert("프로필 갱신 중 오류가 발생했습니다.");
+      await alert("프로필 갱신 중 오류가 발생했습니다.");
     } finally {
       setLoading(false);
     }
@@ -258,22 +342,31 @@ export default function MyProfile() {
           </div>
         </div>
         {/* 통합 프로필 카드 → ProfileCard로 대체 */}
-        <ProfileCard
-          userProfile={userProfile}
-          ratingDistribution={ratingDistribution}
-          genreData={genreData}
-          createSpiderChartPath={createSpiderChartPath}
-          createGridLines={createGridLines}
-          getGenreLabels={getGenreLabels}
-          ratingCount={ratingCount}
-        />
+        <div ref={profileCardRef}>
+          <ProfileCard
+            userProfile={userProfile}
+            ratingDistribution={ratingDistribution}
+            genreData={genreData}
+            createSpiderChartPath={createSpiderChartPath}
+            createGridLines={createGridLines}
+            getGenreLabels={getGenreLabels}
+            ratingCount={ratingCount}
+          />
+        </div>
 
         <div className="my-12">
-          <Button
-            onClick={handleProfileSave}
-            text="프로필 이미지 저장"
-            variant="primary"
-          />
+          {isCapturing ? (
+            <div className="h-14 w-full text-lg py-3 px-8 rounded-lg font-bold transition-colors whitespace-nowrap bg-custom-red text-white opacity-80 cursor-not-allowed flex items-center justify-center">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+              이미지 저장 중...
+            </div>
+          ) : (
+            <Button
+              onClick={handleProfileSave}
+              text="프로필 이미지 저장"
+              variant="primary"
+            />
+          )}
         </div>
         {favoriteMovies.length > 0 && (
           <div>
