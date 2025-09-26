@@ -12,6 +12,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     description: "복선과 의미를 끝까지 추적하는 탐정형 관객",
     characteristics: PERSONALITY_FEATURES.detective,
     imagePath: "/assets/test-result-img/반전예언가모하.png",
+    userGenre: ["THRILLER", "FANTASY_SF"],
     recommendedMovies: RECOMMENDED_MOVIES.detective,
     compatibility: {
       best: { type: "artist", percentage: 92 },
@@ -26,6 +27,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     description: "난해하고 실험적인 작품에서 희열을 느끼는 타입",
     characteristics: PERSONALITY_FEATURES.artist,
     imagePath: "/assets/test-result-img/괴짜모하.png",
+    userGenre: ["DRAMA", "DOCUMENTARY"],
     recommendedMovies: RECOMMENDED_MOVIES.artist,
     compatibility: {
       best: { type: "detective", percentage: 92 },
@@ -40,6 +42,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     description: "개봉작·프랜차이즈를 누구보다 먼저 즐기는 타입",
     characteristics: PERSONALITY_FEATURES.blockbuster,
     imagePath: "/assets/test-result-img/흥행모하.png",
+    userGenre: ["ACTION_ADVENTURE", "FANTASY_SF"],
     recommendedMovies: RECOMMENDED_MOVIES.blockbuster,
     compatibility: {
       best: { type: "comedy", percentage: 88 },
@@ -54,6 +57,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     description: "결말을 예측하고 반전을 즐기는 두뇌파 관객",
     characteristics: PERSONALITY_FEATURES.twist,
     imagePath: "/assets/test-result-img/반전예언가모하.png",
+    userGenre: ["THRILLER", "DRAMA"],
     recommendedMovies: RECOMMENDED_MOVIES.twist,
     compatibility: {
       best: { type: "detective", percentage: 85 },
@@ -68,6 +72,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     description: "감정 몰입과 눈물 버튼에 약한 순수 감성형",
     characteristics: PERSONALITY_FEATURES.romantic,
     imagePath: "/assets/test-result-img/로맨스모하.png",
+    userGenre: ["ROMANCE", "DRAMA"],
     recommendedMovies: RECOMMENDED_MOVIES.romantic,
     compatibility: {
       best: { type: "fantasy", percentage: 90 },
@@ -82,6 +87,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     description: "쿵쾅·폭발 없는 영화는 못 보는 액션 중독러",
     characteristics: PERSONALITY_FEATURES.action,
     imagePath: "/assets/test-result-img/액션모하.png",
+    userGenre: ["ACTION_ADVENTURE", "FANTASY_SF"],
     recommendedMovies: RECOMMENDED_MOVIES.action,
     compatibility: {
       best: { type: "blockbuster", percentage: 82 },
@@ -96,6 +102,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     description: "현실보다 이세계를 탐험하는 상상력형 관객",
     characteristics: PERSONALITY_FEATURES.fantasy,
     imagePath: "/assets/test-result-img/판타지모하.png",
+    userGenre: ["FANTASY_SF", "ACTION_ADVENTURE"],
     recommendedMovies: RECOMMENDED_MOVIES.fantasy,
     compatibility: {
       best: { type: "romantic", percentage: 90 },
@@ -110,6 +117,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     description: "심오한 건 귀찮고 웃기면 무조건 OK인 타입",
     characteristics: PERSONALITY_FEATURES.comedy,
     imagePath: "/assets/test-result-img/코믹모하.png",
+    userGenre: ["COMEDY_FAMILY", "ACTION_ADVENTURE"],
     recommendedMovies: RECOMMENDED_MOVIES.comedy,
     compatibility: {
       best: { type: "blockbuster", percentage: 88 },
