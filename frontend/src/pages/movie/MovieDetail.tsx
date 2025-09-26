@@ -10,8 +10,6 @@ import MovieDetailSkeleton from "@/components/common/skeleton/MovieDetailSkeleto
 import Spinner from "@/components/common/Spinner";
 import RowMovieSkeleton from "@/components/common/skeleton/RowMovieSkeleton";
 
-
-
 export default function MovieDetail() {
   const navigate = useNavigate();
   const { id } = useParams(); // 라우터에서 넘어온 {tmdbMovieId}
@@ -142,12 +140,17 @@ export default function MovieDetail() {
 
           {/* 개봉년도 / 장르 / 국가 */}
           <p className="text-gray-200 text-sm mb-1">
-            {movieData.releaseDate?.split("-")[0]} · {movieData.genres?.join(", ")} · {movieData.countries?.includes("KR") ? "국내" : "해외"}
+            {movieData.releaseDate?.split("-")[0]}
+            {movieData.releaseDate && ` · `}
+            {movieData.genres?.join(", ")}
+            {movieData.countries && ` · `}
+            {movieData.countries?.includes("KR") ? "국내" : "해외"}
           </p>
 
           {/* 러닝타임 / 청불 여부 */}
           <p className="text-gray-200 text-sm">
-            {movieData.runtime}분 · {movieData.adult ? "청불" : "전체 관람가"}
+            {movieData.runtime}분{movieData.adult && ` · `}
+            {movieData.adult ? "청불" : "전체 관람가"}
           </p>
         </div>
       </div>

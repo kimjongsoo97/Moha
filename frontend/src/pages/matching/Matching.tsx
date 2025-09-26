@@ -9,7 +9,7 @@ import findFriendMoha from "../../assets/친구찾아모하.png";
 import emptyMoha from "../../assets/없어모하.png";
 import Button from "../../components/common/Button";
 import { getEmail } from "@/apis/chemistryApi";
- // axios 인스턴스 (경로는 프로젝트에 맞게 조정)
+// axios 인스턴스 (경로는 프로젝트에 맞게 조정)
 
 interface UserProfile {
   nickname: string;
@@ -17,8 +17,6 @@ interface UserProfile {
   profileUrl: string;
   hashtags: string[];
 }
-
-
 
 /**
  * 친구와 궁합을 보는 페이지입니다.
@@ -87,74 +85,52 @@ export default function CompatibilityPage() {
 
   const handleProfileClick = () => {
     if (searchResult) {
-      navigate(
-        `/matching/profile?user=${encodeURIComponent(searchResult.email)}`
-      );
+      navigate(`/matching/profile?user=${encodeURIComponent(searchResult.email)}`);
     }
   };
 
   return (
-    <div className="w-full bg-white pt-16">
-      <PageHeader title="친구 찾기" />
-      <div className="w-full mx-auto px-4 py-6">
+    <div className="w-full bg-white pt-16 min-h-full">
+      <PageHeader title="친구 찾기" showBackButton={false} />
+      <div className="w-full mx-auto min-h-full px-4 py-4">
         {/* 검색 영역 */}
-        <SearchBar
-          value={searchEmail}
-          onChange={setSearchEmail}
-          onSearch={handleSearch}
-          isSearching={isSearching}
-          placeholder="email@email.com"
-        />
+        <SearchBar value={searchEmail} onChange={setSearchEmail} onSearch={handleSearch} isSearching={isSearching} placeholder="email@example.com" />
 
         {/* 검색 결과 */}
-        <div className="w-full mb-6">
-          {!isSearching && !searchResult && !notFound && (
-            <div>
-              <img
-                src={findFriendMoha}
-                alt="친구 검색"
-                className="w-full max-w-[400px] mx-auto block max-w-lg"
-              />
-              <p className="text-center text-custom-darkgray mb-16">
-                영화 궁합을 보고 싶은 <br /> 친구의 이메일을 검색해주세요!
-              </p>
-              <div className="w-full mx-auto">
-                <Button
-                  onClick={handleSearch}
-                  text="친구찾기"
-                  disabled={isSearching || !searchEmail.trim()}
-                />
-              </div>
-            </div>
-          )}
+        <div className="w-full">
+          <div className="px-10 ">
+            <div className="min-h-full flex flex-col justify-center">
+              {!isSearching && !searchResult && !notFound && (
+                <>
+                  <div
+                    className="relative w-full max-w-[380px] mx-auto mb-4 rounded-[12px]"
+                    style={{ aspectRatio: "1" }} // 원본 비율 맞게 조정
+                  >
+                    <img src={findFriendMoha} alt="친구 검색" decoding="async" loading="lazy" className="absolute inset-0 w-full h-full object-cover rounded-[12px]" />
+                  </div>
+                  <p className="text-center text-sm sm:text-base text-custom-darkgray mb-10">
+                    영화 궁합을 보고 싶은 <br /> 친구의 이메일을 검색해주세요!
+                  </p>
+                </>
+              )}
 
-          {!isSearching && notFound && (
-            <div>
-              <img
-                src={emptyMoha}
-                alt="친구 검색 결과 없음"
-                className="w-full max-w-[400px] mx-auto block max-w-lg"
-              />
-              <p className="text-center text-custom-darkgray mb-16">
-                해당 유저를 찾을 수 없어요. <br /> 이메일을 다시 한 번 확인해주세요.
-              </p>
-              <div className="w-full mx-auto">
-                <Button
-                  onClick={handleSearch}
-                  text="친구찾기"
-                  disabled={isSearching || !searchEmail.trim()}
-                />
-              </div>
+              {!isSearching && notFound && (
+                <>
+                  <div className="relative w-full max-w-[380px] mx-auto mb- rounded-[12px]" style={{ aspectRatio: "1" }}>
+                    <img src={emptyMoha} alt="친구 검색 결과 없음" decoding="async" loading="lazy" className="absolute inset-0 w-full h-full object-cover rounded-[12px]" />
+                  </div>
+                  <p className="text-center text-custom-darkgray mb-10">
+                    해당 유저를 찾을 수 없어요. <br /> 이메일을 다시 한 번 확인해주세요.
+                  </p>
+                </>
+              )}
+              {/* <div className="w-full mx-auto">
+                <Button onClick={handleSearch} text="친구찾기" disabled={isSearching || !searchEmail.trim()} />
+              </div> */}
             </div>
-          )}
+          </div>
 
-          {searchResult && (
-            <FriendSearchResultSection
-              searchResult={searchResult}
-              notFound={notFound}
-              onProfileClick={handleProfileClick}
-            />
-          )}
+          {searchResult && <FriendSearchResultSection searchResult={searchResult} notFound={notFound} onProfileClick={handleProfileClick} />}
         </div>
       </div>
     </div>

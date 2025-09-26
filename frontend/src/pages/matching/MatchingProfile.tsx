@@ -33,12 +33,8 @@ export default function MatchingProfile() {
   // 추가 데이터
   const [ratingDistribution, setRatingDistribution] = useState<any[]>([]);
   const [ratingCount, setRatingCount] = useState(0);
-  const [genreData, setGenreData] = useState<
-    { genre: string; score: number }[]
-  >([]);
-  const [favoriteMovies, setFavoriteMovies] = useState<
-    { movieId: string; title: string; posterUrl: string }[]
-  >([]);
+  const [genreData, setGenreData] = useState<{ genre: string; score: number }[]>([]);
+  const [favoriteMovies, setFavoriteMovies] = useState<{ movieId: string; title: string; posterUrl: string }[]>([]);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -47,6 +43,7 @@ export default function MatchingProfile() {
         return;
       }
       try {
+        setLoading(true);
         const response = await getProfile(userEmail);
         const otherUser = response.data?.data?.otherUser;
         // console.log(otherUser)
@@ -68,10 +65,7 @@ export default function MatchingProfile() {
             const distribution = otherUser.ratings.histogram.map((h: any) => ({
               stars: h.score,
               count: h.count,
-              percentage:
-                otherUser.ratings.total > 0
-                  ? (h.count / otherUser.ratings.total) * 100
-                  : 0,
+              percentage: otherUser.ratings.total > 0 ? (h.count / otherUser.ratings.total) * 100 : 0,
             }));
             setRatingDistribution(distribution);
           }
@@ -82,12 +76,10 @@ export default function MatchingProfile() {
 
           // 📊 userGenre → genreData 변환 (0~10 점수 → % 변환)
           if (otherUser.userGenre) {
-            const genres = Object.entries(otherUser.userGenre).map(
-              ([genre, score]) => ({
-                genre,
-                score: (score as number) * 10,
-              })
-            );
+            const genres = Object.entries(otherUser.userGenre).map(([genre, score]) => ({
+              genre,
+              score: (score as number) * 10,
+            }));
             setGenreData(genres);
           }
 
@@ -145,32 +137,14 @@ export default function MatchingProfile() {
         const y = centerY + Math.sin(angle) * radius * level;
         path += j === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
       }
-      lines.push(
-        <path
-          key={`circle-${i}`}
-          d={path}
-          fill="none"
-          stroke="#e5e7eb"
-          strokeWidth="1"
-        />
-      );
+      lines.push(<path key={`circle-${i}`} d={path} fill="none" stroke="#e5e7eb" strokeWidth="1" />);
     });
 
     genreData.forEach((_, i) => {
       const angle = i * angleStep - Math.PI / 2;
       const x = centerX + Math.cos(angle) * radius;
       const y = centerY + Math.sin(angle) * radius;
-      lines.push(
-        <line
-          key={`line-${i}`}
-          x1={centerX}
-          y1={centerY}
-          x2={x}
-          y2={y}
-          stroke="#e5e7eb"
-          strokeWidth="1"
-        />
-      );
+      lines.push(<line key={`line-${i}`} x1={centerX} y1={centerY} x2={x} y2={y} stroke="#e5e7eb" strokeWidth="1" />);
     });
     return lines;
   };
@@ -186,14 +160,7 @@ export default function MatchingProfile() {
       const x = centerX + Math.cos(angle) * radius;
       const y = centerY + Math.sin(angle) * radius;
       return (
-        <text
-          key={item.genre}
-          x={x}
-          y={y}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          className="text-xs fill-gray-700"
-        >
+        <text key={item.genre} x={x} y={y} textAnchor="middle" dominantBaseline="middle" className="text-xs fill-gray-700">
           {item.genre}
         </text>
       );
@@ -202,67 +169,67 @@ export default function MatchingProfile() {
 
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
 
-  if (loading) {
-    return <ProfileSkeleton />;
-  }
+  // if (loading) {
+  //   return <ProfileSkeleton />;
+  // }
 
-  if (!userProfile) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-600 mb-4">사용자를 찾을 수 없습니다</p>
-          <Button
-            onClick={() => navigate("/matching")}
-            text="검색으로 돌아가기"
-            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
-          />
-        </div>
-      </div>
-    );
-  }
+  // if (!userProfile) {
+  //   return (
+  //     <div className="min-h-screen bg-white flex items-center justify-center">
+  //       <div className="text-center">
+  //         <p className="text-gray-600 mb-4">사용자를 찾을 수 없습니다</p>
+  //         <Button onClick={() => navigate("/matching")} text="검색으로 돌아가기" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700" />
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="min-h-screen bg-custom-white pt-16 w-full">
       <PageHeader title="친구 프로필" />
-
-      <div className="mx-auto px-4 pb-20 w-full">
-        {/* 프로필 카드 */}
-        <ProfileCard
-          userProfile={userProfile}
-          ratingDistribution={ratingDistribution}
-          genreData={genreData}
-          // bestGenres={genreData.filter((g) => g.score >= 80).map((g) => g.genre)}
-          // worstGenres={genreData.filter((g) => g.score <= 50).map((g) => g.genre)}
-          createSpiderChartPath={createSpiderChartPath}
-          createGridLines={createGridLines}
-          getGenreLabels={getGenreLabels}
-          ratingCount={ratingCount}
-        />
-
-        {/* 궁합 보기 버튼 */}
-        <div className="sticky bottom-20 z-40 px-4 py-4 flex justify-center">
-          <Button
-            onClick={() =>
-              userEmail && navigate(`/matching/input/${userEmail}`)
-            }
-            text="이 친구와 궁합보기"
-            className="bg-red-500 text-white rounded-full py-3 text-lg font-semibold hover:bg-red-600 transition-colors"
+      {loading ? (
+        <ProfileSkeleton />
+      ) : userProfile ? (
+        <div className="mx-auto px-4 pb-20 w-full">
+          {/* 프로필 카드 */}
+          <ProfileCard
+            userProfile={userProfile}
+            ratingDistribution={ratingDistribution}
+            genreData={genreData}
+            // bestGenres={genreData.filter((g) => g.score >= 80).map((g) => g.genre)}
+            // worstGenres={genreData.filter((g) => g.score <= 50).map((g) => g.genre)}
+            createSpiderChartPath={createSpiderChartPath}
+            createGridLines={createGridLines}
+            getGenreLabels={getGenreLabels}
+            ratingCount={ratingCount}
           />
-        </div>
 
-        {/* 친구가 좋아하는 영화 리스트 */}
+          {/* 궁합 보기 버튼 */}
 
-        {favoriteMovies.length > 0 && (
-          <div>
-            <RowMovieSection
-              className="mt-12"
-              title={`${userProfile.nickname}이(가) 좋아하는 영화`}
-              movies={favoriteMovies}
-              onMovieClick={handleMovieClick}
+          <div className="sticky bottom-20 z-40 px-4 py-4 flex justify-center">
+            <Button
+              onClick={() => userEmail && navigate(`/matching/input/${userEmail}`)}
+              text="이 친구와 궁합보기"
+              className={`${loading ? "bg-grayscale-40" : "bg-red-500"} text-white rounded-full py-3 text-lg font-semibold hover:bg-red-600 transition-colors`}
             />
           </div>
-        )}
-      </div>
+
+          {/* 친구가 좋아하는 영화 리스트 */}
+
+          {favoriteMovies.length > 0 && (
+            <div>
+              <RowMovieSection className="mt-12" title={`${userProfile.nickname}이(가) 좋아하는 영화`} movies={favoriteMovies} onMovieClick={handleMovieClick} />
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="min-h-screen bg-white flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-gray-600 mb-4">사용자를 찾을 수 없습니다</p>
+            <Button onClick={() => navigate("/matching")} text="검색으로 돌아가기" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
