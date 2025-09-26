@@ -151,10 +151,7 @@ class UserService:
                 result.append(movie)
         result = result[:20]
         
-        recommended_movies: List[MovieRecommendation] = []
-        for movie in result:
-            recommended_movies.append(MovieRecommendation(MovieSimple.model_validate(movie)))
-        
+        recommended_movies: List[MovieRecommendation] = [MovieRecommendation.model_validate(movie.model_dump()) for movie in result]
         # 5. 6개 이상 2의 배수로 제한
         return self._limit_to_even_count(recommended_movies, min_count=6)
     
