@@ -1,6 +1,9 @@
-import React, { createContext, useContext, useState, type ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+
+interface ConfirmContextProps {
+  children: ReactNode;
+}
 
 // 커스텀 Confirm의 타입 정의
 type DialogState = {
@@ -151,7 +154,7 @@ export const ConfirmProvider = ({ children }: ConfirmContextProps) => {
       {/* Toast */}
       {toast && (
         <div
-          className="fixed top-6 left-1/2 transform -translate-x-1/2 j
+          className="fixed top-6 left-1/2 transform -translate-x-1/2 
         px-8 py-4 rounded-lg shadow-lg text-black bg-white border border-2 z-50"
         >
           {toast.message}
