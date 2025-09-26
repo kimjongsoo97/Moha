@@ -20,7 +20,7 @@ export default function DeleteForm({ email }: DeleteFormProps) {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { alert, toast } = useConfirm();
+  const { alert, toast, confirm } = useConfirm();
 
   const handleDeleteAccount = async () => {
     if (!confirmDelete) {
@@ -29,10 +29,10 @@ export default function DeleteForm({ email }: DeleteFormProps) {
       toast(undefined, "탈퇴 확인을 체크해주세요", 2000);
     }
 
-    // TODO : 모달창으로 변경
-    const finalConfirm = window.confirm(
+    const finalConfirm = await confirm(
       "정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다。"
     );
+
     if (!finalConfirm) return;
     try {
       setLoading(true);
@@ -42,7 +42,7 @@ export default function DeleteForm({ email }: DeleteFormProps) {
 
       // ✅ 스토어 초기화 (isLogin false, user null 등)
       logout();
-      toast(undefined, "계정이 성공적으로 삭제되었습니다.", 2000);
+      toast(undefined, "계정이 삭제되었습니다.", 2000);
       // await alert("계정이 성공적으로 삭제되었습니다.");
       navigate("/");
     } catch (error: any) {
