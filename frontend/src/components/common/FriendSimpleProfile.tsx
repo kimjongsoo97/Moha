@@ -44,7 +44,7 @@ export default function FriendSimpleProfile({ user, className = "" }: FriendSimp
   };
 
   return (
-    <div className={`bg-white border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow ${className}`}>
+    <div className={`bg-white border border-gray-200 rounded-xl p-6 shadow-md transition-shadow ${className}`}>
       {/* 이미지 + 닉네임/이메일 */}
       <div className="flex items-center mb-5">
         <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0">

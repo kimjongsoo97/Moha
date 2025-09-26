@@ -132,16 +132,13 @@ export default function RecommendResult() {
           </div>
         </div>
 
-        <div className="text-xl font-bold text-custom-black mb-4 px-2">
-          추천 영화 리스트
-        </div>
 
         {isLoading ? (
-          <RowMovieSkeleton title="추천 영화" />
+          <RowMovieSkeleton title="추천 영화 리스트" />
         ) : (
           <RowMovieSection
-            title="추천 영화"
-            titleClassName="inline-block bg-red-100 text-custom-red text-md px-3 py-1 mx-2 mb-3 rounded-lg"
+            title="추천 영화 리스트"
+            titleClassName="text-xl font-bold text-custom-black mb-4 px-2"
             movies={movies}
             onMovieClick={handleMovieClick}
             hideRank={true}

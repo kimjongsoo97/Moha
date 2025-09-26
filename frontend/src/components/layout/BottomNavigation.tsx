@@ -32,7 +32,7 @@ export default function BottomNavigation({
   ];
 
   const isProtected = (path: string) =>
-    path === "/recommend" || path === "/matching" || path === "/mypage/profile";
+    path === "/matching" || path === "/mypage/profile";
 
   const handleNavigate = async (path: string) => {
     window.scrollTo(0, 0);

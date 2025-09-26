@@ -5,6 +5,8 @@ import MatchingResultContainer from "../../components/container/MatchingResultCo
 import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/common/Button";
 import { postChemistry } from "@/apis/chemistryApi";
+import * as htmlToImage from 'html-to-image';
+import { useConfirm } from "../../components/common/ConfirmContext";
 
 interface GenreData {
   genre: string;
@@ -15,6 +17,7 @@ interface UserProfile {
   nickname: string;
   email: string;
   profileImage: string;
+  profileUrl: string;
   hashtags: string[];
   personalityComment: string;
   genreData: GenreData[];
@@ -23,6 +26,7 @@ interface UserProfile {
 export default function MatchingResult() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { alert, toast } = useConfirm();
 
   const stateResult = (location.state as any)?.result;
   const stateInputs = (location.state as any)?.inputs; // { user, info }
@@ -36,8 +40,10 @@ export default function MatchingResult() {
     comment: string;
   } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCapturing, setIsCapturing] = useState(false);
 
   const didFetch = useRef(false);
+  const matchingResultRef = useRef<HTMLDivElement>(null);
 
   // 0~10 → 0~100
   const convertGenre = (userGenre: Record<string, number> = {}): GenreData[] =>
@@ -53,6 +59,7 @@ export default function MatchingResult() {
     nickname: user?.nickname ?? "",
     email: user?.email ?? "",
     profileImage: user?.profileUrl ?? "/default.png",
+    profileUrl: user?.profileUrl ?? "/default.png",
     hashtags: user?.hashtags ?? [],
     personalityComment: personalityComment ?? "",
     genreData: convertGenre(user?.userGenre),
@@ -288,6 +295,83 @@ export default function MatchingResult() {
     navigate(`/movie/${movieId}`);
   };
 
+  // 궁합 결과 이미지 저장 함수
+  const handleMatchingResultSave = async () => {
+    if (!matchingResultRef.current) {
+      await alert('캡처할 영역을 찾을 수 없습니다.');
+      return;
+    }
+
+    // 로딩 시작
+    setIsCapturing(true);
+
+    try {
+      // DOM 렌더링을 위한 대기 시간
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      // html-to-image로 MatchingResultContainer 영역 캡처
+      const dataUrl = await htmlToImage.toPng(matchingResultRef.current, {
+        backgroundColor: '#ffffff',
+        quality: 0.95,
+        pixelRatio: 2, // 고화질을 위한 설정
+        cacheBust: true, // 캐시 방지
+        style: {
+          // 추가 스타일 고정
+          transform: 'scale(1)',
+          transformOrigin: 'top left',
+        },
+        filter: (node) => {
+          // 외부 이미지 필터링
+          if (node.tagName === 'IMG') {
+            const img = node as HTMLImageElement;
+            if (img.src && !img.src.startsWith(window.location.origin) && 
+                !img.src.startsWith('data:') && !img.src.startsWith('blob:')) {
+              console.log('외부 이미지 제외:', img.src);
+              return false;
+            }
+          }
+          return true;
+        }
+      });
+
+      // 이미지를 다운로드
+      const timestamp = Date.now();
+      const randomNum = Math.floor(Math.random() * 10000);
+      const filename = `moha_matching_result_${timestamp}_${randomNum}.png`;
+      
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = dataUrl;
+      link.click();
+
+      // 성공 알림
+      toast(undefined, "궁합 결과 이미지가 성공적으로 저장되었습니다!", 2500);
+
+    } catch (error) {
+      console.error('이미지 캡처 중 오류가 발생했습니다:', error);
+      
+      // 폴백: Web Share API 시도
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: '영화 궁합 결과',
+            text: `${me?.nickname}님과 ${partner?.nickname}님의 영화 궁합 결과를 확인해보세요!`,
+            url: window.location.href
+          });
+        } else {
+          // Web Share API를 지원하지 않는 경우 URL 복사
+          await navigator.clipboard.writeText(window.location.href);
+        }
+      } catch (fallbackError) {
+        // 마지막 폴백: 에러 알림
+        await alert('이미지 저장 중 문제가 발생했습니다.');
+      }
+    } finally {
+      // 로딩 상태 해제
+      setIsCapturing(false);
+    }
+  };
+
   // 거리(m): 0~1 → 0~100m
   const distanceM = Math.round((metrics?.distance ?? 0) * 100);
 
@@ -295,40 +379,50 @@ export default function MatchingResult() {
     <div className="w-full min-h-screen bg-white pt-16">
       <PageHeader title="영화 궁합 결과" />
       <div className="w-full px-4 py-6 flex-1">
-        <MatchingResultContainer
-          user2={partner.nickname}
-          userGenreData={me.genreData}
-          friendGenreData={partner.genreData}
-          bestGenres={bestGenres}
-          worstGenres={worstGenres}
-          createSpiderChartPath={(gd) => createSpiderChartPath(gd)}
-          createGridLines={() => createGridLines()}
-          getGenreLabels={() => getGenreLabels()}
-          info={metrics?.comment ?? ""}
-          currentUserEmail="me@example.com"
-          currentUserProfile={me}
-          friendProfile={partner}
-          distanceM={distanceM}
-        />
+        <div ref={matchingResultRef}>
+          <MatchingResultContainer
+            user2={partner.nickname}
+            userGenreData={me.genreData}
+            friendGenreData={partner.genreData}
+            bestGenres={bestGenres}
+            worstGenres={worstGenres}
+            createSpiderChartPath={(gd) => createSpiderChartPath(gd)}
+            createGridLines={() => createGridLines()}
+            getGenreLabels={() => getGenreLabels()}
+            info={metrics?.comment ?? ""}
+            currentUserEmail="me@example.com"
+            currentUserProfile={me}
+            friendProfile={partner}
+            distanceM={distanceM}
+          />
+        </div>
 
         <div className="w-full mt-8 mb-8">
-          <Button
-            onClick={() => alert("궁합 결과 저장하기 기능 구현 예정!")}
-            text="궁합 결과 저장하기"
-            variant="primary"
-          />
+          {isCapturing ? (
+            <div className="h-14 w-full text-lg py-3 px-8 rounded-lg font-bold transition-colors whitespace-nowrap bg-custom-red text-white opacity-80 cursor-not-allowed flex items-center justify-center">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+              이미지 저장 중...
+            </div>
+          ) : (
+            <Button
+              onClick={handleMatchingResultSave}
+              text="궁합 결과 저장하기"
+              variant="primary"
+            />
+          )}
         </div>
 
         {/* 추천 영화 */}
         <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">
-            함께 볼 추천 영화
-          </h2>
+          {/*<h2 className="text-xl font-bold text-gray-900 mb-6">*/}
+          {/*  함께 볼 추천 영화*/}
+          {/*</h2>*/}
 
           <RowMovieSection
             title="추천 영화"
             movies={recommendations.map((m) => ({
               id: String(m.movieId),
+              movieId: m.movieId,
               title: m.title,
               posterUrl: m.posterPath,
             }))}
@@ -341,6 +435,7 @@ export default function MatchingResult() {
                 title="둘 다 재밌게 본 영화"
                 movies={togetherLiked.map((m) => ({
                   id: String(m.movieId),
+                  movieId: m.movieId,
                   title: m.title,
                   posterUrl: m.posterPath,
                 }))}

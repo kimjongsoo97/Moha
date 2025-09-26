@@ -87,7 +87,7 @@ const routes: RouteObject[] = [
       {
         path: "recommend",
         children: [
-          { index: true, element: <ProtectedRoute><Recommend /></ProtectedRoute>},
+          { index: true, element: <Recommend />},
           { path: "result", element: <ProtectedRoute><RecommendResult /></ProtectedRoute> },
         ],
       },

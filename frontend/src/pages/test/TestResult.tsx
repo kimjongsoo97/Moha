@@ -4,7 +4,6 @@
 import { useState, useMemo, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import RowMovieSection from "../../components/section/RowMovieSection";
-import RowMovieSkeleton from "@/components/common/skeleton/RowMovieSkeleton";
 import MyPreferenceResult from "../../components/container/MyPreferenceResult";
 import PreferenceChemySection from "../../components/section/PreferenceChemySection";
 import ResultButtonSection from "../../components/section/ResultButtonSection";
@@ -159,14 +158,14 @@ export default function PreferenceTestResultPage() {
     try {
       if (status === "CREATE") {
         await postOnboardingResult(payload);
-        toast(undefined, "온보딩 결과 저장 완료", 2500);
+        toast(undefined, "취향 테스트 결과 저장 완료", 2500);
         // await alert("온보딩 결과 저장 완료");
       } else if (status === "UPDATE") {
         await putOnboardingResult(payload);
         // await alert("프로필 저장을 완료했습니다");
         toast(undefined, "프로필 저장을 완료했습니다", 2500);
       }
-      navigate("/");
+      // navigate("/");
     } catch (err: any) {
       const statusCode = err?.response?.status;
       const msg = err?.response?.data?.message;
