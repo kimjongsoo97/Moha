@@ -15,6 +15,7 @@ export default function Recommend() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [loading, setLoading] = useState(false);
   const nickname = useUserStore((s) => s.user?.nickname) ?? "";
+  const isLogin = useUserStore((s) => !!s.user);
   const { alert } = useConfirm();
 
   // Recommend.tsx
@@ -54,6 +55,8 @@ export default function Recommend() {
     }
   };
 
+  const handleLogin = () => navigate("/login");
+
   const charCount = inputValue.length;
   const isOverLimit = charCount > 100;
   const RECOMMEND_IMG_URL = "/assets/recommend/recommend";
@@ -92,24 +95,34 @@ export default function Recommend() {
             ref={textareaRef}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder={"영화 추천시 참고하길 바라는 내용을 입력해주세요 \nex)시간 가는 줄 모르고 볼 수 있는 킬링 타임용 재밌는 영화가 보고 싶어 "}
+            placeholder={
+              "영화 추천시 참고하길 바라는 내용을 입력해주세요 \nex)시간 가는 줄 모르고 볼 수 있는 킬링 타임용 재밌는 영화가 보고 싶어 "
+            }
             rows={5} // 초기 높이 5줄
             className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-custom-darkgray resize-none overflow-hidden"
           />
           {/* 글자수 카운트 (textarea 바깥) */}
           <div className="text-right text-xs mt-1 text-gray-400">
-            <span className={inputValue.length > 100 ? "text-red-500" : ""}>{inputValue.length}</span>
+            <span className={inputValue.length > 100 ? "text-red-500" : ""}>
+              {inputValue.length}
+            </span>
             /100
           </div>
         </div>
-
-        {/* 추천받기 버튼 */}
-        <Button
-          onClick={handleRecommendation}
-          text={loading ? "처리 중..." : "추천 결과 보기"} // ✅ 로딩 텍스트
-          disabled={isOverLimit || loading} // ✅ 로딩/초과 시 비활성
-          variant={isOverLimit || loading ? "disabled" : "primary"}
-        />
+        {isLogin ? (
+          <Button
+            onClick={handleRecommendation}
+            text={loading ? "처리 중..." : "추천 결과 보기"} // ✅ 로딩 텍스트
+            disabled={isOverLimit || loading} // ✅ 로딩/초과 시 비활성
+            variant={isOverLimit || loading ? "disabled" : "primary"}
+          />
+        ) : (
+          <Button
+            onClick={handleLogin}
+            text={"로그인 후 추천받기"} // ✅ 로딩 텍스트
+            variant={"primary"}
+          />
+        )}
       </div>
 
       {/* 로딩 모달 */}
