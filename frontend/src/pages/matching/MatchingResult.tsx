@@ -317,9 +317,12 @@ export default function MatchingResult() {
         cacheBust: false, // 캐시 사용으로 속도 향상
         skipFonts: true, // 외부 폰트 스킵으로 CORS 에러 방지
         includeQueryParams: false, // 쿼리 파라미터 제외
+        width: 400, // 고정 너비로 일관성 확보
         style: {
           transform: 'scale(1)',
-          transformOrigin: 'top left'
+          transformOrigin: 'top left',
+          width: '400px', // 캡처 시 고정 너비 적용
+          maxWidth: '400px'
         },
         filter: (node) => {
           // 문제가 될 수 있는 요소들 제외
