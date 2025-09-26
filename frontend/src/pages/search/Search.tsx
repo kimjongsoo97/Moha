@@ -10,7 +10,6 @@ import { addWish, deleteWish } from "@/apis/wishApi";
 import ColMovieListSkeleton from "@/components/common/skeleton/ColMovieSkeleton";
 import { useConfirm } from "@/components/common/ConfirmContext";
 
-
 type Movie = {
   movieId?: number;
   tmdbMovieId?: number;
@@ -48,7 +47,7 @@ export default function Search() {
 
   const keyOf = (m: any) => String(m.movieId);
 
-  const {alert} = useConfirm();
+  const { alert } = useConfirm();
 
   const loadingRef = useRef(false);
   useEffect(() => {
@@ -111,29 +110,25 @@ export default function Search() {
 
   // 검색 쿼리 변경 시: 디바운스 후 첫 페이지부터 다시 로드
   useEffect(() => {
-    const t = setTimeout(() => {
-      const trimmed = searchQuery.trim();
-      const len = trimmed.length;
+    const trimmed = searchQuery.trim();
+    const len = trimmed.length;
 
-      if (len === 0 || len >= MIN_QUERY_LEN) {
-        setMovies([]);
-        setPage(0);
-        setTotalPages(null);
-        setHasNext(true);
-        setInitialFetched(false);
-        lastRequestedPageRef.current = null;
-        fetchPageRef.current(0);
-      }
-    }, 1000);
+    // 2글자 미만이면 아무 것도 안 함 (단, 빈 문자열은 초기 목록 로드를 위해 허용)
+    if (len > 0 && len < MIN_QUERY_LEN) return;
+
+    const t = setTimeout(() => {
+      setMovies([]);
+      setPage(0);
+      setTotalPages(null);
+      setHasNext(true);
+      setInitialFetched(false);
+      lastRequestedPageRef.current = null;
+      // 중복 호출 방지는 fetchPageRef 내부에서 lastRequestedPageRef 체크로 처리
+      fetchPageRef.current(0);
+    }, 0); // 초기 진입 즉시 1회 호출
+
     return () => clearTimeout(t);
   }, [searchQuery]);
-
-  // 첫 진입시 초기 데이터 로드
-  useEffect(() => {
-    if (!initialFetched && !loading && movies.length === 0) {
-      fetchPageRef.current(0);
-    }
-  }, []);
 
   // 무한스크롤(IntersectionObserver): "전체"일 때만 동작
   useEffect(() => {
