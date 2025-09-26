@@ -1,4 +1,4 @@
-import Button from "../../components/common/Button";
+// import Button from "../../components/common/Button";
 
 // src/pages/test/TestResult.tsx
 import { useState, useMemo, useRef } from "react";
@@ -19,7 +19,7 @@ export default function PreferenceTestResultPage() {
   const location = useLocation();
   const { alert, toast } = useConfirm();
   const [isCapturing, setIsCapturing] = useState(false);
-  const resultPageRef = useRef<HTMLDivElement>(null);
+  // const resultPageRef = useRef<HTMLDivElement>(null);
   const captureAreaRef = useRef<HTMLDivElement>(null);
 
   // 전달받은 값
@@ -92,6 +92,7 @@ export default function PreferenceTestResultPage() {
   const recommendedMovies = result.recommendedMovies.map((movie) => ({
     ...movie,
     id: String(movie.id || movie.movieId || ""),
+    movieId: String(movie.movieId || movie.id || ""),
   }));
 
   const defaultOneLiner = useMemo(() => {
@@ -180,9 +181,9 @@ export default function PreferenceTestResultPage() {
 
   // 결과 페이지를 이미지로 캡처하고 공유하는 함수
   const handleShareResult = async () => {
-    console.log('handleShareResult 함수 호출됨');
-    console.log('captureAreaRef.current:', captureAreaRef.current);
-    
+    // console.log('handleShareResult 함수 호출됨');
+    // console.log('captureAreaRef.current:', captureAreaRef.current);
+
     if (!captureAreaRef.current) {
       await alert('캡처할 영역을 찾을 수 없습니다.');
       return;
@@ -193,10 +194,10 @@ export default function PreferenceTestResultPage() {
 
     try {
       // console.log('이미지 캡처 시작...');
-      
+
       // 약간의 지연 후 캡처 (DOM 준비 시간)
       await new Promise(resolve => setTimeout(resolve, 100));
-      
+
       // 지정된 영역만 이미지로 캡처 (CORS 에러 방지 옵션 적용)
       const dataUrl = await toPng(captureAreaRef.current, {
         quality: 0.8, // 품질을 약간 낮춰서 속도 향상
@@ -214,7 +215,7 @@ export default function PreferenceTestResultPage() {
           if (node.tagName === 'STYLE') return false;
           if (node.tagName === 'SCRIPT') return false;
           if (node.tagName === 'LINK') return false; // 외부 CSS 링크 제외
-          
+
           // 외부 이미지로 인한 CORS 에러 방지
           if (node.tagName === 'IMG') {
             const img = node as HTMLImageElement;
@@ -224,7 +225,7 @@ export default function PreferenceTestResultPage() {
               return false;
             }
           }
-          
+
           return true;
         }
       });
@@ -234,7 +235,7 @@ export default function PreferenceTestResultPage() {
       const timestamp = Date.now();
       const randomNum = Math.floor(Math.random() * 10000);
       const filename = `mohacinema_${timestamp}_${randomNum}.png`;
-      
+
       const link = document.createElement('a');
       link.download = filename;
       link.href = dataUrl;
@@ -247,7 +248,7 @@ export default function PreferenceTestResultPage() {
 
     } catch (error) {
       // console.error('이미지 캡처 중 오류가 발생했습니다:', error);
-      
+
       // 폴백: Web Share API 시도
       try {
         if (navigator.share) {
@@ -261,11 +262,11 @@ export default function PreferenceTestResultPage() {
           await navigator.clipboard.writeText(window.location.href);
           // alert('이미지 저장에 실패했지만, 결과 페이지 링크가 클립보드에 복사되었습니다!');
         }
-        } catch (fallbackError) {
-          // console.error('폴백 공유도 실패:', fallbackError);
-          // 마지막 폴백: 에러 알림
-          await alert('공유 기능에 문제가 발생했습니다.');
-        }
+      } catch (fallbackError) {
+        // console.error('폴백 공유도 실패:', fallbackError);
+        // 마지막 폴백: 에러 알림
+        await alert('공유 기능에 문제가 발생했습니다.');
+      }
     } finally {
       // 로딩 상태 해제
       setIsCapturing(false);
@@ -276,32 +277,32 @@ export default function PreferenceTestResultPage() {
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
 
   return (
-    <div className="w-full min-h-screen bg-white">
-      <div className="w-full mx-auto px-4 py-6">
-        {/* 이미지 캡처 대상 영역 */}
-        <div ref={captureAreaRef}>
-          <MyPreferenceResult result={result} />
-          <PreferenceChemySection result={result} />
+      <div className="w-full min-h-screen bg-white">
+        <div className="w-full mx-auto px-4 py-6">
+          {/* 이미지 캡처 대상 영역 */}
+          <div ref={captureAreaRef}>
+            <MyPreferenceResult result={result} />
+            <PreferenceChemySection result={result} />
+          </div>
+
+          <RowMovieSection
+              title="나에게 맞는 추천 영화"
+              movies={recommendedMovies}
+              onMovieClick={handleMovieClick}
+              titleClassName="w-fit mx-auto mb-8 text-lg font-semibold text-gray-800 bg-[linear-gradient(to_top,theme(colors.question)_50%,transparent_50%)]"
+              hideRank={true}
+          />
+
+
+          <ResultButtonSection
+              onDetailedRecommendation={handleGoToRecommend}
+              onShareResult={handleShareResult}
+              onRetakeTest={handleRetakeTest}
+              onSaveResult={handleSaveResult}
+              showSaveButton={status !== "GUEST"}
+              isCapturing={isCapturing}
+          />
         </div>
-
-        <RowMovieSection
-          title="나에게 맞는 추천 영화"
-          movies={recommendedMovies}
-          onMovieClick={handleMovieClick}
-          titleClassName="w-fit mx-auto mb-8 text-lg font-semibold text-gray-800 bg-[linear-gradient(to_top,theme(colors.question)_50%,transparent_50%)]"
-          hideRank={true}
-        />
-
-
-        <ResultButtonSection
-          onDetailedRecommendation={handleGoToRecommend}
-          onShareResult={handleShareResult}
-          onRetakeTest={handleRetakeTest}
-          onSaveResult={handleSaveResult}
-          showSaveButton={status !== "GUEST"}
-          isCapturing={isCapturing}
-        />
       </div>
-    </div>
   );
 }
