@@ -22,12 +22,13 @@ export default function LoginForm() {
   useEffect(() => {
     const reason = (location.state as any)?.reason;
     if (reason === "auth-required") {
-      (async () => {
-        await alert("로그인 후 이용가능한 서비스입니다."); // ###
-        navigate(location.pathname, { replace: true }); // 뒤로가기 시 중복 알림 방지
-      })();
+      toast(undefined, "로그인 후 이용가능한 서비스입니다.", 2000);
+      // 뒤로가기로 같은 state 재사용 방지
+      navigate(location.pathname, { replace: true, state: {} });
     }
-  }, [location, navigate, alert]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state]); // toast, navigate 굳이 넣지 말기
+
 
   // ✅ 로그인 성공 후 되돌아갈 경로 계산
   const returnTo = useMemo(() => {
@@ -59,7 +60,7 @@ export default function LoginForm() {
 
       // 서버 기준 세션 재검증 → store 동기화
       await bootstrapAuth();
-      toast(undefined, "로그인이 완료되었습니다!", 2500);
+      toast(undefined, "로그인이 완료되었습니다!", 2000);
       // await alert("로그인이 완료되었습니다!"); 
       // 메인 페이지로 이동
       // navigate("/"); // 메인 페이지로 이동
