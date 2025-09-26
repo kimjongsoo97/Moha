@@ -8,6 +8,7 @@ import MyPreferenceResult from "../../components/container/MyPreferenceResult";
 import PreferenceChemySection from "../../components/section/PreferenceChemySection";
 import ResultButtonSection from "../../components/section/ResultButtonSection";
 import { MOVIE_PERSONALITY_TYPES } from "../../constants/MoviePersonalityData";
+import { PERSONALITY_FEATURES } from "../../constants/Myfeature";
 import type { MoviePersonalityType } from "../../types/movie/MoviePersonalityType";
 
 import { type OnboardingStatus, postOnboardingResult, putOnboardingResult } from "@/apis/testApi";
@@ -100,10 +101,9 @@ export default function PreferenceTestResultPage() {
   }, [result]);
 
   const defaultHashtags: string[] = useMemo(() => {
-    const fallback = ["액션", "스릴러", "로맨스"];
-    // @ts-ignore
-    const tags = (result?.tags || result?.keywords) as string[] | undefined;
-    return tags && tags.length ? tags.slice(0, 5) : fallback;
+    // 해당 성격 유형의 특징을 해시태그로 사용
+    const personalityFeatures = PERSONALITY_FEATURES[result.id as keyof typeof PERSONALITY_FEATURES];
+    return personalityFeatures || ["액션", "스릴러", "로맨스"]; // fallback
   }, [result]);
 
   if (!answers.length) {
@@ -149,7 +149,11 @@ export default function PreferenceTestResultPage() {
       profileUrl: result.imagePath || "/assets/profile-default.png",
       hashtag: defaultHashtags,
       oneLiner: defaultOneLiner,
+      ...(status === "CREATE" && result.userGenre && { userGenre: result.userGenre }),
     };
+
+    // 디버깅용 로그
+    console.log('Sending payload:', payload);
 
     try {
       if (status === "CREATE") {

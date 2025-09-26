@@ -15,7 +15,7 @@ export interface OnboardingPostBody {
   type: string;              // 필수
   profileUrl: string;        // 필수
   hashtag?: string[];        // CREATE(POST)에서만 보냄
-  oneLiner?: string;         // 선택
+  oneLiner: string;         // 필수로 변경 (백엔드 @NotBlank)
   userGenre?: string[];         // CREATE(POST)에서만 보냄
 }
 
