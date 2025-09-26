@@ -1,7 +1,7 @@
 import { type ReactElement } from "react";
 import MatchingDistanceSection from "../section/MatchingDistanceSection";
 import GenreSection from "../section/GenreSection";
-import defaultProfile from "@/assets/common/profile-default.png";
+const defaultProfile = "/assets/common/profile-default.png";
 import { personalizeInfo } from "../section/MatchingCommentSection";
 import { useMemo } from "react";
 
