@@ -6,6 +6,8 @@ import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
 import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "@/components/section/RowMovieSection";
+import RowMovieSkeleton from "@/components/common/skeleton/RowMovieSkeleton";
+import ProfileSkeleton from "@/components/common/skeleton/ProfileSkeleton";
 import { getMyProfile, analysisProfile } from "@/apis/profileApi";
 import html2canvas from 'html2canvas';
 import { useConfirm } from "../../components/common/ConfirmContext";
@@ -54,7 +56,7 @@ export default function MyProfile() {
     fetchMyProfile();
   }, [fetchMyProfile]);
 
-  if (loading) return <div className="p-4">로딩 중…</div>;
+  if (loading) return <ProfileSkeleton />;
   if (!userData) return <div className="p-4">데이터가 없습니다.</div>;
 
   // 🔹 변환 로직
@@ -396,15 +398,17 @@ export default function MyProfile() {
             />
           )}
         </div>
-        {favoriteMovies.length > 0 && (
-          <div>
+        <div>
+          {favoriteMovies.length > 0 ? (
             <RowMovieSection
               title={`${userData.nickname}님이 좋아하는 영화`}
               movies={favoriteMovies}
               onMovieClick={handleMovieClick}
             />
-          </div>
-        )}
+          ) : (
+            <RowMovieSkeleton title={`${userData.nickname}님이 좋아하는 영화`} />
+          )}
+        </div>
       </div>
     </div>
   );

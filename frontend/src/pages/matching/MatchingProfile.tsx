@@ -6,7 +6,9 @@ import PageHeader from "../../components/layout/PageHeader";
 import RowMovieSection from "../../components/section/RowMovieSection";
 import ProfileCard from "../../components/container/ProfileCard";
 import Button from "../../components/common/Button";
+import ProfileSkeleton from "@/components/common/skeleton/ProfileSkeleton";
 import { getProfile } from "@/apis/chemistryApi";
+// import { RowMovieSkeleton } from "@/components/common/skeleton/RowMovieSkeleton";
 
 interface UserProfile {
   nickname: string;
@@ -201,14 +203,7 @@ export default function MatchingProfile() {
   const handleMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">프로필을 불러오는 중...</p>
-        </div>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (!userProfile) {

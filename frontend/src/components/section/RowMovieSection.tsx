@@ -1,6 +1,6 @@
 // frontend/src/components/section/RowMovieSection.tsx
 
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import RowMovieList from "../common/movieList/RowMovieList";
 import RowMovieButton from "../common/movieList/RowMovieButton";
 
@@ -44,8 +44,40 @@ interface RowMovieSectionProps {
  * @param {string} [className=''] - 추가 CSS 클래스명
  * @returns {JSX.Element} 가로 스크롤 영화 섹션 컴포넌트
  */
-export default function RowMovieSection({ title, movies, onMovieClick, className = "", hideRank, titleClassName }: RowMovieSectionProps) {
+export default function RowMovieSection({
+  title,
+  movies,
+  onMovieClick,
+  className = "",
+  hideRank,
+  titleClassName,
+}: RowMovieSectionProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [isAtStart, setIsAtStart] = useState(true);
+  const [isAtEnd, setIsAtEnd] = useState(false);
+
+  const checkScrollPosition = () => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const { scrollLeft, scrollWidth, clientWidth } = container;
+    setIsAtStart(scrollLeft === 0);
+    setIsAtEnd(scrollLeft + clientWidth >= scrollWidth - 1); // 소수점 오차 방지
+  };
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    // 초기 상태 체크
+    checkScrollPosition();
+
+    // 스크롤 이벤트 리스너 등록
+    container.addEventListener("scroll", checkScrollPosition);
+    return () => {
+      container.removeEventListener("scroll", checkScrollPosition);
+    };
+  }, [movies]);
 
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
@@ -67,18 +99,42 @@ export default function RowMovieSection({ title, movies, onMovieClick, className
 
   return (
     <div className={`mb-8 ${className}`}>
-      <h2 className={titleClassName ? titleClassName : "text-xl font-bold text-custom-black mb-4 px-2"}>{title}</h2>
+      <h2
+        className={
+          titleClassName
+            ? titleClassName
+            : "text-xl font-bold text-custom-black mb-4 px-2"
+        }
+      >
+        {title}
+      </h2>
       <div className="relative">
         {/* 좌측 스크롤 버튼 */}
-        <RowMovieButton direction="left" onClick={scrollLeft} />
+        <RowMovieButton
+          direction="left"
+          onClick={scrollLeft}
+          className={isAtStart ? "opacity-30 pointer-events-none" : ""}
+        />
 
         {/* 영화 리스트 */}
-        <div ref={scrollContainerRef} className="overflow-x-auto scrollbar-hide px-2">
-          <RowMovieList movies={movies} onMovieClick={onMovieClick} className="w-max" hideRank={hideRank} />
+        <div
+          ref={scrollContainerRef}
+          className="overflow-x-auto scrollbar-hide px-2"
+        >
+          <RowMovieList
+            movies={movies}
+            onMovieClick={onMovieClick}
+            className="w-max"
+            hideRank={hideRank}
+          />
         </div>
 
         {/* 우측 스크롤 버튼 */}
-        <RowMovieButton direction="right" onClick={scrollRight} />
+        <RowMovieButton
+          direction="right"
+          onClick={scrollRight}
+          className={isAtEnd ? "opacity-30 pointer-events-none" : ""}
+        />
       </div>
     </div>
   );
