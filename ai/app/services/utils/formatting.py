@@ -127,10 +127,10 @@ def format_movie_details(movies_data: List[MovieSimple]) -> str:
     
     formatted_movies = []
     for movie in movies_data:
-        movie_title = movie.movie_title
+        title = movie.title
         movie_wishlisted = movie.wishlisted
         movie_watched = movie.watched
-        formatted_movies.append(f"영화 제목: {movie_title}, 위시리스트 여부: {movie_wishlisted}, 시청 여부: {movie_watched}")
+        formatted_movies.append(f"영화 제목: {title}, 위시리스트 여부: {movie_wishlisted}, 시청 여부: {movie_watched}")
     
     return "유사한 영화의 상세 정보:\n" + "\n".join(formatted_movies)
 
