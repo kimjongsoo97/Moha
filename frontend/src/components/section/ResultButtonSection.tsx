@@ -58,7 +58,7 @@ export default function ResultButtonSection({
       ) : (
         <Button 
           onClick={onShareResult} 
-          text="결과 저장하기"
+          text="결과 이미지 저장하기"
           variant='empty'
         />
       )}
