@@ -5,7 +5,10 @@ import com.server.moha.common.exception.ErrorCode;
 import com.server.moha.onboarding.dto.OnboardingCreateRequest;
 import com.server.moha.onboarding.dto.OnboardingEntryResponse;
 import com.server.moha.onboarding.dto.OnboardingUpdateRequest;
+import com.server.moha.profiles.entity.UserGenre;
 import com.server.moha.profiles.entity.UserProfile;
+import com.server.moha.profiles.model.GenreTrait;
+import com.server.moha.profiles.repository.UserGenreRepository;
 import com.server.moha.profiles.repository.UserProfileRepository;
 import com.server.moha.users.entity.User;
 import com.server.moha.users.repository.UserRepository;
@@ -13,15 +16,20 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class OnboardingService {
     private final UserRepository userRepository;
     private final UserProfileRepository userProfileRepository;
+    private final UserGenreRepository userGenreRepository;
+    private static final BigDecimal ONBOARDING_FAV_SCORE = new BigDecimal("8.0");
 
 
     @Transactional(readOnly = true)
@@ -60,8 +68,39 @@ public class OnboardingService {
         }
 
         userProfileRepository.save(profile);
-        // userProfileRepository.promoteLevelToOneIfZero(user.getUserId());
-        userProfileRepository.promoteToLevel1AndEnableRefreshIfLevelZero(user.getUserId());
+
+        if (req.getUserGenre() != null && !req.getUserGenre().isEmpty()) {
+            applyFavoriteGenresAsEight(userId, req.getUserGenre());
+        }
+
+        userProfileRepository.promoteLevelToOneIfZero(user.getUserId());
+        // userProfileRepository.promoteToLevel1AndEnableRefreshIfLevelZero(user.getUserId());
+    }
+
+    private void applyFavoriteGenresAsEight(Long userId, List<GenreTrait> picked) {
+        // 1) 먼저 업데이트 시도
+        int updated = userGenreRepository.bulkUpdateScore(userId, picked, ONBOARDING_FAV_SCORE);
+
+        // 2) 혹시 트리거 미작동 등으로 로우가 없었던 trait은 insert 보강
+        if (updated < picked.size()) {
+            // 이미 있는 것 조회
+            Set<GenreTrait> existingTraits = userGenreRepository.findByUserId(userId).stream()
+                    .map(UserGenre::getTraitCode)
+                    .collect(Collectors.toSet());
+
+            List<UserGenre> toInsert = picked.stream()
+                    .filter(trait -> !existingTraits.contains(trait))
+                    .map(trait -> UserGenre.builder()
+                            .userId(userId)
+                            .traitCode(trait)
+                            .score(ONBOARDING_FAV_SCORE)
+                            .build())
+                    .toList();
+
+            if (!toInsert.isEmpty()) {
+                userGenreRepository.saveAll(toInsert);
+            }
+        }
     }
 
     private Map<String, Boolean> toTrueMap(List<String> list) {

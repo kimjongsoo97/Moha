@@ -1,5 +1,6 @@
 package com.server.moha.onboarding.dto;
 
+import com.server.moha.profiles.model.GenreTrait;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
@@ -22,5 +23,7 @@ public class OnboardingCreateRequest {
 
     @NotBlank
     private String oneLiner;
+
+    private List<GenreTrait> userGenre;
 
 }
