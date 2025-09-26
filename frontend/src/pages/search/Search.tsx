@@ -27,6 +27,7 @@ type Movie = {
 };
 
 export default function Search() {
+  const MIN_QUERY_LEN = 2;
   const navigate = useNavigate();
 
   // UI states
@@ -67,17 +68,25 @@ export default function Search() {
 
   useEffect(() => {
     fetchPageRef.current = async (targetPage: number) => {
-      if (loading) return;
+      if (loadingRef.current) return;
       if (lastRequestedPageRef.current === targetPage) return;
       if (totalPages !== null && targetPage >= totalPages) {
         setHasNext(false);
         return;
       }
+
+      const trimmed = searchQuery.trim();
+      const len = trimmed.length;
+      if (len > 0 && len < MIN_QUERY_LEN) {
+        return;
+      }
+
       setLoading(true);
       lastRequestedPageRef.current = targetPage;
       try {
         const trimmed = searchQuery.trim();
-        const res = trimmed ? await getSearch(trimmed, targetPage) : await getMovieList(targetPage);
+        if (trimmed && trimmed.length < 2) return;
+        const res = trimmed.length ? await getSearch(trimmed, targetPage) : await getMovieList(targetPage);
 
         if (res?.data?.success) {
           const content: Movie[] = res.data.data?.content ?? [];
@@ -98,19 +107,24 @@ export default function Search() {
         setInitialFetched(true);
       }
     };
-  }, [searchQuery, totalPages, mergeMovies, fetchPageRef.current]);
+  }, [searchQuery, totalPages, mergeMovies]); // , fetchPageRef.current
 
   // 검색 쿼리 변경 시: 디바운스 후 첫 페이지부터 다시 로드
   useEffect(() => {
     const t = setTimeout(() => {
-      setMovies([]);
-      setPage(0);
-      setTotalPages(null);
-      setHasNext(true);
-      setInitialFetched(false);
-      lastRequestedPageRef.current = null;
-      fetchPageRef.current(0);
-    }, 500);
+      const trimmed = searchQuery.trim();
+      const len = trimmed.length;
+
+      if (len === 0 || len >= MIN_QUERY_LEN) {
+        setMovies([]);
+        setPage(0);
+        setTotalPages(null);
+        setHasNext(true);
+        setInitialFetched(false);
+        lastRequestedPageRef.current = null;
+        fetchPageRef.current(0);
+      }
+    }, 1000);
     return () => clearTimeout(t);
   }, [searchQuery]);
 
@@ -234,7 +248,9 @@ export default function Search() {
     </div>
   );
 
-  const showSearchEmpty = initialFetched && searchQuery.trim().length > 0 && (movies.length === 0 || (isAllSelected ? movies.length : filteredMovies.length) === 0);
+  const tooShortQuery = initialFetched && searchQuery.trim().length > 0 && searchQuery.trim().length < MIN_QUERY_LEN;
+
+  const showSearchEmpty = initialFetched && searchQuery.trim().length >= MIN_QUERY_LEN && (movies.length === 0 || (isAllSelected ? movies.length : filteredMovies.length) === 0);
 
   return (
     <div className="min-h-screen w-full bg-white pt-16">
@@ -243,7 +259,7 @@ export default function Search() {
       {/* 검색창 */}
       <div className="pt-4 px-5">
         <div className="w-full mx-auto">
-          <SearchBar value={searchQuery} onChange={setSearchQuery} onSearch={() => {}} onClear={clearSearch} placeholder="영화 제목을 검색해보세요" />
+          <SearchBar value={searchQuery} onChange={setSearchQuery} onSearch={() => {}} onClear={clearSearch} placeholder="검색어를 두 글자 이상 입력해 주세요" />
         </div>
       </div>
 
@@ -255,11 +271,14 @@ export default function Search() {
         {/* 초기/추가 로딩 스켈레톤 */}
         {loading && movies.length === 0 && <ColMovieListSkeleton rows={8} />}
 
-        {/* 검색 결과 없음 안내 */}
+        {/* 검색어 길이 안내 */}
+        {tooShortQuery && <EmptyState icon="ri-information-line" title="검색어가 너무 짧아요" desc={`검색어를 ${MIN_QUERY_LEN}글자 이상 입력해 주세요.`} />}
+
+        {/* 검색 결과 없음 안내 (2글자 이상 + 결과 없음) */}
         {showSearchEmpty && <EmptyState icon="ri-search-line" title="검색 결과가 없어요" desc="다른 키워드로 다시 검색해보세요." />}
 
         {/* 영화 목록 */}
-        {!showSearchEmpty && (
+        {!showSearchEmpty && !tooShortQuery && (
           <div className="divide-y divide-gray-100">
             {filteredMovies.map((movie) => {
               const movieId = String(movie.movieId ?? movie.tmdbMovieId);
