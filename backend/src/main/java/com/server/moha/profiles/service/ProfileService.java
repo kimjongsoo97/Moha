@@ -66,7 +66,15 @@ public class ProfileService {
         if(cur > before) {
             profile.setLevel(cur);
             profile.setCanRefresh(true);
+            return;
         }
+        
+        // 온보딩 후 레벨 1인 상태라도 
+        // 레이팅 개수가 레벨 1 임계치에 도달 시 canRefresh 켜기
+        if (before == 1 && !profile.isCanRefresh() && count >= props.required(1)) {
+            profile.setCanRefresh(true);
+        }
+
     }
 
     /**
