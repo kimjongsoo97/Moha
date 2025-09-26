@@ -50,28 +50,9 @@ class UserRepository:
         
         try:
             result = await self.db.execute(query, {"user_id": user_id, "limit": limit})
-            rows = result.fetchall()
-            
-            return [
-                UserRating(
-                    movie_id=row.movie_id,
-                    rating=row.rating,
-                    title=row.title,
-                    original_title=row.original_title,
-                    keywords=row.keywords if row.keywords else [],
-                    genre_cache=row.genre_cache if row.genre_cache else [],
-                    director=row.director or "정보없음",
-                    release_date=row.release_date if row.release_date is not None else None, 
-                    origin_country=row.origin_country if row.origin_country else [],
-                    runtime=int(row.runtime) if row.runtime is not None else 0, 
-                    vote_count=int(row.vote_count) if row.vote_count is not None else 0,
-                    adult=bool(row.adult) if row.adult is not None else False,
-                    movie_vector=np.array(json.loads(row.movie_vector)) if row.movie_vector else np.array([])
-                )
-                for row in rows
-            ]
+            rows = result.mappings()
+            return [UserRating.model_validate(row) for row in rows]
         except Exception as e:
-            print(f"Error creating UserRating model: {e}") 
             raise
     
     async def get_user_ratings_by_genre(self, user_id: int) -> List[UserRatingAgg]:
@@ -104,15 +85,8 @@ class UserRepository:
         """)
         try:
             result = await self.db.execute(query, {"user_id": user_id})
-            rows = result.fetchall()
-            return [
-                UserRatingAgg(
-                    genre_name=row.genre_name,
-                    avg_rating=float(row.avg_rating),
-                    count=int(row.count)
-                )
-                for row in rows
-            ]
+            rows = result.mappings()
+            return [UserRatingAgg.model_validate(row) for row in rows]
         except Exception as e:
             raise
         
@@ -130,13 +104,8 @@ class UserRepository:
         """)
         try:
             result = await self.db.execute(query, {"user_id": user_id})
-            row = result.fetchone()
-            if row is None:
-                raise ValueError("user_profile not found")
-            return UserProfile(
-                onboarding_type=row.onboarding_type,
-                one_liner=row.one_liner,
-                hashtags=row.hashtags)
+            row = result.mappings()
+            return UserProfile.model_validate(row)
         except Exception as e:
             raise
         
@@ -157,14 +126,8 @@ class UserRepository:
         """)
         try:
             result = await self.db.execute(query, {"user_id": user_id})
-            rows = result.fetchall()
-            return [
-                UserRatingDistribution(
-                    rating=row.rating,
-                    count=row.count
-                )
-                for row in rows
-            ]
+            rows = result.mappings()
+            return [UserRatingDistribution.model_validate(row) for row in rows]
         except Exception as e:
             raise
     
