@@ -39,29 +39,29 @@ deploy-be-dev:
   only:
     - backend-dev
   
-  deploy-be-prod:
-    stage: deploy
-    script:
-      - docker pull $DOCKER_IMAGE:$CI_COMMIT_BRANCH
-      - docker stop backend-main || true
-      - docker rm backend-main || true
-      - >
-        docker run -d --name backend-main -p 8080:8080
-        --network moha-net
-        -e DB_URL="$DB_URL_PROD"
-        -e DB_USERNAME="$DB_USERNAME"
-        -e DB_PASSWORD="$DB_PASSWORD"
-        -e JWT_SECRET="$JWT_SECRET"
-        -e GOOGLE_OAUTH_ID="$GOOGLE_OAUTH_ID"
-        -e GOOGLE_OAUTH_PASSWORD="$GOOGLE_OAUTH_PASSWORD"
-        -e GOOGLE_REDIRECT_URI="$GOOGLE_REDIRECT_URI"
-        -e SERVER_URL="$SERVER_URL"
-        -e FASTAPI_URL="$FASTAPI_PROD_URL"
-        $DOCKER_IMAGE:$CI_COMMIT_BRANCH
-    tags:
-      - EC2 MOHA RUNNER
-    only:
-      - backend-main
+deploy-be-prod:
+  stage: deploy
+  script:
+    - docker pull $DOCKER_IMAGE:$CI_COMMIT_BRANCH
+    - docker stop backend-main || true
+    - docker rm backend-main || true
+    - >
+      docker run -d --name backend-main -p 8080:8080
+      --network moha-net
+      -e DB_URL="$DB_URL_PROD"
+      -e DB_USERNAME="$DB_USERNAME"
+      -e DB_PASSWORD="$DB_PASSWORD"
+      -e JWT_SECRET="$JWT_SECRET"
+      -e GOOGLE_OAUTH_ID="$GOOGLE_OAUTH_ID"
+      -e GOOGLE_OAUTH_PASSWORD="$GOOGLE_OAUTH_PASSWORD"
+      -e GOOGLE_REDIRECT_URI="$GOOGLE_REDIRECT_URI"
+      -e SERVER_URL="$SERVER_URL"
+      -e FASTAPI_URL="$FASTAPI_PROD_URL"
+      $DOCKER_IMAGE:$CI_COMMIT_BRANCH
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - backend-main
 
 ## 프론트엔드 빌드
 build-fe:
