@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/common/Button";
+import LoadingModal from "../../components/modal/LoadingModal";
 import friendMatchMoha from "../../assets/친구추천모하.png";
 import { postChemistry, getProfile } from "@/apis/chemistryApi";
 import { useConfirm } from "@/components/common/ConfirmContext";
@@ -143,6 +144,12 @@ export default function MatchingInputPage() {
           variant={isOverLimit || loading ? "disabled" : "primary"}
         />
       </div>
+
+      {/* 궁합 분석 로딩 모달 */}
+      <LoadingModal 
+        isOpen={loading} 
+        message="궁합을 분석하고 있습니다..." 
+      />
     </div>
   );
 }
