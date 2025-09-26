@@ -22,7 +22,7 @@ export default function LoginForm() {
   useEffect(() => {
     const reason = (location.state as any)?.reason;
     if (reason === "auth-required") {
-      toast(undefined, "로그인 후 이용가능한 서비스입니다.", 2000);
+      toast(undefined, "로그인 후 이용해주세요.", 2000);
       // 뒤로가기로 같은 state 재사용 방지
       navigate(location.pathname, { replace: true, state: {} });
     }
