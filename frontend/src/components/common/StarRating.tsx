@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { postRatings } from "@/apis/ratingsApi";
 import { useUserStore } from "@/stores/userStore";
+import { useConfirm } from "../common/ConfirmContext";
+import { useNavigate } from "react-router-dom";
 
 type Action = "CREATED" | "UPDATED" | "DELETED";
 
@@ -22,7 +24,11 @@ interface StarRatingProps {
   onRatingChange?: (newRating: number) => void;
 
   /** self 모드: 서버 응답을 부모가 알아야 하면 (선택) */
-  onAfterSubmit?: (payload: { action: Action; movieId: number; rating: number | null }) => void;
+  onAfterSubmit?: (payload: {
+    action: Action;
+    movieId: number;
+    rating: number | null;
+  }) => void;
 }
 
 export default function StarRating({
@@ -39,6 +45,8 @@ export default function StarRating({
 }: StarRatingProps) {
   const { isLogin } = useUserStore();
   const [rating, setRating] = useState(initialRating);
+  const { alert } = useConfirm();
+  const { toast } = useConfirm();
 
   useEffect(() => {
     setRating(initialRating);
@@ -55,16 +63,24 @@ export default function StarRating({
 
   const submitSelf = async (finalRating: number) => {
     const res = await postRatings(movieId, finalRating);
-    const payload = res?.data?.data as { action: Action; movieId: number; rating: number | null };
+    const payload = res?.data?.data as {
+      action: Action;
+      movieId: number;
+      rating: number | null;
+    };
 
     // 서버 응답 action으로 분기
     if (payload) onAfterSubmit?.(payload);
   };
 
+  const navigate = useNavigate();
   const handleStarClick = async (index: number, half: boolean) => {
     if (readonly) return;
     if (!isLogin) {
-      alert("로그인이 필요한 기능입니다");
+      await alert("로그인이 필요한 기능입니다.", "로그인하러 가기", () => {
+        navigate("/login");
+      });
+      // toast(undefined, "로그인 필요한 기능", 2000);
       return;
     }
     const newRating = half ? index + 0.5 : index + 1;
@@ -99,14 +115,26 @@ export default function StarRating({
       <div key={index} className={`relative flex ${sizeClasses[size]}`}>
         <i className="ri-star-fill text-grayscale-20"></i>
         {(isFull || isHalf) && (
-          <div className={`absolute top-0 left-0 h-full ${isHalf ? "w-1/2 overflow-hidden" : "w-full"}`}>
+          <div
+            className={`absolute top-0 left-0 h-full ${
+              isHalf ? "w-1/2 overflow-hidden" : "w-full"
+            }`}
+          >
             <i className="ri-star-fill text-red-500"></i>
           </div>
         )}
         {!readonly && (
           <>
-            <button type="button" onClick={() => handleStarClick(index, true)} className="absolute top-0 left-0 w-1/2 h-full opacity-0 cursor-pointer" />
-            <button type="button" onClick={() => handleStarClick(index, false)} className="absolute top-0 right-0 w-1/2 h-full opacity-0 cursor-pointer" />
+            <button
+              type="button"
+              onClick={() => handleStarClick(index, true)}
+              className="absolute top-0 left-0 w-1/2 h-full opacity-0 cursor-pointer"
+            />
+            <button
+              type="button"
+              onClick={() => handleStarClick(index, false)}
+              className="absolute top-0 right-0 w-1/2 h-full opacity-0 cursor-pointer"
+            />
           </>
         )}
       </div>
@@ -125,15 +153,26 @@ export default function StarRating({
     { score: 4.5, text: "🥳 정말 좋았어요, 버터 듬뿍 팝콘" },
     { score: 5.0, text: "🏆 최고예요, 인생 최고의 팝콘!" },
   ];
-  const currentComment = rating === 0 ? "평점을 선택해주세요" : ratingComments.filter((c) => c.score <= rating).sort((a, b) => b.score - a.score)[0]?.text ?? "";
+  const currentComment =
+    rating === 0
+      ? "평점을 선택해주세요"
+      : ratingComments
+          .filter((c) => c.score <= rating)
+          .sort((a, b) => b.score - a.score)[0]?.text ?? "";
 
   return (
     <div className="flex flex-col space-y-2">
       <div className="flex items-center space-x-1">
         {Array.from({ length: 5 }, (_, i) => renderStar(i))}
-        {showScore && <span className="ml-2 text-sm text-gray-600">{rating.toFixed(1)}</span>}
+        {showScore && (
+          <span className="ml-2 text-sm text-gray-600">
+            {rating.toFixed(1)}
+          </span>
+        )}
       </div>
-      {showComment && <p className="text-sm text-gray-700 pt-4">{currentComment}</p>}
+      {showComment && (
+        <p className="text-sm text-gray-700 pt-4">{currentComment}</p>
+      )}
     </div>
   );
 }

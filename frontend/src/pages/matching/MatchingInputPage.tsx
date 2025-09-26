@@ -6,6 +6,8 @@ import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/common/Button";
 import friendMatchMoha from "../../assets/친구추천모하.png";
 import { postChemistry, getProfile } from "@/apis/chemistryApi";
+import { useConfirm } from "@/components/common/ConfirmContext";
+
 
 export default function MatchingInputPage() {
   const navigate = useNavigate();
@@ -14,6 +16,7 @@ export default function MatchingInputPage() {
   const [loading, setLoading] = useState(false); 
   const [profile, setProfile] = useState<any | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const {alert} = useConfirm();
 
   // 마운트 시 프로필 로드
   useEffect(() => {
@@ -41,19 +44,19 @@ export default function MatchingInputPage() {
     const partnerLevel: number | undefined = profile?.data?.otherUser?.level;
     
     if (myLevel === undefined || partnerLevel === undefined) {
-      alert("프로필 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
+      await alert("프로필 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
       return;
     }
     if (myLevel < 1 && partnerLevel < 1) {
-      alert("사용자와 파트너의 레벨이 모두 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
+      await alert("사용자와 파트너의 레벨이 모두 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
       return;
     }
     if (myLevel < 1) {
-      alert("사용자의 레벨이 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
+      await alert("사용자의 레벨이 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
       return;
     }
     if (partnerLevel < 1) {
-      alert("파트너의 레벨이 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
+      await alert("파트너의 레벨이 0입니다. 레벨 1 이상부터 궁합을 볼 수 있어요.");
       return;
     }
 
@@ -73,7 +76,7 @@ export default function MatchingInputPage() {
       });
     } catch (e) {
       // console.error("궁합 요청 실패:", e);
-      alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
+      await alert("처리 중 오류가 발생했습니다. 다시 시도해주세요.");
     } finally {
       setLoading(false);
     }

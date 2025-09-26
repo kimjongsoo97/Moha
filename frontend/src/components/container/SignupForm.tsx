@@ -6,6 +6,7 @@ import { signup, checkNickname, checkEmail } from "@/apis/authApi";
 import mohaLogo from "../../assets/mohaLogo.png";
 import { useUserStore } from "@/stores/userStore";
 import Checkbox from "@/components/common/Checkbox";
+import { useConfirm } from "../common/ConfirmContext";
 
 export default function SignupForm() {
   const navigate = useNavigate();
@@ -22,6 +23,7 @@ export default function SignupForm() {
   const [isValidEmail, setIsValidEmail] = useState<boolean | null>(null); // 이메일 유효성
   const [isEmailDuple, setIsEmailDuple] = useState<boolean | null>(null);
   const setLogin = useUserStore((state) => state.setLogin);
+  const { alert } = useConfirm();
 
   // 입력값 변경
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -67,7 +69,7 @@ export default function SignupForm() {
       navigate("/signup/success");
     } catch (err: any) {
       // console.error("회원가입 실패:", err);
-      // alert("회원가입 중 오류가 발생했습니다.");
+      await alert("회원가입 중 오류가 발생했습니다.");
     } finally {
       setIsLoading(false);
     }
@@ -77,7 +79,7 @@ export default function SignupForm() {
     const email = formData.email.trim();
     // console.log(email);
     if (!email) {
-      alert("이메일을 입력해주세요.");
+      await alert("이메일을 입력해주세요.");
       return;
     }
 

@@ -4,6 +4,7 @@ import Button from "../common/Button";
 import Checkbox from "../common/Checkbox";
 import { useUserStore } from "@/stores/userStore";
 import { deleteUser } from "@/apis/userApi";
+import { useConfirm } from "../common/ConfirmContext";
 
 interface DeleteFormProps {
   email: string; // 전달받을 이메일
@@ -19,11 +20,13 @@ export default function DeleteForm({ email }: DeleteFormProps) {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { alert, toast } = useConfirm();
 
   const handleDeleteAccount = async () => {
     if (!confirmDelete) {
-      alert("탈퇴 확인을 체크해주세요.");
-      return;
+      // await alert("탈퇴 확인을 체크해주세요.");
+      // return;
+      toast(undefined, "탈퇴 확인을 체크해주세요", 2000);
     }
 
     // TODO : 모달창으로 변경
@@ -39,12 +42,12 @@ export default function DeleteForm({ email }: DeleteFormProps) {
 
       // ✅ 스토어 초기화 (isLogin false, user null 등)
       logout();
-
-      alert("계정이 성공적으로 삭제되었습니다.");
+      toast(undefined, "계정이 성공적으로 삭제되었습니다.", 2000);
+      // await alert("계정이 성공적으로 삭제되었습니다.");
       navigate("/");
     } catch (error: any) {
       // console.error("회원 탈퇴 실패:", error);
-      alert("계정 삭제 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+      await alert("계정 삭제 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
     } finally {
       setLoading(false);
     }
@@ -106,7 +109,6 @@ export default function DeleteForm({ email }: DeleteFormProps) {
       </div>
       {/* 탈퇴 버튼 (조건이 만족될 때만 활성화) */}
       <div className="space-y-3">
-
         <Button
           onClick={handleDeleteAccount}
           text="계정 탈퇴하기"
