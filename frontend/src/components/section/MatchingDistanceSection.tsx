@@ -43,7 +43,7 @@ export default function MatchingDistanceSection({ score }: MatchDistanceProps) {
             alt="내 위치"
             className=""
           />
-          <div className="text-red-500 text-xl sm:text-2xl md:text-3xl font-bold">▼</div>
+          <div className="text-red-500 text-sm sm:text-base md:text-md font-bold">▼</div>
         </div>
 
         {/* 오른쪽(친구) */}
@@ -56,7 +56,7 @@ export default function MatchingDistanceSection({ score }: MatchDistanceProps) {
             alt="친구 위치"
             className=""
           />
-          <div className="text-red-500 text-xl sm:text-2xl md:text-3xl font-bold">▼</div>
+          <div className="text-red-500 text-sm sm:text-base md:text-md font-bold">▼</div>
         </div>
       </div>
     </div>
