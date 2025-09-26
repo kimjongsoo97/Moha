@@ -4,7 +4,8 @@ from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.constants.prompts import (
     MATCHING_COMMENT_PROMPT_TEMPLATE, MATCHING_COMMENT_SYSTEM_PROMPT,
-    PROFILE_COMMENT_PROMPT_TEMPLATE, PROFILE_SYSTEM_PROMPT)
+    PROFILE_COMMENT_PROMPT_TEMPLATE, PROFILE_SYSTEM_PROMPT,
+    USER_COMMENT_PROMPT_TEMPLATE, USER_COMMENT_SYSTEM_PROMPT)
 from app.constants.genres import GENRES_MAP
 from app.core.config import GMS_HEADER, GMS_API_URL
 from app.ml_models.embedding_processor import embedding_processor
@@ -54,6 +55,18 @@ class UserService:
             partner_user_id : int = request.partner_user_id
             comment : str = request.comment
             
+            user_prompt : str= USER_COMMENT_PROMPT_TEMPLATE.format(comment=comment)
+            system_prompt : str = USER_COMMENT_SYSTEM_PROMPT
+            
+            data : dict = await self._call_gpt_api(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt
+            )
+            
+            # 2. 유저 요청을 임베딩을 처리합니다.
+            comment_vector : np.ndarray = self.processor.embedding(data.get("comment", ""))
+            comment_vector_movies : List[MovieSimple] = await self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=comment_vector, top_k=10)
+            
             user_ratings : List[UserRating] = await self.user_repo.get_user_ratings(user_id)
             partner_ratings : List[UserRating] = await self.user_repo.get_user_ratings(partner_user_id)
             
@@ -82,8 +95,18 @@ class UserService:
                 user_text, partner_text, recommended_movies, together_liked_movies, comment
             )
 
+            # 6. 결과 정리 및 중복제거
+            temp_list : List[MovieSimple] = recommended_movies + comment_vector_movies
+            seen = set()
+            result : List[MovieSimple] = []
+            for m in temp_list:
+                if m.movie_id not in seen:
+                    seen.add(m.movie_id)
+                    result.append(m)
+            result = result[:20]
+            
             return MovieChemistryResponse(
-                recommendations=recommended_movies,
+                recommendations=result,
                 togetherLiked=together_liked_movies,
                 comment=llm_comment,
                 distance=distance
