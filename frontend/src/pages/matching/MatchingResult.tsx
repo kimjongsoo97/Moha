@@ -5,7 +5,7 @@ import MatchingResultContainer from "../../components/container/MatchingResultCo
 import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/common/Button";
 import { postChemistry } from "@/apis/chemistryApi";
-import html2canvas from 'html2canvas';
+import * as htmlToImage from 'html-to-image';
 import { useConfirm } from "../../components/common/ConfirmContext";
 
 interface GenreData {
@@ -309,59 +309,30 @@ export default function MatchingResult() {
       // DOM 렌더링을 위한 대기 시간
       await new Promise(resolve => setTimeout(resolve, 300));
       
-      // 레이아웃 강제 안정화 및 스타일 고정
-      const element = matchingResultRef.current;
-      element.style.transform = 'translateZ(0)';
-      element.style.position = 'relative';
-      element.style.top = '0';
-      element.style.left = '0';
-      element.style.margin = '0';
-      element.style.padding = element.style.padding || '0';
-      
-      // 모든 텍스트 요소의 line-height 고정
-      const textElements = element.querySelectorAll('*');
-      textElements.forEach((el: any) => {
-        if (el.style) {
-          el.style.lineHeight = el.style.lineHeight || 'normal';
-          el.style.verticalAlign = 'baseline';
-        }
-      });
-      
-      // 해시태그 텍스트만 위로 조정
-      const hashtagElements = element.querySelectorAll('[class*="bg-red"], [class*="bg-pink"], span');
-      hashtagElements.forEach((el: any) => {
-        if (el.textContent && el.textContent.includes('#')) {
-          el.style.transform = 'translateY(-3px)';
-          el.style.display = 'inline-block';
-        }
-      });
-      
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
-      // html2canvas로 MatchingResultContainer 영역 캡처
-      const canvas = await html2canvas(matchingResultRef.current, {
+      // html-to-image로 MatchingResultContainer 영역 캡처
+      const dataUrl = await htmlToImage.toPng(matchingResultRef.current, {
         backgroundColor: '#ffffff',
-        scale: 1,
-        useCORS: true,
-        allowTaint: true,
-        scrollX: 0,
-        scrollY: 0,
-        x: 0,
-        y: 0,
-        ignoreElements: (element) => {
-          // 외부 이미지만 제외
-          if (element.tagName === 'IMG') {
-            const img = element as HTMLImageElement;
-            if (img.src && !img.src.startsWith(window.location.origin) && !img.src.startsWith('data:') && !img.src.startsWith('blob:')) {
+        quality: 0.95,
+        pixelRatio: 2, // 고화질을 위한 설정
+        cacheBust: true, // 캐시 방지
+        style: {
+          // 추가 스타일 고정
+          transform: 'scale(1)',
+          transformOrigin: 'top left',
+        },
+        filter: (node) => {
+          // 외부 이미지 필터링
+          if (node.tagName === 'IMG') {
+            const img = node as HTMLImageElement;
+            if (img.src && !img.src.startsWith(window.location.origin) && 
+                !img.src.startsWith('data:') && !img.src.startsWith('blob:')) {
               console.log('외부 이미지 제외:', img.src);
-              return true;
+              return false;
             }
           }
-          return false;
+          return true;
         }
       });
-      
-      const dataUrl = canvas.toDataURL('image/png', 0.9);
 
       // 이미지를 다운로드
       const timestamp = Date.now();
