@@ -76,8 +76,7 @@ export const useUserStore = create<UserState>()(
         if (get()._inFlight) return;
         set({ _inFlight: true, isReady: false });
         try {
-          // const base = import.meta.env.DEV ? "" : import.meta.env.VITE_API_URL;
-          const base = "";
+          const base = import.meta.env.DEV ? "" : import.meta.env.VITE_API_URL;
           const res = await fetch(`${base}/v1/users/me`, { credentials: "include" });
           if (!res.ok) throw new Error(String(res.status));
 

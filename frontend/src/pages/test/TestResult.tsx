@@ -158,7 +158,7 @@ export default function PreferenceTestResultPage() {
     try {
       if (status === "CREATE") {
         await postOnboardingResult(payload);
-        toast(undefined, "온보딩 결과 저장 완료", 2500);
+        toast(undefined, "취향 테스트 결과 저장 완료", 2500);
         // await alert("온보딩 결과 저장 완료");
       } else if (status === "UPDATE") {
         await putOnboardingResult(payload);
