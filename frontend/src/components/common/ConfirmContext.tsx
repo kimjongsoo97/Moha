@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 
-
 interface ConfirmContextProps {
   children: ReactNode;
 }
@@ -28,11 +27,7 @@ type Type = {
     onClickOK?: () => void, // ok 버튼 클릭 시 동작 지정
     onClickCancel?: () => void
   ) => Promise<boolean>;
-  alert: (
-    message: string,
-    okLabel?: string,
-    onClickOK?: () => void
-  ) => Promise<void>;
+  alert: (message: string, okLabel?: string, onClickOK?: () => void) => Promise<void>;
 
   toast: (id: string | undefined, message: string, duration?: number) => void;
 };
@@ -52,13 +47,7 @@ export const ConfirmProvider = ({ children }: ConfirmContextProps) => {
   const [toast, setToast] = useState<ToastState | undefined>(undefined);
 
   // confirm 처리
-  const confirm = (
-    message: string,
-    okLabel?: string,
-    cancelLabel?: string,
-    onClickOK?: () => void,
-    onClickCancel?: () => void
-  ): Promise<boolean> => {
+  const confirm = (message: string, okLabel?: string, cancelLabel?: string, onClickOK?: () => void, onClickCancel?: () => void): Promise<boolean> => {
     return new Promise((resolve) => {
       setState({
         message: message,
@@ -124,25 +113,25 @@ export const ConfirmProvider = ({ children }: ConfirmContextProps) => {
       {/* Confirm 다이얼로그 렌더링 */}
       {state && (
         <div
-          className="fixed inset-0 flex justify-center items-center bg-gray-500 bg-opacity-50 z-50"
+          className="fixed inset-0 flex justify-center items-center bg-gray-500 bg-opacity-50 z-50 px-5"
           onClick={closeConfirm} // 배경 클릭 시 창 닫기
         >
           <div
-            className="bg-white px-8 py-12 rounded-lg shadow-lg w-96 relative"
+            className="bg-white px-8 py-10 rounded-lg shadow-lg w-96 relative border border-grayscale-30"
             onClick={(e) => e.stopPropagation()} // 다이얼로그 영역 클릭 시 배경 클릭이 아니라 창만 클릭하도록
           >
             {/* 닫기 버튼 (X 아이콘) */}
-            <button className="absolute top-2 right-3 text-xl text-gray-500" onClick={closeConfirm}>
-              <i className="ri-close-fill text-custom-black" />
-            </button>
+            {/* <button className="absolute top-2 right-3 text-xl text-gray-500" onClick={closeConfirm}>
+              <i className="ri-close-fill text-grayscale-40" />
+            </button> */}
 
-            <p className="text-center text-lg mb-4">{state.message}</p>
+            <p className="text-center text-base mb-5">{state.message}</p>
             <div className="flex justify-around">
-              <button onClick={state.onClickOK} className="px-4 py-2 bg-custom-red text-white rounded hover:bg-red-600">
+              <button onClick={state.onClickOK} className="px-5 py-2 font-semibold bg-custom-red text-white rounded hover:bg-red-600">
                 {state.okLabel || "확인"}
               </button>
               {state.onClickCancel && (
-                <button onClick={state.onClickCancel} className="px-4 py-2 bg-gray-300 text-black rounded hover:bg-gray-400">
+                <button onClick={state.onClickCancel} className="px-5 py-2 bg-gray-300 text-custom-black rounded hover:bg-gray-400">
                   {state.cancelLabel || "취소"}
                 </button>
               )}
