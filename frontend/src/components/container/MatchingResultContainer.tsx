@@ -2,6 +2,8 @@ import { type ReactElement } from "react";
 import MatchingDistanceSection from "../section/MatchingDistanceSection";
 import GenreSection from "../section/GenreSection";
 import defaultProfile from "@/assets/profile-default.png";
+import { personalizeInfo } from "../section/MatchingCommentSection";
+import { useMemo } from "react";
 
 
 interface GenreData {
@@ -92,6 +94,17 @@ export default function MatchingResultContainer({
     };
   };
 
+  const personalizedInfo = useMemo(
+    () =>
+      personalizeInfo(
+        info ?? "",
+        currentUserProfile?.nickname || "사용자 A",
+        friendProfile?.nickname || "사용자 B"
+      ),
+    [info, currentUserProfile?.nickname, friendProfile?.nickname]
+  );
+
+
   const compatibility = getCompatibility(distanceM);
 
   return (
@@ -128,8 +141,12 @@ export default function MatchingResultContainer({
         </div>
       </div>
 
-      {info && <p className="bg-[#F5F5F5] rounded-lg md:px-10 px-6 py-6  text-[#888888] text-center mb-8">{info}</p>}
-
+      {personalizedInfo && (
+        <p className="bg-[#F5F5F5] rounded-lg md:px-10 px-6 py-6 text-[#888888] text-center mb-8">
+          {personalizedInfo}
+        </p>
+      )}
+      
       <div className="border bg-[#D9D9D9] mb-6"></div>
 
       <h3 className="text-lg font-bold text-gray-900 mb-2">너와 나의 취향 거리</h3>

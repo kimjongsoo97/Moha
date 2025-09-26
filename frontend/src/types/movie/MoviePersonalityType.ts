@@ -7,6 +7,7 @@ export interface MoviePersonalityType {
   description: string;
   characteristics: string[];
   imagePath: string;
+  userGenre: string[];
   recommendedMovies: {
     id?: string;
     movieId?: string | number;
