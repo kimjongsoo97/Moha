@@ -50,6 +50,10 @@ export default function Search() {
   const { alert } = useConfirm();
 
   const loadingRef = useRef(false);
+
+  const termRef = useRef<string>("");
+  const reqIdRef = useRef(0);
+
   useEffect(() => {
     loadingRef.current = loading;
   }, [loading]);
@@ -67,25 +71,35 @@ export default function Search() {
 
   useEffect(() => {
     fetchPageRef.current = async (targetPage: number) => {
-      if (loadingRef.current) return;
-      if (lastRequestedPageRef.current === targetPage) return;
+      const trimmed = searchQuery.trim();
+      const len = trimmed.length;
+
+      if (len > 0 && len < MIN_QUERY_LEN) {
+        return;
+      }
+
+      const sameTerm = termRef.current === trimmed;
+      if (loadingRef.current && sameTerm && lastRequestedPageRef.current === targetPage) {
+        return;
+      }
+
+      const myReqId = ++reqIdRef.current;
+      termRef.current = trimmed;
+
       if (totalPages !== null && targetPage >= totalPages) {
         setHasNext(false);
         return;
       }
 
-      const trimmed = searchQuery.trim();
-      const len = trimmed.length;
-      if (len > 0 && len < MIN_QUERY_LEN) {
-        return;
-      }
-
       setLoading(true);
       lastRequestedPageRef.current = targetPage;
+
       try {
         const trimmed = searchQuery.trim();
         if (trimmed && trimmed.length < 2) return;
         const res = trimmed.length ? await getSearch(trimmed, targetPage) : await getMovieList(targetPage);
+
+        if (reqIdRef.current !== myReqId) return;
 
         if (res?.data?.success) {
           const content: Movie[] = res.data.data?.content ?? [];
@@ -102,8 +116,10 @@ export default function Search() {
       } catch (e) {
         // console.error(e);
       } finally {
-        setLoading(false);
-        setInitialFetched(true);
+        if (reqIdRef.current === myReqId) {
+          setLoading(false);
+          setInitialFetched(true);
+        }
       }
     };
   }, [searchQuery, totalPages, mergeMovies]); // , fetchPageRef.current
@@ -125,7 +141,7 @@ export default function Search() {
       lastRequestedPageRef.current = null;
       // 중복 호출 방지는 fetchPageRef 내부에서 lastRequestedPageRef 체크로 처리
       fetchPageRef.current(0);
-    }, 0); // 초기 진입 즉시 1회 호출
+    }, 300); // 초기 진입 즉시 1회 호출
 
     return () => clearTimeout(t);
   }, [searchQuery]);
