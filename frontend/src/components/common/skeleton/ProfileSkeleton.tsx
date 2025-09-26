@@ -1,6 +1,6 @@
 export default function ProfileSkeleton() {
   return (
-    <div className="rounded-lg py-6 mb-8 animate-pulse">
+    <div className="w-full rounded-lg py-6 mb-8 animate-pulse">
       {/* 1. 프로필 정보 */}
       <div className="border rounded-xl p-6 bg-white">
         <div className="flex items-center mb-6">
