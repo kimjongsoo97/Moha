@@ -1,20 +1,23 @@
 # ai/app/services/movie_services.py
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.constants.prompts import RECOMMEND_COMMENT_PROMPT_TEMPLATE, RECOMMEND_SYSTEM_PROMPT
+from app.constants.prompts import (RECOMMEND_COMMENT_PROMPT_TEMPLATE, RECOMMEND_SYSTEM_PROMPT,
+                                   USER_COMMENT_PROMPT_TEMPLATE, USER_COMMENT_SYSTEM_PROMPT
+                                   )
 from app.constants.movies import RECOMMENDED_MOVIE_IDS
 from app.core.config import GMS_HEADER, GMS_API_URL
 from app.ml_models.embedding_processor import embedding_processor
 from app.repositories.movie_repo import MovieRepository
 from app.repositories.user_repo import UserRepository
 from app.schemas.movie_schemas import MovieRecommendResponse, MovieSimple
-from app.schemas.user_schemas import UserRecommendMovieRequest, UserRating
+from app.schemas.user_schemas import UserRecommendMovieRequest, UserRating, UserProfile
 from app.services.utils.formatting import format_user_ratings, format_movie_details, format_user_ratings_embedding
 from typing import List
 import logging
 import httpx
 import json
 import numpy as np
+import asyncio
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -49,28 +52,40 @@ class MovieService:
             user_ratings : List[UserRating] = await self.user_repo.get_user_ratings(user_id)
             
             if not user_ratings:
-                user_profile = await self.user_repo.get_user_profile(user_id)
-                onboarding_type = user_profile.onboarding_type
-                recommended_movie_ids = RECOMMENDED_MOVIE_IDS.get(onboarding_type.upper(), ())
+                user_profile : UserProfile = await self.user_repo.get_user_profile(user_id)
+                onboarding_type : str = user_profile.onboarding_type
+                recommended_movie_ids : List[int] = RECOMMENDED_MOVIE_IDS.get(onboarding_type.upper(), ())
                 result = await self.movie_repo.get_movies_by_ids(user_id, recommended_movie_ids)
                 return MovieRecommendResponse(movie_list=[MovieSimple.model_validate(movie) for movie in result],
                                               comment="영화 취향 검사에 맞춰서 추천해드렸어요.")
-                
-            # 2. 평점 데이터와 코멘트 텍스트를 결합하여 하나의 텍스트로 만듭니다.
-            combined_text : str = format_user_ratings_embedding(comment, user_ratings)
             
-            # 3. 결합된 텍스트를 임베딩 벡터로 변환합니다.
-            user_embedding : np.ndarray = self.processor.embedding(combined_text)
+            # 2. 유저 요청을 임베딩을 처리합니다.
+            user_prompt : str= USER_COMMENT_PROMPT_TEMPLATE.format(comment=comment)
+            system_prompt : str = USER_COMMENT_SYSTEM_PROMPT
             
-            # 4. 임베딩 벡터를 사용하여 유사한 영화의 상세 정보를 검색합니다.
-            similar_movies_realtime : List[MovieSimple] = await self.movie_repo.search_similar_movies(user_id, user_embedding, top_k)
+            data : dict = await self._call_gpt_api(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt
+            )
             
-            # 5. 평점 데이터를 기반으로 영화 벡터를 조회합니다.
-            user_preference_vector : np.ndarray = self._calculate_user_preference_vector(user_ratings)
-            similar_movies_prepared : List[MovieSimple] = await self.movie_repo.search_similar_movies(user_id, user_preference_vector, top_k)
+            comment_vector : np.ndarray = self.processor.embedding(data.get("comment", ""))
+            
+            # 3. 평점 데이터를 임베딩을 처리합니다.
+            user_info : str = format_user_ratings_embedding(comment=comment, ratings_data=user_ratings)
+            user_vector : np.ndarray = self.processor.embedding(user_info)
+            
+            # 4. 평점 데이터를 기반으로 임베딩을 처리합니다.
+            movie_vector : np.ndarray = self._calculate_user_preference_vector(user_ratings)
 
+            # 5. 임베딩을 기반으로 유사한 영화를 검색합니다.
+            comment_vector_movies, user_vect_movies, movie_vector_movies = await asyncio.gather(
+                self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=comment_vector, top_k=top_k),
+                self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=user_vector, top_k=top_k),
+                self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=movie_vector, top_k=top_k)
+            )
+            
             # 6. 결과 정리 및 중복제거
-            temp_list : List[MovieSimple] = similar_movies_prepared + similar_movies_realtime
+            temp_list : List[MovieSimple] = movie_vector_movies + user_vect_movies + comment_vector_movies
             seen = set()
             result : List[MovieSimple] = []
             for m in temp_list:
