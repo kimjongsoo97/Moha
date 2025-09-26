@@ -52,14 +52,16 @@ export default function MatchingResult() {
       score: Math.round((score ?? 0) * 10),
     }));
 
+  const defaultProfile = "/assets/common/profile-default.png";
+
   const toUserProfile = (
     user: any,
     personalityComment?: string
   ): UserProfile => ({
     nickname: user?.nickname ?? "",
     email: user?.email ?? "",
-    profileImage: user?.profileUrl ?? "/default.png",
-    profileUrl: user?.profileUrl ?? "/default.png",
+    profileImage: user?.profileUrl ?? defaultProfile,
+    profileUrl: user?.profileUrl ?? defaultProfile,
     hashtags: user?.hashtags ?? [],
     personalityComment: personalityComment ?? "",
     genreData: convertGenre(user?.userGenre),
