@@ -1,6 +1,9 @@
-// components/common/ConfirmContext.tsx
+import React, { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+
+interface ConfirmContextProps {
+  children: ReactNode;
+}
 
 // 커스텀 Confirm의 타입 정의
 type DialogState = {
@@ -44,7 +47,7 @@ export const useConfirm = () => {
   return useContext(ConfirmContext);
 };
 
-export const ConfirmProvider: React.FC = ({ children }) => {
+export const ConfirmProvider = ({ children }: ConfirmContextProps) => {
   const [state, setState] = useState<DialogState | undefined>(undefined);
   const [toast, setToast] = useState<ToastState | undefined>(undefined);
 
@@ -129,26 +132,17 @@ export const ConfirmProvider: React.FC = ({ children }) => {
             onClick={(e) => e.stopPropagation()} // 다이얼로그 영역 클릭 시 배경 클릭이 아니라 창만 클릭하도록
           >
             {/* 닫기 버튼 (X 아이콘) */}
-            <button
-              className="absolute top-2 right-3 text-xl text-gray-500"
-              onClick={closeConfirm}
-            >
+            <button className="absolute top-2 right-3 text-xl text-gray-500" onClick={closeConfirm}>
               <i className="ri-close-fill text-custom-black" />
             </button>
 
             <p className="text-center text-lg mb-4">{state.message}</p>
             <div className="flex justify-around">
-              <button
-                onClick={state.onClickOK}
-                className="px-4 py-2 bg-custom-red text-white rounded hover:bg-red-600"
-              >
+              <button onClick={state.onClickOK} className="px-4 py-2 bg-custom-red text-white rounded hover:bg-red-600">
                 {state.okLabel || "확인"}
               </button>
               {state.onClickCancel && (
-                <button
-                  onClick={state.onClickCancel}
-                  className="px-4 py-2 bg-gray-300 text-black rounded hover:bg-gray-400"
-                >
+                <button onClick={state.onClickCancel} className="px-4 py-2 bg-gray-300 text-black rounded hover:bg-gray-400">
                   {state.cancelLabel || "취소"}
                 </button>
               )}
@@ -160,7 +154,7 @@ export const ConfirmProvider: React.FC = ({ children }) => {
       {/* Toast */}
       {toast && (
         <div
-          className="fixed top-6 left-1/2 transform -translate-x-1/2 j
+          className="fixed top-6 left-1/2 transform -translate-x-1/2 
         px-8 py-4 rounded-lg shadow-lg text-black bg-white border border-2 z-50"
         >
           {toast.message}
