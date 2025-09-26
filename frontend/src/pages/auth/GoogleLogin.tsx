@@ -42,23 +42,13 @@ export default function GoogleLogin() {
   }, [navigate, setLogin, prevPath]);
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-      {/* 로고 */}
-      <div className="flex justify-center mb-12">
-        <img
-          src={mohaLogo}
-          alt="구글 로그인"
-          className="w-48"
-        />
-      </div>
-      <div className="flex justify-center mb-12">
-        <img
-          src={wait}
-          alt="로그인 중..."
-          className="w-48"
-        />
-      </div>
-      <p className="text-lg text-gray-600">로그인 중입니다. 잠시만 기다려주세요...</p>
-    </div>
+        <div className="flex justify-center items-center h-screen bg-gray-700 text-white">
+            <div className="bg-black p-8 rounded-2xl border border-white text-center min-w-[300px] shadow-lg">
+                <div className="text-2xl font-bold mb-4 animate-pulse">
+                    Google 로그인 처리 중...
+                </div>
+                <div className="text-base opacity-80">잠시만 기다려주세요</div>
+            </div>
+        </div>
   );
 }
