@@ -4,6 +4,7 @@
 import { useState, useMemo, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import RowMovieSection from "../../components/section/RowMovieSection";
+import RowMovieSkeleton from "@/components/common/skeleton/RowMovieSkeleton";
 import MyPreferenceResult from "../../components/container/MyPreferenceResult";
 import PreferenceChemySection from "../../components/section/PreferenceChemySection";
 import ResultButtonSection from "../../components/section/ResultButtonSection";

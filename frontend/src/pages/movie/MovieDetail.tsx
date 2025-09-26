@@ -8,6 +8,7 @@ import { getMovieDetail } from "@/apis/movieApi";
 import { addWish, deleteWish } from "@/apis/wishApi";
 import MovieDetailSkeleton from "@/components/common/skeleton/MovieDetailSkeleton";
 import Spinner from "@/components/common/Spinner";
+import RowMovieSkeleton from "@/components/common/skeleton/RowMovieSkeleton";
 
 
 
@@ -196,16 +197,20 @@ export default function MovieDetail() {
 
         <hr className="my-8 border-gray-300" />
         {/* 비슷한 영화 */}
-        <RowMovieSection
-          title="비슷한 영화"
-          movies={movieData.similarMovies?.map((m: any) => ({
-            id: String(m.movieId),
-            title: m.title,
-            posterUrl: m.posterPath,
-          }))}
-          onMovieClick={handleSimilarMovieClick}
-          hideRank={true}
-        />
+        {movieData.similarMovies && movieData.similarMovies.length > 0 ? (
+          <RowMovieSection
+            title="비슷한 영화"
+            movies={movieData.similarMovies.map((m: any) => ({
+              movieId: String(m.movieId),
+              title: m.title,
+              posterUrl: m.posterPath,
+            }))}
+            onMovieClick={handleSimilarMovieClick}
+            hideRank={true}
+          />
+        ) : (
+          <RowMovieSkeleton title="비슷한 영화" />
+        )}
       </div>
     </div>
   );

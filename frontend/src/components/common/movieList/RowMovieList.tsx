@@ -40,7 +40,8 @@ interface RowMovieListProps {
  */
 export default function RowMovieList({ movies, onMovieClick, className = '', hideRank }: RowMovieListProps) {
   if (!Array.isArray(movies) || movies.length === 0) {
-    return <p className="text-gray-500">영화 데이터가 없습니다.</p>;
+    // return <p className="text-gray-500">영화 데이터가 없습니다.</p>;
+    return;
   }
 
   return (

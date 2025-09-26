@@ -10,6 +10,8 @@ import {
   getRatingList,
   getMovieDetail,
 } from "@/apis/movieApi";
+import RowMovieSkeleton from "@/components/common/skeleton/RowMovieSkeleton";
+import ProfileSkeleton from "@/components/common/skeleton/ProfileSkeleton";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -18,6 +20,7 @@ export default function Home() {
   // API 데이터 상태
   const [favoriteMovies, setFavoriteMovies] = useState<any[]>([]);
   const [ratingMovies, setRatingMovies] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function fetchData() {
@@ -31,9 +34,9 @@ export default function Home() {
           const favList = favoriteRes.data.data.content || [];
           setFavoriteMovies(
             favList
-              .filter((m: any) => m.tmdbMovieId != null || m.movieId != null) // ✅ 안전 필터링
+              .filter((m: any) => m.tmdbMovieId != null || m.movieId != null)
               .map((m: any) => ({
-                id: m.tmdbMovieId ?? m.movieId, // 숫자 그대로
+                id: m.tmdbMovieId ?? m.movieId,
                 title: m.title,
                 posterUrl: m.posterPath,
               }))
@@ -53,7 +56,9 @@ export default function Home() {
           );
         }
       } catch (e) {
-        // console.error("홈 화면 영화 리스트 불러오기 실패:", e);
+        // console.error(e);
+      } finally {
+        setIsLoading(false); // ✅ 로딩 상태 false 처리
       }
     }
     fetchData();
@@ -98,14 +103,18 @@ export default function Home() {
           />
 
           {/* 가독성용 그라데이션 (옵션) */}
-          <div className="absolute inset-0 pointer-events-none
+          <div
+            className="absolute inset-0 pointer-events-none
                           bg-gradient-to-b from-black/40 via-transparent to-transparent
-                          md:bg-gradient-to-r md:from-black/55 md:via-transparent md:to-transparent" />
+                          md:bg-gradient-to-r md:from-black/55 md:via-transparent md:to-transparent"
+          />
 
           {/* 텍스트: 왼쪽 상단 */}
           <div className="absolute text-white top-[7%] left-[7%] md:top-[8%] md:left-[7%]">
             {/* 보조 구: 13px ~ 16px 사이에서 카드 폭에 맞춰 유동 */}
-            <p className="opacity-90 text-[clamp(13px,2.8vw,16px)]">지금 이순간,</p>
+            <p className="opacity-90 text-[clamp(13px,2.8vw,16px)]">
+              지금 이순간,
+            </p>
             {/* 타이틀: 20px ~ 34px 사이에서 유동 (모바일에서도 크게 보이도록 하한↑) */}
             <p className="mt-1 font-extrabold leading-tight text-[clamp(20px,7vw,34px)]">
               나를 위한 영화 추천
@@ -124,18 +133,26 @@ export default function Home() {
             variant="primary"
           />
         </div>
-
         {/* API 연동 영화 리스트 */}
-        <RowMovieSection
-          title="최근 관심이 많은 영화"
-          movies={ratingMovies}
-          onMovieClick={handleMovieClick}
-        />
-        <RowMovieSection
-          title="찜 순위"
-          movies={favoriteMovies}
-          onMovieClick={handleMovieClick}
-        />
+        {isLoading ? (
+          <>
+            <RowMovieSkeleton title="최근 관심이 많은 영화" />
+            <RowMovieSkeleton title="찜 순위" />
+          </>
+        ) : (
+          <>
+            <RowMovieSection
+              title="최근 관심이 많은 영화"
+              movies={ratingMovies}
+              onMovieClick={handleMovieClick}
+            />
+            <RowMovieSection
+              title="찜 순위"
+              movies={favoriteMovies}
+              onMovieClick={handleMovieClick}
+            />
+          </>
+        )}
       </div>
 
       {/* 모달 */}

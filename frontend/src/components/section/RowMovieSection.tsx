@@ -71,7 +71,6 @@ export default function RowMovieSection({ title, movies, onMovieClick, className
       <div className="relative">
         {/* 좌측 스크롤 버튼 */}
         <RowMovieButton direction="left" onClick={scrollLeft} />
-
         {/* 영화 리스트 */}
         <div ref={scrollContainerRef} className="overflow-x-auto scrollbar-hide px-2">
           <RowMovieList movies={movies} onMovieClick={onMovieClick} className="w-max" hideRank={hideRank} />
