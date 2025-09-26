@@ -2,7 +2,7 @@ import Logo from "@/assets/moha_logo.svg?react";
 
 export default function Footer() {
   return (
-    <footer className="py-8 px-4 mt-auto pb-20">
+    <footer className="px-4 mt-auto pb-20">
       <div className="max-w-2xl mx-auto">
         <hr className="mb-6" />
         <div className=" flex flex-col gap-3 text-center mb-10">
