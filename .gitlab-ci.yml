@@ -1,0 +1,163 @@
+
+stages:
+  - build
+  - deploy
+variables:
+  DOCKER_IMAGE: kimjongsoo97/moha-backend
+before_script:
+  - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+## 백엔드 빌드
+build-backend:
+  stage: build
+  script:
+    - docker build -t $DOCKER_IMAGE:$CI_COMMIT_BRANCH ./backend
+    - docker push $DOCKER_IMAGE:$CI_COMMIT_BRANCH
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - backend-dev
+    - backend-main
+    
+deploy-be-dev:
+  stage: deploy
+  script:
+    - docker pull $DOCKER_IMAGE:$CI_COMMIT_BRANCH
+    - docker stop backend-dev || true
+    - docker rm backend-dev || true
+    - >
+      docker run -d --name backend-dev -p 8081:8080
+      --network moha-net
+      -e DB_URL="$DB_URL_DEV"
+      -e DB_USERNAME="$DB_USERNAME"
+      -e DB_PASSWORD="$DB_PASSWORD"
+      -e JWT_SECRET="$JWT_SECRET"
+      -e GOOGLE_OAUTH_ID="$GOOGLE_OAUTH_ID"
+      -e GOOGLE_OAUTH_PASSWORD="$GOOGLE_OAUTH_PASSWORD"
+      $DOCKER_IMAGE:$CI_COMMIT_BRANCH
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - backend-dev
+  
+  deploy-be-prod:
+  stage: deploy
+  script:
+    - docker pull $DOCKER_IMAGE:$CI_COMMIT_BRANCH
+    - docker stop backend-main || true
+    - docker rm backend-main || true
+    - >
+      docker run -d --name backend-main -p 8080:8080
+      --network moha-net
+      -e DB_URL="$DB_URL_PROD"
+      -e DB_USERNAME="$DB_USERNAME"
+      -e DB_PASSWORD="$DB_PASSWORD"
+      -e JWT_SECRET="$JWT_SECRET"
+      -e GOOGLE_OAUTH_ID="$GOOGLE_OAUTH_ID"
+      -e GOOGLE_OAUTH_PASSWORD="$GOOGLE_OAUTH_PASSWORD"
+      -e GOOGLE_REDIRECT_URI="$GOOGLE_REDIRECT_URI"
+      -e SERVER_URL="$SERVER_URL"
+      -e FASTAPI_URL="$FASTAPI_PROD_URL"
+      $DOCKER_IMAGE:$CI_COMMIT_BRANCH
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - backend-main
+
+## 프론트엔드 빌드
+build-fe:
+  stage: build
+  script:
+    - cd frontend
+    - echo "VITE_API_URL=$API_URL" > .env
+    - echo "VITE_GA4_MEASUREMENT_ID" > .env
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/out
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - front-main
+
+
+## 프론트 배포포
+deploy-fe:
+  stage: deploy
+  script:
+    - sudo rm -rf /var/www/html/*
+    - sudo cp -r frontend/out/* /var/www/html/
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - front-main
+
+
+
+build-ai:
+  stage: build
+  script:
+    - docker pull kimjongsoo97/moha-ai:cache || true
+    - docker build --cache-from=kimjongsoo97/moha-ai:cache --build-arg BUILDKIT_INLINE_CACHE=1 -t kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH ./ai
+    - docker push kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker tag kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH kimjongsoo97/moha-ai:cache
+    - docker push kimjongsoo97/moha-ai:cache
+    - docker image prune -f
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - ai-dev
+    - ai-main
+
+
+# EC2 개발 버전 배포
+deploy-ai-dev:
+  stage: deploy
+  script:
+    - docker pull kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker stop ai-dev || true
+    - docker rm ai-dev || true
+    - >
+      docker run -d --name ai-dev -p 8001:8000
+      --network moha-net
+      -e DB_USER="$DB_USER"
+      -e DB_PASSWORD="$DB_PASSWORD"
+      -e DB_HOST="$DB_HOST"
+      -e DB_PORT="$DB_PORT"
+      -e DB_DATABASE="$DB_DEV_DATABASE"
+      -e EMBEDDING_MODEL_NAME="$EMBEDDING_MODEL_NAME"
+      -e GMS_API_URL="$GMS_API_URL"
+      -e GMS_KEY="$GMS_KEY"
+      -e SPRING_URL="$SPRING_DEV_URL"
+      kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker image prune -f
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - ai-dev
+
+# EC2 운영 버전 배포
+deploy-ai-prod:
+  stage: deploy
+  script:
+    - docker pull kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker stop ai-main || true
+    - docker rm ai-main || true
+    - >
+      docker run -d --name ai-main -p 8000:8000
+      --network moha-net
+      -e DB_USER="$DB_USER"
+      -e DB_PASSWORD="$DB_PASSWORD"
+      -e DB_HOST="$DB_HOST"
+      -e DB_PORT="$DB_PORT"
+      -e DB_DATABASE="$DB_PROD_DATABASE"
+      -e EMBEDDING_MODEL_NAME="$EMBEDDING_MODEL_NAME"
+      -e GMS_API_URL="$GMS_API_URL"
+      -e GMS_KEY="$GMS_KEY"
+      -e SPRING_URL="$SPRING_PROD_URL"
+      kimjongsoo97/moha-ai:$CI_COMMIT_BRANCH
+    - docker image prune -f
+  tags:
+    - EC2 MOHA RUNNER
+  only:
+    - ai-main
