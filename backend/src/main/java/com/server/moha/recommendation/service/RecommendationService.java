@@ -45,7 +45,7 @@ public class RecommendationService {
                 ai.getMovieSimple().stream().map(item ->
                         new MeRecommendationResponse.Content(
                                 item.getMovieId(),         // ← 그대로 사용
-                                item.getMovieTitle(),
+                                item.getTitle(),
                                 item.getPosterPath(),
                                 item.getWishlisted()
                         )

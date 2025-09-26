@@ -14,7 +14,7 @@ public class MeRecoAiResponse {
     @Getter @Setter
     public static class MovieSimple {
         private Long movieId;     // 예: "278" (문자열로 온다고 가정)
-        private String movieTitle;  // 예: "쇼생크 탈출"
+        private String title;  // 예: "쇼생크 탈출"
         private String posterPath;  // 예: "/poster1.jpg"
         private Boolean wishlisted; // 예: true
     }
