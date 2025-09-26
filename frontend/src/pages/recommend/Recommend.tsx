@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import recommendMoha from "../../assets/추천모하.png";
 import Button from "../../components/common/Button";
+import LoadingModal from "../../components/modal/LoadingModal";
 import { getLevel, postComment } from "@/apis/recommandationApi";
 import { useUserStore } from "@/stores/userStore";
 import { useConfirm } from "@/components/common/ConfirmContext";
@@ -113,6 +114,12 @@ export default function Recommend() {
           variant={isOverLimit || loading ? "disabled" : "primary"}
         />
       </div>
+
+      {/* 로딩 모달 */}
+      <LoadingModal 
+        isOpen={loading} 
+        message="영화 추천을 생성하고 있습니다..." 
+      />
     </div>
   );
 }

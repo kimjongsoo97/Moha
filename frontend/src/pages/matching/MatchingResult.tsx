@@ -321,9 +321,9 @@ export default function MatchingResult() {
 
         {/* 추천 영화 */}
         <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">
-            함께 볼 추천 영화
-          </h2>
+          {/*<h2 className="text-xl font-bold text-gray-900 mb-6">*/}
+          {/*  함께 볼 추천 영화*/}
+          {/*</h2>*/}
 
           <RowMovieSection
             title="추천 영화"
