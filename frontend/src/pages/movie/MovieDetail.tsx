@@ -81,7 +81,8 @@ export default function MovieDetail() {
     }
   };
 
-  const handleSimilarMovieClick = (movieId: string) => navigate(`/movie/${movieId}`);
+  const handleSimilarMovieClick = (movieId: string) =>
+    navigate(`/movie/${movieId}`);
 
   if (loading) {
     return (
@@ -93,46 +94,88 @@ export default function MovieDetail() {
   }
 
   if (!movieData) {
-    return <div className="min-h-screen flex items-center justify-center">영화 정보를 불러올 수 없습니다.</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        영화 정보를 불러올 수 없습니다.
+      </div>
+    );
   }
 
-  const truncatedSummary = movieData.overview && movieData.overview.length > 150 ? movieData.overview.substring(0, 150) + "..." : movieData.overview;
+  const truncatedSummary =
+    movieData.overview && movieData.overview.length > 150
+      ? movieData.overview.substring(0, 150) + "..."
+      : movieData.overview;
 
   // Header button
   const favoriteButtonForHeader = (
-    <button onClick={handleFavoriteToggle} className="w-8 h-8 flex items-center justify-center z-50">
-      <i className={`${isFavorite ? "ri-bookmark-fill text-red-500" : "ri-bookmark-line text-gray-500"} text-2xl`}></i>
+    <button
+      onClick={handleFavoriteToggle}
+      className="w-8 h-8 flex items-center justify-center z-50"
+    >
+      <i
+        className={`${
+          isFavorite
+            ? "ri-bookmark-fill text-red-500"
+            : "ri-bookmark-line text-gray-500"
+        } text-2xl`}
+      ></i>
     </button>
   );
 
   // Poster overlay button
   const favoriteButtonForPoster = (
-    <button onClick={handleFavoriteToggle} className="absolute top-4 right-4 w-10 h-10 bg-black/50 rounded-full flex items-center justify-center cursor-pointer z-50">
-      <i className={`${isFavorite ? "ri-bookmark-fill text-red-500" : "ri-bookmark-line text-white"} text-lg`}></i>
+    <button
+      onClick={handleFavoriteToggle}
+      className="absolute top-4 right-4 w-10 h-10 bg-black/50 rounded-full flex items-center justify-center cursor-pointer z-50"
+    >
+      <i
+        className={`${
+          isFavorite
+            ? "ri-bookmark-fill text-red-500"
+            : "ri-bookmark-line text-white"
+        } text-lg`}
+      ></i>
     </button>
   );
 
   return (
     <div className="min-h-screen bg-white w-full">
-      <PageHeader title={movieData.title} className={`transition-opacity duration-300 `} isBgVisible={isHeaderVisible} rightContent={favoriteButtonForHeader} />
+      <PageHeader
+        title={movieData.title}
+        className={`transition-opacity duration-300 `}
+        isBgVisible={isHeaderVisible}
+        rightContent={favoriteButtonForHeader}
+      />
 
       {/* 포스터 영역 */}
       <div className="relative mx-auto">
         <div className="w-full mx-auto bg-gray-200 overflow-hidden relative aspect-[2/3]">
           <div className="w-full h-full bg-black opacity-20 absolute l-0 t-0" />
-          <img src={movieData.posterPath} loading="lazy" decoding="async" fetchPriority="high" alt={movieData.title} className="w-full h-full object-cover object-top pointer-events-none" />
+          <img
+            src={movieData.posterPath}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="high"
+            alt={movieData.title}
+            className="w-full h-full object-cover object-top pointer-events-none"
+          />
         </div>
 
         {/* {!isHeaderVisible && favoriteButtonForPoster} */}
 
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
           <p className="text-gray-200 text-s mb-1">{movieData.originalTitle}</p>
-          <h1 className="text-white text-3xl font-bold mb-2">{movieData.title}</h1>
+          <h1 className="text-white text-3xl font-bold mb-2">
+            {movieData.title}
+          </h1>
 
           {/* 태그 (genres) */}
           <div className="flex flex-wrap gap-1 mb-2">
             {movieData.genres?.map((genre: string, idx: number) => (
-              <span key={idx} className="px-2 py-0.5 rounded-full text-sm whitespace-nowrap cursor-pointer transition-colors bg-custom-red text-white border border-custom-red">
+              <span
+                key={idx}
+                className="px-2 py-0.5 rounded-full text-sm whitespace-nowrap cursor-pointer transition-colors bg-custom-red text-white border border-custom-red"
+              >
                 {genre}
               </span>
             ))}
@@ -149,8 +192,9 @@ export default function MovieDetail() {
 
           {/* 러닝타임 / 청불 여부 */}
           <p className="text-gray-200 text-sm">
-            {movieData.runtime}분{movieData.adult && ` · `}
-            {movieData.adult ? "청불" : "전체 관람가"}
+            <span>{movieData.runtime}분</span>
+           <span className="px-1">·</span>
+            <span>{movieData.adult ? "청불" : "전체 관람가"}</span>
           </p>
         </div>
       </div>
@@ -160,7 +204,15 @@ export default function MovieDetail() {
         <div className="mb-6 text-center">
           <h3 className="text-lg font-bold mb-3">평점을 남겨보세요</h3>
           <div className="flex justify-center">
-            <StarRating key={id} initialRating={movieData.myRating} movieId={Number(id)} onRatingChange={setCurrentRating} size="3xl" showScore={false} showComment={true} />
+            <StarRating
+              key={id}
+              initialRating={movieData.myRating}
+              movieId={Number(id)}
+              onRatingChange={setCurrentRating}
+              size="3xl"
+              showScore={false}
+              showComment={true}
+            />
           </div>
 
           {/* <p className="text-gray-700 mt-2">{currentComment}</p> */}
@@ -170,7 +222,9 @@ export default function MovieDetail() {
         {/* 감독 */}
         <div className="mt-6 mb-6 max-w-2xl mx-auto">
           <h3 className="text-lg font-bold mb-3">감독</h3>
-          <p className="text-gray-700 leading-relaxed text-sm">{movieData.director || "정보 없음"}</p>
+          <p className="text-gray-700 leading-relaxed text-sm">
+            {movieData.director || "정보 없음"}
+          </p>
         </div>
 
         <hr />
@@ -178,7 +232,9 @@ export default function MovieDetail() {
         {/* 줄거리 */}
         <div className="mt-6 mb-6 max-w-2xl mx-auto">
           <h3 className="text-lg font-bold mb-3">줄거리</h3>
-          <p className="text-gray-700 leading-relaxed text-sm">{showFullSummary ? movieData.overview : truncatedSummary}</p>
+          <p className="text-gray-700 leading-relaxed text-sm">
+            {showFullSummary ? movieData.overview : truncatedSummary}
+          </p>
 
           <p></p>
           {movieData.overview && movieData.overview.length > 150 && (
@@ -188,7 +244,11 @@ export default function MovieDetail() {
                 text={
                   <>
                     {showFullSummary ? "접기" : "더보기"}
-                    <i className={`ri-arrow-${showFullSummary ? "up" : "down"}-s-fill`}></i>
+                    <i
+                      className={`ri-arrow-${
+                        showFullSummary ? "up" : "down"
+                      }-s-fill`}
+                    ></i>
                   </>
                 }
                 variant="empty"
