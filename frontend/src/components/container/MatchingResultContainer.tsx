@@ -175,7 +175,7 @@ export default function MatchingResultContainer({
             <span className="text-sm text-gray-700">나</span>
           </div>
           <div className="flex items-center">
-            <div className="w-3 h-3 bg-amber-500 rounded-full mr-2"></div>
+            <div className="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
             <span className="text-sm text-gray-700">{user2}</span>
           </div>
         </div>

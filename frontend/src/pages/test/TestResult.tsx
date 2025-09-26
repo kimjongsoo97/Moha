@@ -17,7 +17,7 @@ import { useConfirm } from "../../components/common/ConfirmContext";
 export default function PreferenceTestResultPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { alert } = useConfirm();
+  const { alert, toast } = useConfirm();
   const [isCapturing, setIsCapturing] = useState(false);
   const resultPageRef = useRef<HTMLDivElement>(null);
   const captureAreaRef = useRef<HTMLDivElement>(null);
@@ -153,10 +153,12 @@ export default function PreferenceTestResultPage() {
     try {
       if (status === "CREATE") {
         await postOnboardingResult(payload);
-        await alert("온보딩 결과 저장 완료");
+        toast(undefined, "온보딩 결과 저장 완료", 2500);
+        // await alert("온보딩 결과 저장 완료");
       } else if (status === "UPDATE") {
         await putOnboardingResult(payload);
-        await alert("프로필 저장을 완료했습니다");
+        // await alert("프로필 저장을 완료했습니다");
+        toast(undefined, "프로필 저장을 완료했습니다", 2500);
       }
       navigate("/");
     } catch (err: any) {
@@ -240,7 +242,8 @@ export default function PreferenceTestResultPage() {
       // console.log('이미지 다운로드 완료:', filename);
 
       // 성공 알림
-      await alert('이미지가 성공적으로 저장되었습니다!');
+      // await alert('이미지가 성공적으로 저장되었습니다!');
+      toast(undefined, '이미지가 성공적으로 저장되었습니다!', 2500);
 
     } catch (error) {
       // console.error('이미지 캡처 중 오류가 발생했습니다:', error);

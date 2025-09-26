@@ -6,6 +6,8 @@ import ColMovieList from "../../components/container/ColMovieList";
 import { deleteWish, getWishlist, addWish } from "@/apis/wishApi";
 import { getRatedList, postRatings } from "@/apis/ratingsApi";
 import ColMovieListSkeleton from "@/components/common/skeleton/ColMovieSkeleton";
+import { useConfirm } from "@/components/common/ConfirmContext";
+
 
 export default function Wishlist() {
   const navigate = useNavigate();
@@ -23,6 +25,7 @@ export default function Wishlist() {
   const [rtHasNext, setRtHasNext] = useState(false);
 
   const [activeTab, setActiveTab] = useState<"wishlist" | "ratings">("wishlist");
+  const {alert, toast} = useConfirm();
 
   const genres = ["전체", "로맨스", "액션", "코미디", "드라마", "스릴러", "SF", "판타지", "애니메이션"];
 
@@ -143,7 +146,7 @@ export default function Wishlist() {
       }
     } catch (e) {
       // console.error("위시 토글 실패:", e);
-      alert("위시리스트 처리에 실패했습니다.");
+      await alert("위시리스트 처리에 실패했습니다.");
     }
   };
 
@@ -191,7 +194,7 @@ export default function Wishlist() {
       }
     } catch (e) {
       // console.error("별점 저장 실패:", e);
-      alert("평가 저장에 실패했습니다.");
+      await alert("평가 저장에 실패했습니다.");
     }
   };
 

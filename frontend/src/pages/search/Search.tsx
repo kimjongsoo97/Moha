@@ -8,6 +8,8 @@ import { getMovieList, getSearch } from "@/apis/movieApi";
 import { postRatings } from "@/apis/ratingsApi";
 import { addWish, deleteWish } from "@/apis/wishApi";
 import ColMovieListSkeleton from "@/components/common/skeleton/ColMovieSkeleton";
+import { useConfirm } from "@/components/common/ConfirmContext";
+
 
 type Movie = {
   movieId?: number;
@@ -45,6 +47,8 @@ export default function Search() {
   const sentinelRef = useRef<HTMLDivElement | null>(null); // 무한스크롤 sentinel
 
   const keyOf = (m: any) => String(m.movieId);
+
+  const {alert} = useConfirm();
 
   const loadingRef = useRef(false);
   useEffect(() => {
@@ -207,7 +211,7 @@ export default function Search() {
       }
     } catch (e) {
       console.error("별점 저장 실패:", e);
-      alert("평가 저장에 실패했습니다.");
+      await alert("평가 저장에 실패했습니다.");
     }
   };
 

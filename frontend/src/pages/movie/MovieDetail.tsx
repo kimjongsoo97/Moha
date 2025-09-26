@@ -9,6 +9,8 @@ import { addWish, deleteWish } from "@/apis/wishApi";
 import MovieDetailSkeleton from "@/components/common/skeleton/MovieDetailSkeleton";
 import Spinner from "@/components/common/Spinner";
 
+
+
 export default function MovieDetail() {
   const navigate = useNavigate();
   const { id } = useParams(); // 라우터에서 넘어온 {tmdbMovieId}
