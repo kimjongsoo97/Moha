@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import recommendResultMoha from "../../assets/추천결과모하2.png";
 import RowMovieSection from "../../components/section/RowMovieSection";
+import RowMovieSkeleton from "@/components/common/skeleton/RowMovieSkeleton";
 import Button from "../../components/common/Button";
 import { postComment } from "@/apis/recommandationApi";
 
@@ -111,16 +112,7 @@ export default function RecommendResult() {
   }, []);
 
   // ✅ CHANGED: 기존에는 항상 POST가 먼저라서 로딩이 덜 의미 있었음 → 이제 캐시 우선 뒤 POST라 로딩 의미 명확
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="text-center">
-          <p className="text-lg font-bold text-custom-black">결과 생성 중입니다...</p>
-          <p className="text-sm text-gray-500 mt-2">잠시만 기다려주세요 😊</p>
-        </div>
-      </div>
-    );
-  }
+
 
   return (
     <div className="w-full bg-white pt-16">
@@ -144,13 +136,17 @@ export default function RecommendResult() {
           추천 영화 리스트
         </div>
 
-        <RowMovieSection
-          title="추천 영화"
-          titleClassName="inline-block bg-red-100 text-custom-red text-md px-3 py-1 mx-2 mb-3 rounded-lg"
-          movies={movies}
-          onMovieClick={handleMovieClick}
-          hideRank={true}
-        />
+        {isLoading ? (
+          <RowMovieSkeleton title="추천 영화" />
+        ) : (
+          <RowMovieSection
+            title="추천 영화"
+            titleClassName="inline-block bg-red-100 text-custom-red text-md px-3 py-1 mx-2 mb-3 rounded-lg"
+            movies={movies}
+            onMovieClick={handleMovieClick}
+            hideRank={true}
+          />
+        )}
 
         <div className="mt-12 mb-8">
           <Button onClick={goToSearch} text="추천 정확도 높이기" variant="primary" />
