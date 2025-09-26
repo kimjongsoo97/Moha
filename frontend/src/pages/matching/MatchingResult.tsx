@@ -5,7 +5,7 @@ import MatchingResultContainer from "../../components/container/MatchingResultCo
 import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/common/Button";
 import { postChemistry } from "@/apis/chemistryApi";
-import * as htmlToImage from 'html-to-image';
+import { toPng } from 'html-to-image';
 import { useConfirm } from "../../components/common/ConfirmContext";
 
 interface GenreData {
@@ -308,30 +308,36 @@ export default function MatchingResult() {
     setIsCapturing(true);
 
     try {
-      // DOM 렌더링을 위한 대기 시간
-      await new Promise(resolve => setTimeout(resolve, 300));
-      
-      // html-to-image로 MatchingResultContainer 영역 캡처
-      const dataUrl = await htmlToImage.toPng(matchingResultRef.current, {
+      // 약간의 지연 후 캡처 (DOM 준비 시간)
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      // 지정된 영역만 이미지로 캡처 (CORS 에러 방지 옵션 적용)
+      const dataUrl = await toPng(matchingResultRef.current, {
+        quality: 0.8, // 품질을 약간 낮춰서 속도 향상
         backgroundColor: '#ffffff',
-        quality: 0.95,
-        pixelRatio: 2, // 고화질을 위한 설정
-        cacheBust: true, // 캐시 방지
+        pixelRatio: 1,
+        cacheBust: false, // 캐시 사용으로 속도 향상
+        skipFonts: true, // 외부 폰트 스킵으로 CORS 에러 방지
+        includeQueryParams: false, // 쿼리 파라미터 제외
         style: {
-          // 추가 스타일 고정
           transform: 'scale(1)',
-          transformOrigin: 'top left',
+          transformOrigin: 'top left'
         },
         filter: (node) => {
-          // 외부 이미지 필터링
+          // 문제가 될 수 있는 요소들 제외
+          if (node.tagName === 'STYLE') return false;
+          if (node.tagName === 'SCRIPT') return false;
+          if (node.tagName === 'LINK') return false; // 외부 CSS 링크 제외
+
+          // 외부 이미지로 인한 CORS 에러 방지
           if (node.tagName === 'IMG') {
             const img = node as HTMLImageElement;
-            if (img.src && !img.src.startsWith(window.location.origin) && 
-                !img.src.startsWith('data:') && !img.src.startsWith('blob:')) {
-              console.log('외부 이미지 제외:', img.src);
+            // 로컬 이미지가 아닌 경우 제외 (CORS 방지)
+            if (img.src && !img.src.startsWith(window.location.origin) && !img.src.startsWith('data:')) {
               return false;
             }
           }
+
           return true;
         }
       });
@@ -351,23 +357,7 @@ export default function MatchingResult() {
 
     } catch (error) {
       console.error('이미지 캡처 중 오류가 발생했습니다:', error);
-      
-      // 폴백: Web Share API 시도
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: '영화 궁합 결과',
-            text: `${me?.nickname}님과 ${partner?.nickname}님의 영화 궁합 결과를 확인해보세요!`,
-            url: window.location.href
-          });
-        } else {
-          // Web Share API를 지원하지 않는 경우 URL 복사
-          await navigator.clipboard.writeText(window.location.href);
-        }
-      } catch (fallbackError) {
-        // 마지막 폴백: 에러 알림
-        await alert('이미지 저장 중 문제가 발생했습니다.');
-      }
+      await alert('이미지 저장 중 문제가 발생했습니다.');
     } finally {
       // 로딩 상태 해제
       setIsCapturing(false);
