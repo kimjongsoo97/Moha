@@ -7,40 +7,40 @@ import { getLevel, postComment } from "@/apis/recommandationApi";
 import { useUserStore } from "@/stores/userStore";
 import { useConfirm } from "@/components/common/ConfirmContext";
 
-
 export default function Recommend() {
   const navigate = useNavigate();
   const [inputValue, setInputValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [loading, setLoading] = useState(false); 
+  const [loading, setLoading] = useState(false);
   const nickname = useUserStore((s) => s.user?.nickname) ?? "";
-  const {alert} = useConfirm();
+  const isLogin = useUserStore((s) => !!s.user);
+  const { alert } = useConfirm();
 
   // Recommend.tsx
   const handleRecommendation = async () => {
     if (loading) return;
     setLoading(true);
 
-  try {
-    const res = await getLevel();
-    const level = res.data.data?.level;
+    try {
+      const res = await getLevel();
+      const level = res.data.data?.level;
 
-    if (level == null || level < 1) {
-      await alert("유효하지 않은 레벨입니다.");
-      return;
-    }
+      if (level == null || level < 1) {
+        await alert("유효하지 않은 레벨입니다.");
+        return;
+      }
 
-    const commentToUse = inputValue.trim();
+      const commentToUse = inputValue.trim();
 
-    const { data: result } = await postComment(commentToUse);
+      const { data: result } = await postComment(commentToUse);
 
-          const payload = {
+      const payload = {
         inputs: { comment: commentToUse, level },
         result,
         ts: Date.now(),
       };
       sessionStorage.setItem("recommend:last", JSON.stringify(payload));
-            
+
       navigate("/recommend/result", {
         replace: true,
         state: { inputs: payload.inputs, result: payload.result },
@@ -53,13 +53,13 @@ export default function Recommend() {
     }
   };
 
+  const handleLogin = () => navigate("/login");
 
   const charCount = inputValue.length;
   const isOverLimit = charCount > 100;
 
   // textarea 내용 변경 시 높이 자동 조정
   useEffect(() => {
-    
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto"; // 초기화
@@ -75,43 +75,56 @@ export default function Recommend() {
           <div className="w-full  mx-auto mb-2 rounded-lg overflow-hidden">
             <img
               src={recommendMoha}
-              alt="영화 추천" 
+              alt="영화 추천"
               className="w-full max-w-[400px] mx-auto h-full object-cover object-top"
             />
           </div>
           <p className="text-custom-darkgray text-lg font-bold">
-            <span className="text-red-500">{nickname}</span>님과 <br />딱 맞는
-            영화 추천받기
+            {nickname ? (
+              <>
+                <span className="text-red-500">{nickname}</span>님과 <br />딱
+                맞는 영화 추천받기
+              </>
+            ) : (
+              <>딱 맞는 영화 추천받기</>
+            )}
           </p>
         </div>
 
         {/* 입력 필드 */}
         <div className="mb-6">
-          
           <textarea
             ref={textareaRef}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder={"영화 추천시 참고하길 바라는 내용을 입력해주세요 \nex)시간 가는 줄 모르고 볼 수 있는 킬링 타임용 재밌는 영화가 보고 싶어 "}
+            placeholder={
+              "영화 추천시 참고하길 바라는 내용을 입력해주세요 \nex)시간 가는 줄 모르고 볼 수 있는 킬링 타임용 재밌는 영화가 보고 싶어 "
+            }
             rows={5} // 초기 높이 5줄
             className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-custom-darkgray resize-none overflow-hidden"
           />
           {/* 글자수 카운트 (textarea 바깥) */}
           <div className="text-right text-xs mt-1 text-gray-400">
             <span className={inputValue.length > 100 ? "text-red-500" : ""}>
-              {inputValue.length }
+              {inputValue.length}
             </span>
-             /100
+            /100
           </div>
         </div>
-
-        {/* 추천받기 버튼 */}
-        <Button
-          onClick={handleRecommendation}
-          text={loading ? "처리 중..." : "추천 결과 보기"}   // ✅ 로딩 텍스트
-          disabled={isOverLimit || loading}                  // ✅ 로딩/초과 시 비활성
-          variant={isOverLimit || loading ? "disabled" : "primary"}
-        />
+        {isLogin ? (
+          <Button
+            onClick={handleRecommendation}
+            text={loading ? "처리 중..." : "추천 결과 보기"} // ✅ 로딩 텍스트
+            disabled={isOverLimit || loading} // ✅ 로딩/초과 시 비활성
+            variant={isOverLimit || loading ? "disabled" : "primary"}
+          />
+        ) : (
+          <Button
+            onClick={handleLogin}
+            text={"로그인 후 추천받기"} // ✅ 로딩 텍스트
+            variant={"primary"}
+          />
+        )}
       </div>
     </div>
   );
