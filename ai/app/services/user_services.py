@@ -66,6 +66,8 @@ class UserService:
             # 2. GPT 응답에서 장르와 키워드 추출
             genres = data.get("genres", [])
             comment_vector : np.ndarray = self.processor.embedding(data.get("overview", ""))
+            print(genres, type(genres))
+            
             # 코멘트 기반 장르 필터링된 영화 검색
             comment_genre_movies : List[MovieSimple] = await self.movie_repo.search_movies_by_genre(
                 user_id=user_id, 
@@ -101,16 +103,9 @@ class UserService:
             llm_comment : str = await self._generate_matching_comment(
                 user_text, partner_text, recommended_movies, together_liked_movies, comment
             )
-            # 6. 결과 정리 및 중복제거
-            temp_list : List[MovieSimple] = comment_genre_movies[:10] + recommended_movies[:10]
-            seen = set()
-            result : List[MovieSimple] = []
-            for m in temp_list:
-                if m.movie_id not in seen:
-                    seen.add(m.movie_id)
-                    result.append(m)
-            result = result[:20]
-            recommendations = [MovieRecommendation.model_validate(movie.model_dump()) for movie in result][:20]
+            # 6. 결과 정리
+            result = comment_genre_movies[:15] + recommended_movies[:5]
+            recommendations = [MovieRecommendation.model_validate(movie.model_dump()) for movie in result]
             
             return MovieChemistryResponse(
                 recommendations=recommendations,
