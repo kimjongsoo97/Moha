@@ -1,7 +1,7 @@
 # ai/app/repositories/movie_repo.py
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import text, bindparam
+from sqlalchemy import text, bindparam, ARRAY, TEXT
 from app.schemas.movie_schemas import MovieSimple, MovieRecommendation, MovieTogetherLiked
 from typing import List
 import numpy as np
@@ -170,3 +170,51 @@ class MovieRepository:
           return [MovieSimple.model_validate(row) for row in rows]
         except Exception as e:
           raise
+
+    async def search_movies_by_genre(self, user_id: int, genres: List[str], embedding_vector: np.ndarray, top_k: int) -> List[MovieSimple]:
+        """
+        장르가 일치하는 영화를 찾고, VSS로 유사도 높은 순으로 검색합니다.
+        
+        Args:
+            user_id (int): 사용자 ID
+            genres (List[str]): 장르 리스트
+            embedding_vector (np.ndarray): 임베딩 벡터
+            top_k (int): 검색할 영화 개수
+            
+        Returns:
+            List[MovieSimple]: 영화 정보 리스트
+        """
+        embedding_vector = str(embedding_vector.tolist())
+
+        query = text("""
+            SELECT
+                m.movie_id,
+                m.title,
+                m.poster_path,
+                COALESCE(r.user_id IS NOT NULL, FALSE) AS watched,
+                COALESCE(w.user_id IS NOT NULL, FALSE) AS wishlisted
+            FROM movies.movies m
+            LEFT JOIN app.wishlist w 
+                ON m.movie_id = w.movie_id AND w.user_id = :user_id
+            LEFT JOIN app.user_rating r 
+                ON m.movie_id = r.movie_id AND r.user_id = :user_id
+            WHERE 
+                m.movie_vector IS NOT NULL
+                AND m.genre_cache && ARRAY[:genres]
+                AND r.user_id IS NULL
+            ORDER BY m.movie_vector <=> :embedding_vector ASC
+            LIMIT :top_k;
+        """).bindparams(
+            bindparam("genres", type_=ARRAY(TEXT))
+        )
+        try:
+            result = await self.db.execute(query, {
+                "user_id": user_id, 
+                "genres": genres, 
+                "embedding_vector": embedding_vector, 
+                "top_k": top_k
+            })
+            rows = result.mappings()
+            return [MovieSimple.model_validate(row) for row in rows]
+        except Exception as e:
+            raise

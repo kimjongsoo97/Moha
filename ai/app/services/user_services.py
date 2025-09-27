@@ -63,9 +63,16 @@ class UserService:
                 user_prompt=user_prompt
             )
             
-            # 2. 유저 요청을 임베딩을 처리합니다.
-            comment_vector : np.ndarray = self.processor.embedding(data.get("comment", ""))
-            comment_vector_movies : List[MovieSimple] = await self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=comment_vector, top_k=10)
+            # 2. GPT 응답에서 장르와 키워드 추출
+            genres = data.get("genres", [])
+            comment_vector : np.ndarray = self.processor.embedding(data.get("overview", ""))
+            # 코멘트 기반 장르 필터링된 영화 검색
+            comment_genre_movies : List[MovieSimple] = await self.movie_repo.search_movies_by_genre(
+                user_id=user_id, 
+                genres=genres, 
+                embedding_vector=comment_vector, 
+                top_k=10
+            )
             
             user_ratings : List[UserRating] = await self.user_repo.get_user_ratings(user_id)
             partner_ratings : List[UserRating] = await self.user_repo.get_user_ratings(partner_user_id)
@@ -94,9 +101,8 @@ class UserService:
             llm_comment : str = await self._generate_matching_comment(
                 user_text, partner_text, recommended_movies, together_liked_movies, comment
             )
-
             # 6. 결과 정리 및 중복제거
-            temp_list : List[MovieSimple] = recommended_movies + comment_vector_movies
+            temp_list : List[MovieSimple] = comment_genre_movies[:10] + recommended_movies[:10]
             seen = set()
             result : List[MovieSimple] = []
             for m in temp_list:
@@ -104,9 +110,10 @@ class UserService:
                     seen.add(m.movie_id)
                     result.append(m)
             result = result[:20]
+            recommendations = [MovieRecommendation.model_validate(movie.model_dump()) for movie in result][:20]
             
             return MovieChemistryResponse(
-                recommendations=result,
+                recommendations=recommendations,
                 togetherLiked=together_liked_movies,
                 comment=llm_comment,
                 distance=distance
