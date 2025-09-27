@@ -68,8 +68,10 @@ class MovieService:
                 user_prompt=user_prompt
             )
             
-            comment_vector : np.ndarray = self.processor.embedding(data.get("comment", ""))
-            
+            # GPT 응답에서 장르와 키워드 추출
+            genres = data.get("genres", [])
+            comment_vector : np.ndarray = self.processor.embedding(data.get("overview", ""))
+
             # 3. 평점 데이터를 임베딩을 처리합니다.
             user_info : str = format_user_ratings_embedding(comment=comment, ratings_data=user_ratings)
             user_vector : np.ndarray = self.processor.embedding(user_info)
@@ -78,14 +80,15 @@ class MovieService:
             movie_vector : np.ndarray = self._calculate_user_preference_vector(user_ratings)
 
             # 5. 임베딩을 기반으로 유사한 영화를 검색합니다.
-            comment_vector_movies, user_vect_movies, movie_vector_movies = await asyncio.gather(
-                self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=comment_vector, top_k=top_k),
+            user_vector_movies, movie_vector_movies, genre_keyword_movies = await asyncio.gather(
                 self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=user_vector, top_k=top_k),
-                self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=movie_vector, top_k=top_k)
+                self.movie_repo.search_similar_movies(user_id=user_id, embedding_vector=movie_vector, top_k=top_k),
+                self.movie_repo.search_movies_by_genre(user_id=user_id, genres=genres, embedding_vector=comment_vector, top_k=top_k)
             )
             
             # 6. 결과 정리 및 중복제거
-            temp_list : List[MovieSimple] = movie_vector_movies + user_vect_movies + comment_vector_movies
+            # temp_list : List[MovieSimple] = user_vect_movies + movie_vector_movies + genre_keyword_movies
+            temp_list : List[MovieSimple] = genre_keyword_movies
             seen = set()
             result : List[MovieSimple] = []
             for m in temp_list:
