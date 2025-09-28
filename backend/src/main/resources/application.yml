@@ -1,0 +1,60 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  spring:
+    security:
+      oauth2:
+        client:
+          registration:
+            google:
+              client-id: ${GOOGLE_OAUTH_ID}
+              client-secret: ${GOOGLE_OAUTH_PASSWORD}
+              redirect-uri: ${GOOGLE_REDIRECT_URI}
+              scope:
+                - email
+
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+    open-in-view: false
+
+external:
+  recoengine:
+    base-url: ${FASTAPI_URL}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-validity-ms: 3600000
+
+  tmdb:
+    image:
+      base-url: "https://image.tmdb.org/t/p/"
+      default-size: "original"
+      fallback:
+        poster: "/assets/common/movie_poster_placeholder.svg"
+        backdrop: "/static/images/backdrop-default.jpg"
+
+level:
+  start: 5
+  linear: 6.5
+  quad: 1.0
+  max-level: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus,health,info
+  endpoint:
+    prometheus:
+      enabled: true

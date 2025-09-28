@@ -1,0 +1,133 @@
+# ai/app/repositories/user_repo.py
+
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import text
+from app.schemas.user_schemas import UserRating, UserRatingAgg, UserProfile, UserRatingDistribution
+from typing import List
+import numpy as np
+import json
+
+class UserRepository:
+    """
+    사용자 데이터 관련 데이터베이스 접근을 담당하는 리포지토리 클래스
+    """
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def get_user_ratings(self, user_id: int, limit: int = 10) -> List[UserRating]:
+        """
+        사용자 ID를 기반으로 평점 데이터와 영화 정보를 함께 조회합니다.
+
+        Args:
+            user_id (int): 조회할 사용자의 ID
+            limit (int): 조회할 평점 개수
+        Returns:
+            List[UserRating]: 평점 및 영화 정보 리스트
+        """ 
+        
+        query = text("""
+            SELECT
+                ur.movie_id,
+                ur.rating,
+                m.title,
+                m.original_title,
+                m.director,
+                m.adult,
+                m.runtime,
+                m.release_date,
+                m.vote_count,
+                m.overview,
+                m.movie_vector,
+                m.genre_cache,
+                m.keywords,
+                m.origin_country
+            FROM app.user_rating ur
+            JOIN movies.movies m ON ur.movie_id = m.movie_id
+            WHERE ur.user_id = :user_id
+            ORDER BY ur.rating DESC, ur.updated_at DESC
+            LIMIT :limit
+        """)
+        
+        try:
+            result = await self.db.execute(query, {"user_id": user_id, "limit": limit})
+            rows = result.mappings()
+            return [UserRating.model_validate(row) for row in rows]
+        except Exception as e:
+            raise
+    
+    async def get_user_ratings_by_genre(self, user_id: int) -> List[UserRatingAgg]:
+        """
+        사용자의 장르별 평점 통계를 조회합니다.
+
+        Args:
+            user_id (int): 조회할 사용자의 ID
+
+        Returns:
+            List[UserRatingAgg]: 장르별 평균 평점과 평점 개수 리스트
+        """
+        query = text("""
+            SELECT 
+                mg.genre_name,
+                AVG(ur.rating) as avg_rating,
+                COUNT(ur.movie_id) as count
+            FROM
+                app.user_rating ur
+            JOIN
+                movies.movie_genres mmg ON ur.movie_id = mmg.movie_id
+            JOIN
+                movies.genres mg ON mmg.genre_id = mg.genre_id
+            WHERE
+                ur.user_id = :user_id
+            GROUP BY
+                mg.genre_name
+            ORDER BY
+                AVG(ur.rating) DESC
+        """)
+        try:
+            result = await self.db.execute(query, {"user_id": user_id})
+            rows = result.mappings()
+            return [UserRatingAgg.model_validate(row) for row in rows]
+        except Exception as e:
+            raise
+        
+    async def get_user_profile(self, user_id: int) -> UserProfile:
+        """
+        사용자 프로필 정보를 조회합니다.
+        """
+        query = text("""
+            SELECT
+                onboarding_type,
+                one_liner,
+                hashtags
+            FROM
+                app.user_profile WHERE user_id = :user_id
+        """)
+        try:
+            result = await self.db.execute(query, {"user_id": user_id})
+            row = result.mappings()
+            return UserProfile.model_validate(row)
+        except Exception as e:
+            raise
+        
+    async def get_user_ratings_distribution(self, user_id: int) -> List[UserRatingDistribution]:
+        """
+        사용자 레이팅 분포를 조회합니다.
+        """
+        query = text("""
+            SELECT
+                rating,
+                COUNT(*) as count
+            FROM
+                app.user_rating WHERE user_id = :user_id
+            GROUP BY
+                rating
+            ORDER BY
+                rating ASC
+        """)
+        try:
+            result = await self.db.execute(query, {"user_id": user_id})
+            rows = result.mappings()
+            return [UserRatingDistribution.model_validate(row) for row in rows]
+        except Exception as e:
+            raise
+    
