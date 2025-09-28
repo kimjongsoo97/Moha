@@ -105,9 +105,15 @@ export default function SignupForm() {
 
   // 닉네임 입력 + 유효성 + 중복 체크
   const handleNicknameChange = async (
-    e: React.ChangeEvent<HTMLInputElement>
+    e:
+      | React.ChangeEvent<HTMLInputElement>
+      | React.CompositionEvent<HTMLInputElement>
   ) => {
-    const nickname = e.target.value.trim();
+    const value =
+      "nativeEvent" in e && "data" in e.nativeEvent
+        ? (e.target as HTMLInputElement).value
+        : (e.target as HTMLInputElement).value;
+    const nickname = value.trim();
     setFormData((prev) => ({ ...prev, nickname }));
 
     if (!nickname) {
@@ -159,7 +165,7 @@ export default function SignupForm() {
     isDuple !== false || // 닉네임이 반드시 사용 가능해야 함
     isPasswordMismatch ||
     isPasswordLengthInvalid ||
-    (!isRandomName && ( !formData.nickname.trim() || isDuple !== false ));;
+    (!isRandomName && (!formData.nickname.trim() || isDuple !== false));
 
   return (
     <div className="w-full mx-auto px-6 py-16">
@@ -230,10 +236,10 @@ export default function SignupForm() {
             name="nickname"
             value={formData.nickname}
             onChange={handleNicknameChange}
+            onCompositionEnd={handleNicknameChange}
             placeholder="닉네임(2~12자, 한글/영문/숫자만)"
             required
             disabled={isLoading || isRandomName}
-            className="pr-40"
           />
           <div className="mt-2">
             <Checkbox
