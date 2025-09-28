@@ -47,7 +47,7 @@ export default function PasswordForm() {
         newPasswordConfirm,
       });
       // await alert('비밀번호가 성공적으로 변경되었습니다.');
-      toast(undefined, "비밀번호가 성공적으로 변경되었습니다.", 2500);
+      toast(undefined, "비밀번호가 변경되었습니다.", 2500);
       navigate("/mypage/profile");
     } catch (e) {
       const message = e.response.data.message;

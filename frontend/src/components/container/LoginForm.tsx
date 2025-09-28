@@ -68,7 +68,7 @@ export default function LoginForm() {
     } catch (err: any) {
       // console.error("로그인 실패:", err);
       // await alert("이메일 또는 비밀번호가 올바르지 않습니다."); 
-      toast(undefined, "이메일 또는 비밀번호가 올바르지 않습니다.", 2500);
+      toast(undefined, "회원정보를 확인해주세요.", 2500);
     } finally {
       setIsLoading(false);
     }

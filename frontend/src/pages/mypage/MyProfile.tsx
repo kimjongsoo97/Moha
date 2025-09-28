@@ -241,7 +241,7 @@ export default function MyProfile() {
       link.click();
 
       // 성공 알림
-      toast(undefined, "프로필 이미지가 성공적으로 저장되었습니다!", 2500);
+      toast(undefined, "프로필 이미지가 저장되었습니다!", 2500);
       // await alert('프로필 이미지가 성공적으로 저장되었습니다!');
     } catch (error) {
       console.error("이미지 캡처 중 오류가 발생했습니다:", error);
