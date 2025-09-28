@@ -21,6 +21,9 @@ export default function MyPageEditForm() {
   const provider = useUserStore((state) => state.user?.provider);
   const { alert } = useConfirm();
 
+  // IME 조합 상태
+  const [isComposing, setIsComposing] = useState(false);
+
   useEffect(() => {
     (async () => {
       try {
@@ -50,27 +53,51 @@ export default function MyPageEditForm() {
     }));
   };
 
+  const nicknameRegex = /^[가-힣a-zA-Z0-9]{2,12}$/;
+
   // 닉네임 중복 확인
   const handleNicknameChange = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const newNickname = e.target.value;
-    setNickname(newNickname);
+    const rawValue = e.target.value;
 
-    if (newNickname && newNickname !== originalNickname) {
-      try {
-        const res = await checkNickname(newNickname);
-        // NOTE: available: true => 사용 가능, false => 중복
-        setIsNicknameDuplicated(!res.data.data.available);
-      } catch (err) {
-        // console.error("닉네임 중복 확인 실패:", err);
-        // 에러 발생 시 일단 중복으로 처리하여 저장을 막는 것이 안전할 수 있습니다.
-        setIsNicknameDuplicated(true);
-      }
-    } else {
-      // 닉네임이 비어있거나 원래 닉네임과 같으면 중복이 아님
-      setIsNicknameDuplicated(false);
+    // 조합 중이면 값만 저장하고 API 호출 금지
+    if (isComposing) {
+      setNickname(rawValue);
+      return;
     }
+
+    // 특수문자 제거
+    const sanitizedValue = rawValue.replace(/[^가-힣a-zA-Z0-9]/g, "");
+    setNickname(sanitizedValue);
+
+    // 빈 값이나 원래 닉네임이면 중복 체크 초기화
+    if (!sanitizedValue || sanitizedValue === originalNickname) {
+      setIsNicknameDuplicated(false);
+      return;
+    }
+
+    // 글자수/문자 체크
+    if (!nicknameRegex.test(sanitizedValue)) {
+      setIsNicknameDuplicated(false); // 유효하지 않으면 중복 체크 안 함
+      return;
+    }
+    // 중복 체크 API 호출
+    try {
+      const res = await checkNickname(sanitizedValue);
+      setIsNicknameDuplicated(!res.data.data.available);
+    } catch (err) {
+      setIsNicknameDuplicated(true); // 에러 시 중복 처리
+    }
+  };
+
+  // IME 조합 시작/종료
+  const handleCompositionStart = () => setIsComposing(true);
+  const handleCompositionEnd = (
+    e: React.CompositionEvent<HTMLInputElement>
+  ) => {
+    setIsComposing(false);
+    handleNicknameChange(e as unknown as React.ChangeEvent<HTMLInputElement>);
   };
 
   // 프로필 변경후 저장하는곳
@@ -120,6 +147,8 @@ export default function MyPageEditForm() {
             type="text"
             value={nickname}
             onChange={handleNicknameChange}
+            onCompositionStart={handleCompositionStart}
+            onCompositionEnd={handleCompositionEnd}
             placeholder="닉네임을 입력하세요"
             className={isNicknameDuplicated ? "pr-40 border-red-500" : ""}
           />

@@ -29,7 +29,6 @@ export default function LoginForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state]); // toast, navigate 굳이 넣지 말기
 
-
   // ✅ 로그인 성공 후 되돌아갈 경로 계산
   const returnTo = useMemo(() => {
     const from = (location.state as any)?.from?.pathname;
@@ -40,8 +39,8 @@ export default function LoginForm() {
     e.preventDefault();
     if (isLoading) return;
 
-   if (!email.trim() || !password.trim()) {
-      await alert("이메일과 비밀번호를 입력해주세요."); 
+    if (!email.trim() || !password.trim()) {
+      await alert("이메일과 비밀번호를 입력해주세요.");
       return;
     }
     setIsLoading(true);
@@ -60,14 +59,14 @@ export default function LoginForm() {
 
       // 서버 기준 세션 재검증 → store 동기화
       await bootstrapAuth();
-      toast(undefined, "로그인이 완료되었습니다!", 2000);
-      // await alert("로그인이 완료되었습니다!"); 
+      // toast(undefined, "로그인이 완료되었습니다!", 2000);
+      // await alert("로그인이 완료되었습니다!");
       // 메인 페이지로 이동
       // navigate("/"); // 메인 페이지로 이동
       navigate(returnTo, { replace: true });
     } catch (err: any) {
       // console.error("로그인 실패:", err);
-      // await alert("이메일 또는 비밀번호가 올바르지 않습니다."); 
+      // await alert("이메일 또는 비밀번호가 올바르지 않습니다.");
       toast(undefined, "회원정보를 확인해주세요.", 2500);
     } finally {
       setIsLoading(false);
@@ -148,52 +147,20 @@ export default function LoginForm() {
       <form onSubmit={handleLogin} className="space-y-4">
         <div className="space-y-4 mb-20">
           {/* 이메일 입력 */}
-          <Input
-            type="email"
-            name="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="이메일"
-            required
-            disabled={isLoading}
-          />
+          <Input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="이메일" required disabled={isLoading} />
 
           {/* 비밀번호 입력 */}
-          <Input
-            type="password"
-            name="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="비밀번호"
-            required
-            disabled={isLoading}
-          />
+          <Input type="password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" required disabled={isLoading} />
         </div>
 
         {/* 소셜 로그인 버튼들 */}
         <div className="space-y-6 ">
           {/* 로그인 버튼 */}
-          <Button
-            type="submit"
-            text={isLoading ? "로그인 중..." : "로그인"}
-            variant="primary"
-            className="w-full font-bold py-4 px-6 rounded-full"
-            disabled={isLoading}
-          />
+          <Button type="submit" text={isLoading ? "로그인 중..." : "로그인"} variant="primary" className="w-full font-bold py-4 px-6 rounded-full" disabled={isLoading} />
 
-          <Button
-            onClick={handleGoogleLogin}
-            text="Google 로그인"
-            variant="secondary"
-            className="w-full font-bold py-4 px-6 rounded-full"
-          />
+          <Button onClick={handleGoogleLogin} text="Google 로그인" variant="secondary" className="w-full font-bold py-4 px-6 rounded-full" />
 
-          <Button
-            onClick={handleSignUp}
-            text="회원가입"
-            variant="secondary"
-            className="w-full font-bold py-4 px-6 rounded-full"
-          />
+          <Button onClick={handleSignUp} text="회원가입" variant="secondary" className="w-full font-bold py-4 px-6 rounded-full" />
         </div>
 
         {/* 추가 링크들 */}
