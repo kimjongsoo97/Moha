@@ -68,8 +68,8 @@ public class ProfileService {
             profile.setCanRefresh(true);
             return;
         }
-        
-        // 온보딩 후 레벨 1인 상태라도 
+
+        // 온보딩 후 레벨 1인 상태라도
         // 레이팅 개수가 레벨 1 임계치에 도달 시 canRefresh 켜기
         if (before == 1 && !profile.isCanRefresh() && count >= props.required(1)) {
             profile.setCanRefresh(true);
@@ -139,6 +139,12 @@ public class ProfileService {
 
         UserInfoResponse body = recommendationEngineClient.reanalyzeUserProfile(userId);
 
+        log.debug("[refreshPreferenceProfile] userId={} engineResponse oneLiner={}, hashtagsSize={}, genreSize={}",
+                userId,
+                body.getOneLiner(),
+                body.getHashtags() == null ? 0 : body.getHashtags().size(),
+                body.getGenreScores() == null ? 0 : body.getGenreScores().size());
+
         if(body.getOneLiner() != null) {
             profile.setOneLiner(body.getOneLiner());
         }
@@ -148,6 +154,7 @@ public class ProfileService {
         if(body.getGenreScores() != null && !body.getGenreScores().isEmpty()) {
             upsertUserGenre(userId, body.getGenreScores());
         }
+        log.info("[refreshPreferenceProfile] userId={} reanalyze done", userId);
     }
 
     private void upsertUserGenre(Long userId, Map<String, Double> genreScores) {
@@ -165,7 +172,10 @@ public class ProfileService {
             String label = entry.getKey();
             Double value = entry.getValue();
 
+            log.debug("[upsertUserGenre] userId={} payload label='{}' value={}", userId, label, value);
+
             if(label == null || value == null) {
+                log.warn("[upsertUserGenre] userId={} unmapped label='{}' -> skip", userId, label);
                 continue;
             }
 
@@ -192,6 +202,7 @@ public class ProfileService {
 
         if(!toSave.isEmpty()) {
             userGenreRepository.saveAll(toSave);
+            log.info("[upsertUserGenre] userId={} saveAll completed", userId);
         }
     }
 
