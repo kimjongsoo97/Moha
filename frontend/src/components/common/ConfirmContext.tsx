@@ -144,7 +144,7 @@ export const ConfirmProvider = ({ children }: ConfirmContextProps) => {
       {toast && (
         <div
           className="fixed bottom-24 left-1/2 -translate-x-1/2
-            max-w-[calc(theme(maxWidth.2xl)-60px)]
+            max-w-[calc(theme(maxWidth.2xl)-40px)]
             px-6 py-3 rounded-xl shadow-sm
             text-grayscale-50 text-sm bg-white border border-custom-red z-50
             break-words text-center"
