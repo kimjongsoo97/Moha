@@ -172,7 +172,7 @@ public class ProfileService {
             String label = entry.getKey();
             Double value = entry.getValue();
 
-            log.debug("[upsertUserGenre] userId={} payload label='{}' value={}", userId, label, value);
+            log.info("[upsertUserGenre] userId={} payload label='{}' value={}", userId, label, value);
 
             if(label == null || value == null) {
                 log.warn("[upsertUserGenre] userId={} unmapped label='{}' -> skip", userId, label);
