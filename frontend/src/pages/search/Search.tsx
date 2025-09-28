@@ -317,7 +317,7 @@ export default function Search() {
         )}
 
         {/* 무한스크롤 sentinel: "전체"이고 더 불러올 수 있을 때만 표시 */}
-        {isAllSelected && !loading && hasNext && <div ref={sentinelRef} className="h-8" />}
+        {isAllSelected && initialFetched && !loading && hasNext && <div ref={sentinelRef} className="h-8" />}
 
         {/* 로딩 인디케이터 (추가 페이지 로딩 시) */}
         {isAllSelected && loading && movies.length > 0 && <ColMovieListSkeleton rows={8} />}
