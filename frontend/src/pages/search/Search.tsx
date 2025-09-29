@@ -146,28 +146,37 @@ export default function Search() {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  // 무한스크롤(IntersectionObserver): "전체"일 때만 동작
+  const userScrolledRef = useRef(false);
   useEffect(() => {
-    if (!isAllSelected) return; // 전체만 무한스크롤
-    if (!hasNext) return; // 더 이상 페이지 없으면 중단
+    const onScroll = () => {
+      userScrolledRef.current = true;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!isAllSelected) return;
+    if (!initialFetched) return; // 첫 페이지 로드 전엔 작동 금지
+    if (!hasNext) return;
     const node = sentinelRef.current;
     if (!node) return;
 
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
+        if (!userScrolledRef.current) return; // 유저가 스크롤하기 전엔 금지
         if (entry.isIntersecting && !loading && hasNext) {
-          // 다음 페이지 요청
           const nextPage = (page ?? 0) + 1;
           fetchPageRef.current(nextPage);
         }
       },
-      { rootMargin: "480px 0px 0px 0px", threshold: 0.01 }
+      { rootMargin: "0px", threshold: 0.15 } // 프리페치 완화
     );
 
     io.observe(node);
     return () => io.disconnect();
-  }, [isAllSelected, page, hasNext, loading]);
+  }, [isAllSelected, page, hasNext, loading, initialFetched]);
 
   // 장르 필터링 (전체가 아니면 로컬에서만 필터)
   const filteredMovies = useMemo(() => {
