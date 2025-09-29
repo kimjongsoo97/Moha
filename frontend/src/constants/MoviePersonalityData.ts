@@ -11,7 +11,7 @@ export const MOVIE_PERSONALITY_TYPES: MoviePersonalityType[] = [
     emoji: "🔍",
     description: "복선과 의미를 끝까지 추적하는 탐정형 관객",
     characteristics: PERSONALITY_FEATURES.detective,
-    imagePath: "/assets/test-result-img/반전예언가모하.png",
+    imagePath: "/assets/test-result-img/탐정모하.png",
     userGenre: ["THRILLER", "FANTASY_SF"],
     recommendedMovies: RECOMMENDED_MOVIES.detective,
     compatibility: {
