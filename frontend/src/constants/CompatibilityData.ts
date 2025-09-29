@@ -6,7 +6,7 @@ export const COMPATIBILITY_DESCRIPTIONS = {
 };
 
 export const PERSONALITY_IMAGES = {
-  detective: "/assets/test-result-img/반전예언가모하.png",
+  detective: "/assets/test-result-img/탐정모하.png",
   artist: "/assets/test-result-img/괴짜모하.png",
   blockbuster: "/assets/test-result-img/흥행모하.png",
   twist: "/assets/test-result-img/반전예언가모하.png",
