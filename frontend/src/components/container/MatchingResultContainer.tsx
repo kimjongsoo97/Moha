@@ -135,7 +135,7 @@ export default function MatchingResultContainer({
         <h3 className="text-lg font-bold text-gray-900 mt-6 mb-4">장르 궁합 차트</h3>
 
         <div className="flex justify-center mb-4">
-          <svg width="200" height="200">
+          <svg width="250" height="250">
             {createGridLines()}
 
             {/* 친구 → 뒤에 */}
