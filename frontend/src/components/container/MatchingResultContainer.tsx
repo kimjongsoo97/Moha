@@ -5,7 +5,6 @@ const defaultProfile = "/assets/common/profile-default.png";
 import { personalizeInfo } from "../section/MatchingCommentSection";
 import { useMemo } from "react";
 
-
 interface GenreData {
   genre: string;
   score: number;
@@ -26,7 +25,7 @@ interface MatchingResultContainerProps {
   friendGenreData: GenreData[];
   bestGenres: string[];
   worstGenres: string[];
-  createSpiderChartPath: (genreData: GenreData[], color: string) => string;
+  createSpiderChartPath: (genreData: GenreData[]) => string;
   createGridLines: () => ReactElement[];
   getGenreLabels: () => ReactElement[];
   info: string;
@@ -62,66 +61,49 @@ export default function MatchingResultContainer({
     if (m <= 10) {
       return {
         title: "취향 복제인간 🤖🍿",
-        description:
-          "영화 취향이 완벽히 겹쳐요. 뭘 봐도 둘 다 찰떡 만족!",
+        description: "영화 취향이 완벽히 겹쳐요. 뭘 봐도 둘 다 찰떡 만족!",
       };
     }
     if (m <= 25) {
       return {
         title: "영화 찐친 👯",
-        description:
-          "대부분의 영화에서 잘 통합니다. 같이 보면 늘 즐거워요.",
+        description: "대부분의 영화에서 잘 통합니다. 같이 보면 늘 즐거워요.",
       };
     }
     if (m <= 50) {
       return {
         title: "취향 교집합 👍",
-        description:
-          "겹치는 취향이 꽤 있어요. 서로의 취향을 넓히기에도 좋아요.",
+        description: "겹치는 취향이 꽤 있어요. 서로의 취향을 넓히기에도 좋아요.",
       };
     }
     if (m <= 75) {
       return {
         title: "가위바위보 필수 ✊✋✌️",
-        description:
-          "겹치지 않는 취향도 많아요. 오늘 선택은 협의가 필요!",
+        description: "겹치지 않는 취향도 많아요. 오늘 선택은 협의가 필요!",
       };
     }
     return {
       title: "취향 평행우주 🌌",
-      description:
-        "정반대 취향! 대신 새로운 영화 세계를 만날 기회죠.",
+      description: "정반대 취향! 대신 새로운 영화 세계를 만날 기회죠.",
     };
   };
 
   const personalizedInfo = useMemo(
-    () =>
-      personalizeInfo(
-        info ?? "",
-        currentUserProfile?.nickname || "사용자 A",
-        friendProfile?.nickname || "사용자 B"
-      ),
+    () => personalizeInfo(info ?? "", currentUserProfile?.nickname || "사용자 A", friendProfile?.nickname || "사용자 B"),
     [info, currentUserProfile?.nickname, friendProfile?.nickname]
   );
-
 
   const compatibility = getCompatibility(distanceM);
 
   return (
     <div className={`bg-white border rounded-xl p-6 mb-8 shadow-sm ${className}`}>
-      <h1 className="text-xl font-bold text-gray-900 text-center mb-2">
-        {compatibility.title}
-      </h1>
+      <h1 className="text-xl font-bold text-gray-900 text-center mb-2">{compatibility.title}</h1>
 
       {/* 프로필 */}
       <div className="flex justify-center items-center space-x-4 mt-6 mb-6">
         <div className="flex flex-col items-center">
           <div className="w-16 h-16 rounded-full overflow-hidden mb-2">
-            <img
-              src={currentUserProfile.profileUrl || defaultProfile}
-              alt="내 프로필"
-              className="w-full h-full object-cover"
-            />
+            <img src={currentUserProfile.profileUrl || defaultProfile} alt="내 프로필" className="w-full h-full object-cover" />
           </div>
           <span className="text-sm font-semibold">{currentUserProfile.nickname}</span>
         </div>
@@ -130,23 +112,15 @@ export default function MatchingResultContainer({
 
         <div className="flex flex-col items-center">
           <div className="w-16 h-16 rounded-full overflow-hidden mb-2">
-            <img
-              src={friendProfile.profileUrl || defaultProfile}
-              alt="친구 프로필"
-              className="w-full h-full object-cover"
-            />
+            <img src={friendProfile.profileUrl || defaultProfile} alt="친구 프로필" className="w-full h-full object-cover" />
           </div>
-          
+
           <span className="text-sm font-semibold">{friendProfile.nickname}</span>
         </div>
       </div>
 
-      {personalizedInfo && (
-        <p className="bg-[#F5F5F5] rounded-lg md:px-10 px-6 py-6 text-[#888888] text-center mb-8">
-          {personalizedInfo}
-        </p>
-      )}
-      
+      {personalizedInfo && <p className="bg-[#F5F5F5] rounded-lg md:px-10 px-6 py-6 text-[#888888] text-center mb-8">{personalizedInfo}</p>}
+
       <div className="border bg-[#D9D9D9] mb-6"></div>
 
       <h3 className="text-lg font-bold text-gray-900 mb-2">너와 나의 취향 거리</h3>
@@ -154,10 +128,7 @@ export default function MatchingResultContainer({
       {/* ✅ 실제 거리 사용 */}
       <MatchingDistanceSection score={distanceM} />
 
-      <p className="bg-[#F5F5F5] rounded-lg md:px-10 px-6 py-6 text-[#888888] text-center mb-8">
-        {compatibility.description}
-      </p>
-
+      <p className="bg-[#F5F5F5] rounded-lg md:px-10 px-6 py-6 text-[#888888] text-center mb-8">{compatibility.description}</p>
 
       {/* 장르 분포 */}
       <div className="mb-6">
@@ -168,19 +139,9 @@ export default function MatchingResultContainer({
             {createGridLines()}
 
             {/* 친구 → 뒤에 */}
-            <path
-              d={createSpiderChartPath(friendGenreData, "#f7a7a7")}
-              fill="rgba(256, 0, 0, 0.15)"
-              stroke="#f7a7a7"
-              strokeWidth="1"
-            />
+            <path d={createSpiderChartPath(friendGenreData)} fill="rgba(255, 0, 0, 0.15)" stroke="#f7a7a7" strokeWidth="1" />
             {/* 나 → 앞에 */}
-            <path
-              d={createSpiderChartPath(userGenreData, "#3b82f6")}
-              fill="rgba(0, 0, 256, 0.15)"
-              stroke="#3b82f6"
-              strokeWidth="1"
-            />
+            <path d={createSpiderChartPath(userGenreData)} fill="rgba(0, 0, 255, 0.15)" stroke="#3b82f6" strokeWidth="1" />
 
             {getGenreLabels()}
           </svg>
