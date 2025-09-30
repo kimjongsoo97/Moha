@@ -181,7 +181,7 @@ export default function MatchingResult() {
 
   const normalize = (s: string) => s.replace(/\s+/g, "").replace(/\/|&/g, "/").toLowerCase();
 
-  const SIZE = 200;
+  const SIZE = 250;
   const CENTER = SIZE / 2;
   const RADIUS = 80;
   const LABEL_R = RADIUS + 12;
