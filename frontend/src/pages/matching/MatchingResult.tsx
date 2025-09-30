@@ -5,7 +5,7 @@ import MatchingResultContainer from "../../components/container/MatchingResultCo
 import PageHeader from "../../components/layout/PageHeader";
 import Button from "../../components/common/Button";
 import { postChemistry } from "@/apis/chemistryApi";
-import { toPng } from 'html-to-image';
+import { toPng } from "html-to-image";
 import { useConfirm } from "../../components/common/ConfirmContext";
 
 interface GenreData {
@@ -54,10 +54,7 @@ export default function MatchingResult() {
 
   const defaultProfile = "/assets/common/profile-default.png";
 
-  const toUserProfile = (
-    user: any,
-    personalityComment?: string
-  ): UserProfile => ({
+  const toUserProfile = (user: any, personalityComment?: string): UserProfile => ({
     nickname: user?.nickname ?? "",
     email: user?.email ?? "",
     profileImage: user?.profileUrl ?? defaultProfile,
@@ -112,16 +109,8 @@ export default function MatchingResult() {
       if (!didFetch.current) {
         didFetch.current = true;
         try {
-          const fallbackUser =
-            stateInputs?.user ??
-            JSON.parse(sessionStorage.getItem("chemistry:last") || "{}")?.inputs
-              ?.user ??
-            "";
-          const fallbackInfo =
-            stateInputs?.info ??
-            JSON.parse(sessionStorage.getItem("chemistry:last") || "{}")?.inputs
-              ?.info ??
-            "";
+          const fallbackUser = stateInputs?.user ?? JSON.parse(sessionStorage.getItem("chemistry:last") || "{}")?.inputs?.user ?? "";
+          const fallbackInfo = stateInputs?.info ?? JSON.parse(sessionStorage.getItem("chemistry:last") || "{}")?.inputs?.info ?? "";
 
           if (!fallbackUser) {
             navigate("/matching");
@@ -160,17 +149,9 @@ export default function MatchingResult() {
 
   // ✅ Best/Worst 각각 1개만 + 모두 0이면 '-'
   // 두 사람(me + partner) 합산 점수로 선택
-  const pickBestWorstCombined = (
-    meData: GenreData[] = [],
-    partnerData: GenreData[] = []
-  ) => {
+  const pickBestWorstCombined = (meData: GenreData[] = [], partnerData: GenreData[] = []) => {
     // 장르 목록: me → partner 순서로 유니온(순서 안정성)
-    const order = Array.from(
-      new Set([
-        ...meData.map((g) => g.genre),
-        ...partnerData.map((g) => g.genre),
-      ])
-    );
+    const order = Array.from(new Set([...meData.map((g) => g.genre), ...partnerData.map((g) => g.genre)]));
 
     if (order.length === 0) return { best: ["-"], worst: ["-"] };
 
@@ -193,22 +174,19 @@ export default function MatchingResult() {
     return { best, worst };
   };
 
-  const { best: bestGenres, worst: worstGenres } = pickBestWorstCombined(
-    me.genreData,
-    partner.genreData
-  );
+  const { best: bestGenres, worst: worstGenres } = pickBestWorstCombined(me.genreData, partner.genreData);
 
   // ===== 레이더 차트 Helper들 =====
-  // 장르 순서(두 유저의 합집합)
-  const GENRES = Array.from(
-    new Set<string>([
-      ...me.genreData.map((g) => g.genre),
-      ...partner.genreData.map((g) => g.genre),
-    ])
-  );
+  const AXIS_ORDER = ["로맨스", "판타지/SF", "드라마", "코미디/가족", "다큐멘터리", "스릴러", "액션/모험"] as const;
+
+  const normalize = (s: string) => s.replace(/\s+/g, "").replace(/\/|&/g, "/").toLowerCase();
+
   const SIZE = 200;
   const CENTER = SIZE / 2;
   const RADIUS = 80;
+  const LABEL_R = RADIUS + 12;
+
+  const angleForIndex = (i: number) => -Math.PI / 2 + (2 * Math.PI * i) / AXIS_ORDER.length;
 
   const pointAt = (angleRad: number, value01: number) => {
     const r = RADIUS * value01;
@@ -217,81 +195,74 @@ export default function MatchingResult() {
     return `${x},${y}`;
   };
 
-  // ✅ 실제 path 계산
+  // Path 생성: 항상 AXIS_ORDER 순서로
   const createSpiderChartPath = (data: GenreData[]) => {
-    const n = GENRES.length || 1;
-    const map = new Map(data.map((d) => [d.genre, d.score])); // 0~100
-    const pts = GENRES.map((g, i) => {
-      const score01 = (map.get(g) ?? 0) / 100;
-      const angle = ((Math.PI * 2) / n) * i - Math.PI / 2; // 위쪽 시작
-      return pointAt(angle, score01);
+    const map = new Map(data.map((d) => [normalize(d.genre), Math.max(0, Math.min(100, d.score))]));
+    const pts = AXIS_ORDER.map((name, i) => {
+      const score = map.get(normalize(name)) ?? 0;
+      const angle = angleForIndex(i);
+      return pointAt(angle, score / 100);
     });
     return `M${pts.join(" L ")} Z`;
   };
 
-  // ✅ 그리드
+  // 그리드도 고정 축 기준
   const createGridLines = (): ReactElement[] => {
-    const n = GENRES.length || 1;
+    const n = AXIS_ORDER.length;
     const rings = [0.25, 0.5, 0.75, 1];
     const lines: ReactElement[] = [];
 
     rings.forEach((r, idx) => {
       const pts = Array.from({ length: n }, (_, i) => {
-        const angle = ((Math.PI * 2) / n) * i - Math.PI / 2;
+        const angle = angleForIndex(i);
         return pointAt(angle, r);
       });
-      lines.push(
-        <path
-          key={`ring-${idx}`}
-          d={`M${pts.join(" L ")} Z`}
-          fill="none"
-          stroke="#e5e7eb"
-          strokeWidth="1"
-        />
-      );
+      lines.push(<path key={`ring-${idx}`} d={`M${pts.join(" L ")} Z`} fill="none" stroke="#e5e7eb" strokeWidth="1" />);
     });
 
     // 축선
     Array.from({ length: n }).forEach((_, i) => {
-      const angle = ((Math.PI * 2) / n) * i - Math.PI / 2;
+      const angle = angleForIndex(i);
       const [x, y] = pointAt(angle, 1).split(",").map(Number);
-      lines.push(
-        <line
-          key={`axis-${i}`}
-          x1={CENTER}
-          y1={CENTER}
-          x2={x}
-          y2={y}
-          stroke="#e5e7eb"
-          strokeWidth="1"
-        />
-      );
+      lines.push(<line key={`axis-${i}`} x1={CENTER} y1={CENTER} x2={x} y2={y} stroke="#e5e7eb" strokeWidth="1" />);
     });
 
     return lines;
   };
 
-  // ✅ 라벨
-  const getGenreLabels = (): ReactElement[] => {
-    const n = GENRES.length || 1;
-    return GENRES.map((g, i) => {
-      const angle = ((Math.PI * 2) / n) * i - Math.PI / 2;
-      const x = CENTER + (RADIUS + 12) * Math.cos(angle);
-      const y = CENTER + (RADIUS + 12) * Math.sin(angle);
+  // 라벨: x/y 미세 보정 맵
+  const LABEL_X_OFFSET: Record<string, number> = {
+    "판타지/SF": -16,
+    "코미디/가족": -16,
+    다큐멘터리: 16,
+    "액션/모험": 16,
+  };
+  const LABEL_Y_OFFSET: Record<string, number> = {
+    "판타지/SF": -10,
+    "코미디/가족": 8,
+    다큐멘터리: 8,
+    "액션/모험": -10,
+  };
+
+  const getGenreLabels = (): ReactElement[] =>
+    AXIS_ORDER.map((name, i) => {
+      const a = angleForIndex(i);
+      const x0 = CENTER + LABEL_R * Math.cos(a);
+      const y0 = CENTER + LABEL_R * Math.sin(a);
+      const x = x0 + (LABEL_X_OFFSET[name] ?? 0);
+      const y = y0 + (LABEL_Y_OFFSET[name] ?? 0);
+
+      const ux = Math.cos(a),
+        uy = Math.sin(a);
+      const anchor: "start" | "middle" | "end" = ux > 0.4 ? "start" : ux < -0.4 ? "end" : "middle";
+      const baseline = uy > 0.4 ? "hanging" : uy < -0.4 ? "ideographic" : "middle";
+
       return (
-        <text
-          key={g}
-          x={x}
-          y={y}
-          fontSize="10"
-          textAnchor="middle"
-          dominantBaseline="central"
-        >
-          {g}
+        <text key={name} x={x} y={y} fontSize="10" textAnchor={anchor} alignmentBaseline={baseline as any}>
+          {name}
         </text>
       );
     });
-  };
 
   const handleMovieClick = (movieId: string) => {
     navigate(`/movie/${movieId}`);
@@ -300,7 +271,7 @@ export default function MatchingResult() {
   // 궁합 결과 이미지 저장 함수
   const handleMatchingResultSave = async () => {
     if (!matchingResultRef.current) {
-      await alert('캡처할 영역을 찾을 수 없습니다.');
+      await alert("캡처할 영역을 찾을 수 없습니다.");
       return;
     }
 
@@ -309,58 +280,57 @@ export default function MatchingResult() {
 
     try {
       // 약간의 지연 후 캡처 (DOM 준비 시간)
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // 지정된 영역만 이미지로 캡처 (CORS 에러 방지 옵션 적용)
       const dataUrl = await toPng(matchingResultRef.current, {
         quality: 0.8, // 품질을 약간 낮춰서 속도 향상
-        backgroundColor: '#ffffff',
+        backgroundColor: "#ffffff",
         pixelRatio: window.devicePixelRatio || 1, // 기기에 맞는 픽셀 비율 사용
         cacheBust: false, // 캐시 사용으로 속도 향상
         skipFonts: false, // 폰트 포함하여 더 정확한 렌더링
         includeQueryParams: false, // 쿼리 파라미터 제외
         style: {
-          transform: 'scale(1)',
-          transformOrigin: 'top left',
+          transform: "scale(1)",
+          transformOrigin: "top left",
           // 반응형 차이를 최소화하기 위한 스타일 고정
-          fontSize: '16px',
-          lineHeight: '1.5'
+          fontSize: "16px",
+          lineHeight: "1.5",
         },
         filter: (node) => {
           // 문제가 될 수 있는 요소들 제외
-          if (node.tagName === 'STYLE') return false;
-          if (node.tagName === 'SCRIPT') return false;
-          if (node.tagName === 'LINK') return false; // 외부 CSS 링크 제외
+          if (node.tagName === "STYLE") return false;
+          if (node.tagName === "SCRIPT") return false;
+          if (node.tagName === "LINK") return false; // 외부 CSS 링크 제외
 
           // 외부 이미지로 인한 CORS 에러 방지
-          if (node.tagName === 'IMG') {
+          if (node.tagName === "IMG") {
             const img = node as HTMLImageElement;
             // 로컬 이미지가 아닌 경우 제외 (CORS 방지)
-            if (img.src && !img.src.startsWith(window.location.origin) && !img.src.startsWith('data:')) {
+            if (img.src && !img.src.startsWith(window.location.origin) && !img.src.startsWith("data:")) {
               return false;
             }
           }
 
           return true;
-        }
+        },
       });
 
       // 이미지를 다운로드
       const timestamp = Date.now();
       const randomNum = Math.floor(Math.random() * 10000);
       const filename = `moha_matching_result_${timestamp}_${randomNum}.png`;
-      
-      const link = document.createElement('a');
+
+      const link = document.createElement("a");
       link.download = filename;
       link.href = dataUrl;
       link.click();
 
       // 성공 알림
       toast(undefined, "궁합 결과가 저장되었습니다!", 2500);
-
     } catch (error) {
-      console.error('이미지 캡처 중 오류가 발생했습니다:', error);
-      await alert('이미지 저장 중 문제가 발생했습니다.');
+      console.error("이미지 캡처 중 오류가 발생했습니다:", error);
+      await alert("이미지 저장 중 문제가 발생했습니다.");
     } finally {
       // 로딩 상태 해제
       setIsCapturing(false);
@@ -399,11 +369,7 @@ export default function MatchingResult() {
               이미지 저장 중...
             </div>
           ) : (
-            <Button
-              onClick={handleMatchingResultSave}
-              text="궁합 결과 저장하기"
-              variant="primary"
-            />
+            <Button onClick={handleMatchingResultSave} text="궁합 결과 저장하기" variant="primary" />
           )}
         </div>
 
