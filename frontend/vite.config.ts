@@ -56,33 +56,13 @@ export default defineConfig({
   base,
   build: {
     outDir: "out",
-    target: "es2020",
-    minify: "esbuild",
-    cssMinify: true,
-    sourcemap: false,
-    cssCodeSplit: true,
-    modulePreload: { polyfill: false },
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return;
-          if (id.includes("react-router-dom")) return "router";
-          if (id.match(/react(\/|\\)index|react-dom/)) return "react";
-          if (id.includes("axios")) return "net";
-          if (id.includes("html2canvas")) return "html2canvas";
-          if (id.includes("html-to-image")) return "htmltoimage";
-          if (id.includes("react-ga4")) return "analytics";
-          return "vendor";
-        },
-      },
-    },
+    sourcemap: true,
   },
   resolve: {
     alias: {
       "@": resolve(__dirname, "./src"),
     },
   },
-  esbuild: { drop: ["console", "debugger"] },
   server: {
     port: 3000,
     host: "0.0.0.0",
