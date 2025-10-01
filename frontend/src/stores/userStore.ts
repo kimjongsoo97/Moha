@@ -37,6 +37,7 @@ interface UserState {
   // 부팅/재검증 상태
   _inFlight: boolean;
   isReady: boolean;
+  setReady: (ready: boolean) => void;
   bootstrapAuth: () => Promise<void>;
 }
 
@@ -50,6 +51,8 @@ export const useUserStore = create<UserState>()(
 
       _inFlight: false,
       isReady: false,
+
+      setReady: (ready) => set({ isReady: ready }),
 
       setLogin: (user) => set({ isLogin: true, user }),
 
@@ -118,3 +121,5 @@ export const useUserStore = create<UserState>()(
     }
   )
 );
+
+export const hasValidUser = (u: User | null) => !!(u && (u.id != null || u.email || u.nickname));

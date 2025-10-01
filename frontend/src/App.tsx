@@ -6,6 +6,7 @@ import { AppRoutes } from "./router";
 import { useGoogleAnalytics } from "./hooks/useGoogleAnalytics";
 import { ConfirmProvider } from "./components/common/ConfirmContext";
 import { useUserStore } from "@/stores/userStore";
+import { hasValidUser } from "@/stores/userStore";
 
 const LayoutWithAnalytics = ({ children }: { children: React.ReactNode }) => {
   useGoogleAnalytics();
@@ -27,7 +28,7 @@ function useAuthRevalidateOnFocus() {
 
     const onFocus = () =>
       debounce(() => {
-        if (isLogin || user) bootstrapAuth();
+        if (isLogin || hasValidUser(user)) bootstrapAuth();
       });
 
     const onVisibility = () => {
@@ -54,12 +55,13 @@ function useAuthRevalidateOnFocus() {
 function App() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
   const user = useUserStore((s) => s.user);
-  const isLogin = useUserStore((s) => s.isLogin);
+  const setReady = useUserStore((s) => s.setReady);
 
   // ★ 앱 첫 진입 시 1회 서버 재검증
   useEffect(() => {
-    if (user) bootstrapAuth();
-  }, [user, bootstrapAuth]);
+    if (hasValidUser(user)) bootstrapAuth();
+    else setReady(true);
+  }, [user, bootstrapAuth, setReady]);
 
   // ★ 포커스/복귀 때마다 재검증
   useAuthRevalidateOnFocus();
