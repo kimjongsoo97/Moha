@@ -89,9 +89,6 @@ export default function CompatibilityPage() {
     }
   };
 
-  const FIND_IMG_URL = "/assets/matching/find";
-  const NOT_FOUND_IMG_URL = "/assets/common/not_found";
-
   return (
     <div className="w-full bg-white pt-16 min-h-full">
       <PageHeader title="친구 찾기" showBackButton={false} />
@@ -109,12 +106,7 @@ export default function CompatibilityPage() {
                     className="relative w-full max-w-[380px] mx-auto mb-4 rounded-[12px]"
                     style={{ aspectRatio: "1" }} // 원본 비율 맞게 조정
                   >
-                    <picture>
-                      <source srcSet={`${FIND_IMG_URL}.avif`} type="image/avif" />
-                      <source srcSet={`${FIND_IMG_URL}.webp`} type="image/webp" />
-                      <source srcSet={`${FIND_IMG_URL}.png`} type="image/png" />
-                      <img src={`${FIND_IMG_URL}.png`} alt="친구 검색" className="w-full max-w-[380px]  mx-auto  h-full object-cover object-top" decoding="async" />
-                    </picture>
+                    <img src={findFriendMoha} alt="친구 검색" decoding="async" loading="lazy" className="absolute inset-0 w-full h-full object-cover rounded-[12px]" />
                   </div>
                   <p className="text-center text-sm sm:text-base text-custom-darkgray mb-10">
                     영화 궁합을 보고 싶은 <br /> 친구의 이메일을 검색해주세요!
@@ -124,12 +116,9 @@ export default function CompatibilityPage() {
 
               {!isSearching && notFound && (
                 <>
-                  <picture>
-                    <source srcSet={`${NOT_FOUND_IMG_URL}.avif`} type="image/avif" />
-                    <source srcSet={`${NOT_FOUND_IMG_URL}.webp`} type="image/webp" />
-                    <source srcSet={`${NOT_FOUND_IMG_URL}.png`} type="image/png" />
-                    <img src={`${NOT_FOUND_IMG_URL}.png`} alt="친구 검색 결과 없음" className="w-full max-w-[380px]  mx-auto  h-full object-cover object-top" decoding="async" />
-                  </picture>
+                  <div className="relative w-full max-w-[380px] mx-auto mb- rounded-[12px]" style={{ aspectRatio: "1" }}>
+                    <img src={emptyMoha} alt="친구 검색 결과 없음" decoding="async" loading="lazy" className="absolute inset-0 w-full h-full object-cover rounded-[12px]" />
+                  </div>
                   <p className="text-center text-custom-darkgray mb-10">
                     해당 유저를 찾을 수 없어요. <br /> 이메일을 다시 한 번 확인해주세요.
                   </p>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react"; // ✅ CHANGED: useRef 추가
+import { useState, useEffect, useRef } from "react";                // ✅ CHANGED: useRef 추가
 import { useNavigate, useLocation } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import recommendResultMoha from "../../assets/추천결과모하2.png";
@@ -79,7 +79,10 @@ export default function RecommendResult() {
         didFetch.current = true;
         try {
           // stateInputs 또는 세션캐시의 inputs에서 코멘트 복구, 없으면 빈 문자열
-          const fallbackComment = stateInputs?.comment ?? JSON.parse(sessionStorage.getItem("recommend:last") || "{}")?.inputs?.comment ?? "";
+          const fallbackComment =
+            stateInputs?.comment ??
+            JSON.parse(sessionStorage.getItem("recommend:last") || "{}")?.inputs?.comment ??
+            "";
 
           const { data } = await postComment(fallbackComment);
           fillFromResult(data);
@@ -100,7 +103,7 @@ export default function RecommendResult() {
         }
       }
     })();
-    // ✅ CHANGED: 의존성에서 passedComment 제거, state 기반으로만 동작
+  // ✅ CHANGED: 의존성에서 passedComment 제거, state 기반으로만 동작
   }, [stateResult, stateInputs]);
 
   // ✅ CHANGED: 혹시 쿼리스트링으로 들어온 흔적이 있으면 주소 정리 (선택)
@@ -109,7 +112,7 @@ export default function RecommendResult() {
   }, []);
 
   // ✅ CHANGED: 기존에는 항상 POST가 먼저라서 로딩이 덜 의미 있었음 → 이제 캐시 우선 뒤 POST라 로딩 의미 명확
-  const RECOMMEND_RESULT_IMG_URL = "/assets/recommend/talking_biggy";
+
 
   return (
     <div className="w-full bg-white pt-16">
@@ -119,21 +122,27 @@ export default function RecommendResult() {
         <div className="text-center mb-8 border rounded-lg p-6">
           <p className="text-custom-black text-md font-bold mb-12">분석 결과</p>
 
-          <picture>
-            <source srcSet={`${RECOMMEND_RESULT_IMG_URL}.avif`} type="image/avif" />
-            <source srcSet={`${RECOMMEND_RESULT_IMG_URL}.webp`} type="image/webp" />
-            <source srcSet={`${RECOMMEND_RESULT_IMG_URL}.png`} type="image/png" />
-            <img src={`${RECOMMEND_RESULT_IMG_URL}.png`} alt="영화 추천 결과" className="w-full max-w-[380px]  mx-auto  h-full object-cover object-top" decoding="async" />
-          </picture>
+          <img
+            src={recommendResultMoha}
+            alt="영화 추천 결과"
+            className="w-full max-w-[400px] mx-auto h-full object-cover object-top block mx-auto rounded-lg"
+          />
           <div className="bg-[#F5F5F5]  md:px-10 px-6 py-6 rounded-lg p-3">
             <p className="text-[#888888] text-sm leading-relaxed">{comment}</p>
           </div>
         </div>
 
+
         {isLoading ? (
           <RowMovieSkeleton title="추천 영화 리스트" />
         ) : (
-          <RowMovieSection title="추천 영화 리스트" titleClassName="text-xl font-bold text-custom-black mb-4 px-2" movies={movies} onMovieClick={handleMovieClick} hideRank={true} />
+          <RowMovieSection
+            title="추천 영화 리스트"
+            titleClassName="text-xl font-bold text-custom-black mb-4 px-2"
+            movies={movies}
+            onMovieClick={handleMovieClick}
+            hideRank={true}
+          />
         )}
 
         <div className="mt-12 mb-8">

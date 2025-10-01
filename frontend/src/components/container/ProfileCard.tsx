@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import React, { useMemo } from "react";
 import ProgressBar from "../section/ProgressBar";
 import defaultProfile from "@/assets/profile-default.png";
 import { levelProgressInfo } from "@/types/user/LevelHelper";

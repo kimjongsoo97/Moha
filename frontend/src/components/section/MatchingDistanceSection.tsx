@@ -1,3 +1,5 @@
+// frontend/src/components/section/MatchingDistanceSection.tsx
+import React from "react";
 import Momo from "../../assets/모모.png";
 import Haha from "../../assets/하하.png";
 
@@ -10,7 +12,7 @@ export default function MatchingDistanceSection({ score }: MatchDistanceProps) {
 
   // 핵심: 두 아바타의 퍼센트 위치
   const leftPos = (100 - d) / 2; // %
-  const rightPos = leftPos + d; // %
+  const rightPos = leftPos + d;  // %
 
   const markers = [0, 25, 50, 75, 100];
 
@@ -24,18 +26,36 @@ export default function MatchingDistanceSection({ score }: MatchDistanceProps) {
 
         {/* 마커 */}
         {markers.map((m) => (
-          <div key={m} className="absolute w-2 h-2 sm:w-3 sm:h-3 bg-gray-400 rounded-full top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${m}%` }} />
+          <div
+            key={m}
+            className="absolute w-2 h-2 sm:w-3 sm:h-3 bg-gray-400 rounded-full top-1/2 -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${m}%` }}
+          />
         ))}
 
         {/* 왼쪽(나) */}
-        <div className="absolute flex flex-col items-center -translate-x-1/2 -translate-y-[95%]" style={{ left: `${leftPos}%`, top: "50%" }}>
-          <img src={Momo} alt="내 위치" className="" />
+        <div
+          className="absolute flex flex-col items-center -translate-x-1/2 -translate-y-[95%]"
+          style={{ left: `${leftPos}%`, top: "50%" }}
+        >
+          <img
+            src={Momo}
+            alt="내 위치"
+            className=""
+          />
           <div className="text-red-500 text-sm sm:text-base md:text-md font-bold">▼</div>
         </div>
 
         {/* 오른쪽(친구) */}
-        <div className="absolute flex flex-col items-center -translate-x-1/2 -translate-y-[95%]" style={{ left: `${rightPos}%`, top: "50%" }}>
-          <img src={Haha} alt="친구 위치" className="" />
+        <div
+          className="absolute flex flex-col items-center -translate-x-1/2 -translate-y-[95%]"
+          style={{ left: `${rightPos}%`, top: "50%" }}
+        >
+          <img
+            src={Haha}
+            alt="친구 위치"
+            className=""
+          />
           <div className="text-red-500 text-sm sm:text-base md:text-md font-bold">▼</div>
         </div>
       </div>

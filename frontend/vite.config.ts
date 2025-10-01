@@ -14,13 +14,12 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    svgr({
-      include: "**/*.svg?react",
-    }),
+    svgr(),
     AutoImport({
       imports: [
         {
           react: [
+            "React",
             "useState",
             "useEffect",
             "useContext",
@@ -40,6 +39,10 @@ export default defineConfig({
             "lazy",
             "memo",
             "forwardRef",
+            "createContext",
+            "createElement",
+            "cloneElement",
+            "isValidElement",
           ],
         },
         {
@@ -55,8 +58,8 @@ export default defineConfig({
   ],
   base,
   build: {
-    outDir: "out",
     sourcemap: true,
+    outDir: "out",
   },
   resolve: {
     alias: {
