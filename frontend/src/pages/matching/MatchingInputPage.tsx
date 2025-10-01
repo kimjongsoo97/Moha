@@ -88,7 +88,7 @@ export default function MatchingInputPage() {
   const charCount = inputValue.length;
   const isOverLimit = charCount > 100;
   const partnerNickname = profile?.data?.otherUser?.nickname;
-  const FRIEND_MATCHING_IMG_URL_PATH = "/assets/matching/friend_matching";
+  const FRIEND_MATCHING_IMG_URL_PATH = "/assets/matching/chemistry";
 
   // textarea 자동 높이
   useEffect(() => {
@@ -105,12 +105,11 @@ export default function MatchingInputPage() {
         {/* 이미지와 텍스트 */}
         <div className="text-center mb-8">
           <div className="w-full mx-auto mb-2 px-10 rounded-lg overflow-hidden">
-            {/* <picture>
+            <picture>
               <source srcSet={`${FRIEND_MATCHING_IMG_URL_PATH}.webp`} type="image/webp" />
               <source srcSet={`${FRIEND_MATCHING_IMG_URL_PATH}.png`} type="image/png" />
               <img src={`${FRIEND_MATCHING_IMG_URL_PATH}.png`} alt="친구와 궁합보기" className="w-full max-w-[380px]  mx-auto  h-full object-cover object-top" decoding="async" />
-            </picture> */}
-            <img src={friendMatchMoha} alt="친구와 궁합보기" className="w-full max-w-[380px]  mx-auto  h-full object-cover object-top" decoding="async" />
+            </picture>
           </div>
           <p className="text-grayscale-50 text-lg sm:text-xl leading-tight font-medium">
             {/* <span className="text-red-500">{userEmail ? userEmail.split("@")[0] : "친구"}</span>
@@ -146,10 +145,7 @@ export default function MatchingInputPage() {
       </div>
 
       {/* 궁합 분석 로딩 모달 */}
-      <LoadingModal 
-        isOpen={loading} 
-        message="궁합을 분석하고 있습니다..." 
-      />
+      <LoadingModal isOpen={loading} message="궁합을 분석하고 있습니다..." />
     </div>
   );
 }
