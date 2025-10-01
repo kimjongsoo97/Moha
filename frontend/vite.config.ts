@@ -15,7 +15,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    svgr(),
+    svgr({ include: "**/*.svg?react" }),
     AutoImport({
       imports: [
         {
@@ -63,6 +63,7 @@ export default defineConfig({
         name: "MohaCinema",
         short_name: "MohaCinema",
         start_url: base,
+        scope: base,
         display: "standalone",
         background_color: "#ffffff",
         theme_color: "#ffffff",
@@ -70,6 +71,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,woff2,avif,webp,png,jpg,svg}"],
+        clientsClaim: true,
+        skipWaiting: true,
+        cleanupOutdatedCaches: true,
+        navigateFallbackDenylist: [/^\/api\//, /^\/assets\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/image\.tmdb\.org\/t\/p\/.+/i,
