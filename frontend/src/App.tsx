@@ -6,6 +6,7 @@ import { AppRoutes } from "./router";
 import { useGoogleAnalytics } from "./hooks/useGoogleAnalytics";
 import { ConfirmProvider } from "./components/common/ConfirmContext";
 import { useUserStore } from "@/stores/userStore";
+import { hasValidUser } from "@/stores/userStore";
 
 const LayoutWithAnalytics = ({ children }: { children: React.ReactNode }) => {
   useGoogleAnalytics();
@@ -15,6 +16,8 @@ const LayoutWithAnalytics = ({ children }: { children: React.ReactNode }) => {
 /** 탭이 다시 활성화되거나 BFCache로 복귀할 때 재검증 */
 function useAuthRevalidateOnFocus() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
+  const user = useUserStore((s) => s.user);
+  const isLogin = useUserStore((s) => s.isLogin);
 
   useEffect(() => {
     let t: number | null = null;
@@ -23,7 +26,11 @@ function useAuthRevalidateOnFocus() {
       t = window.setTimeout(fn, ms);
     };
 
-    const onFocus = () => debounce(() => bootstrapAuth());
+    const onFocus = () =>
+      debounce(() => {
+        if (isLogin || hasValidUser(user)) bootstrapAuth();
+      });
+
     const onVisibility = () => {
       if (document.visibilityState === "visible") onFocus();
     };
@@ -42,16 +49,19 @@ function useAuthRevalidateOnFocus() {
       window.removeEventListener("pageshow", onPageShow as any);
       if (t) window.clearTimeout(t);
     };
-  }, [bootstrapAuth]);
+  }, [bootstrapAuth, isLogin, user]);
 }
 
 function App() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
+  const user = useUserStore((s) => s.user);
+  const setReady = useUserStore((s) => s.setReady);
 
   // ★ 앱 첫 진입 시 1회 서버 재검증
   useEffect(() => {
-    bootstrapAuth();
-  }, [bootstrapAuth]);
+    if (hasValidUser(user)) bootstrapAuth();
+    else setReady(true);
+  }, [user, bootstrapAuth, setReady]);
 
   // ★ 포커스/복귀 때마다 재검증
   useAuthRevalidateOnFocus();
