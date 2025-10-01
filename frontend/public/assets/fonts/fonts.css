@@ -1,7 +1,8 @@
 @font-face {
   font-family: "Pretendard";
-  src: url("/assets/fonts/Pretendard-Regular.woff2") format("woff2");
+  src: url("./Pretendard-Regular.woff2") format("woff2");
   font-weight: 400 500 600 700;
+  font-style: normal;
   font-display: swap;
 }
 
