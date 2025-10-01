@@ -77,6 +77,8 @@ export default function Home() {
     navigate("/test/preview");
   };
 
+  const MAIN_IMG_URL = "/assets/main/main";
+
   return (
     <div className="w-full bg-white">
       {/* ★ 메인 전용 상단바 */}
@@ -89,7 +91,12 @@ export default function Home() {
                     max-w-5xl max-[639px]:aspect-[1] sm:aspect-[5/4] md:aspect-[4/3] lg:aspect-[16/10]"
         >
           {/* 이미지: 잘라내지 않고 비율 유지 + 주변은 배경색이 보임 */}
-          <img src={mohaMainImage} alt="Moha Main" className="absolute inset-0 w-full h-full object-contain" decoding="async" />
+          <picture>
+            <source srcSet={`${MAIN_IMG_URL}.avif`} type="image/avif" />
+            <source srcSet={`${MAIN_IMG_URL}.webp`} type="image/webp" />
+            <source srcSet={`${MAIN_IMG_URL}.png`} type="image/png" />
+            <img src={`${MAIN_IMG_URL}.png`} alt="메인" className="absolute inset-0 w-full h-full object-contain" fetchPriority="high" decoding="async" />
+          </picture>
 
           {/* 가독성용 그라데이션 (옵션) */}
           <div

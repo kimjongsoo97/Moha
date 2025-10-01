@@ -1,6 +1,6 @@
 // App.tsx
 import type React from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { AppRoutes } from "./router";
 import { useGoogleAnalytics } from "./hooks/useGoogleAnalytics";
@@ -15,6 +15,10 @@ const LayoutWithAnalytics = ({ children }: { children: React.ReactNode }) => {
 /** 탭이 다시 활성화되거나 BFCache로 복귀할 때 재검증 */
 function useAuthRevalidateOnFocus() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
+  const user = useUserStore((s) => s.user);
+  const isLogin = useUserStore((s) => s.isLogin);
+  const inFlight = useUserStore((s) => s._inFlight);
+  const isReady = useUserStore((s) => s.isReady);
 
   useEffect(() => {
     let t: number | null = null;
@@ -23,7 +27,12 @@ function useAuthRevalidateOnFocus() {
       t = window.setTimeout(fn, ms);
     };
 
-    const onFocus = () => debounce(() => bootstrapAuth());
+    const onFocus = () =>
+      debounce(() => {
+        if (!isReady || inFlight) return;
+        if (isLogin || user) bootstrapAuth();
+      });
+
     const onVisibility = () => {
       if (document.visibilityState === "visible") onFocus();
     };
@@ -42,16 +51,24 @@ function useAuthRevalidateOnFocus() {
       window.removeEventListener("pageshow", onPageShow as any);
       if (t) window.clearTimeout(t);
     };
-  }, [bootstrapAuth]);
+  }, [bootstrapAuth, isLogin, user, inFlight, isReady]);
 }
 
 function App() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
+  const user = useUserStore((s) => s.user);
+  const isLogin = useUserStore((s) => s.isLogin);
+  const inFlight = useUserStore((s) => s._inFlight);
+  const bootOnce = useRef(false);
 
   // ★ 앱 첫 진입 시 1회 서버 재검증
   useEffect(() => {
-    bootstrapAuth();
-  }, [bootstrapAuth]);
+    if (bootOnce.current) return;
+    if (user) {
+      bootOnce.current = true;
+      bootstrapAuth();
+    }
+  }, [user, bootstrapAuth]);
 
   // ★ 포커스/복귀 때마다 재검증
   useAuthRevalidateOnFocus();

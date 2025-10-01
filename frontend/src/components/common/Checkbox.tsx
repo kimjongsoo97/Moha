@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface CheckboxProps {
   id: string;
   label: string;
@@ -8,21 +6,15 @@ interface CheckboxProps {
   className?: string;
 }
 
-export default function Checkbox({ id, label, checked, onChange, className = '' }: CheckboxProps) {
+export default function Checkbox({ id, label, checked, onChange, className = "" }: CheckboxProps) {
   return (
     <label htmlFor={id} className={`flex items-center cursor-pointer ${className}`}>
-      <div className="relative"> {/* Positioning container */}
-        <input
-          type="checkbox"
-          id={id}
-          checked={checked}
-          onChange={onChange}
-          className="peer sr-only"
-        />
-        
+      <div className="relative">
+        {" "}
+        {/* Positioning container */}
+        <input type="checkbox" id={id} checked={checked} onChange={onChange} className="peer sr-only" />
         {/* The custom checkbox box */}
         <div className="w-5 h-5 bg-navbar border-2 border-custom-lightgray rounded peer-checked:bg-custom-tag peer-checked:border-custom-tag"></div>
-
         {/* The checkmark icon container, positioned on top */}
         <div className="absolute top-0 left-0 w-5 h-5 hidden peer-checked:block">
           <svg
@@ -40,9 +32,7 @@ export default function Checkbox({ id, label, checked, onChange, className = '' 
         </div>
       </div>
 
-      <span className="ml-3 text-sm text-gray-700">
-        {label}
-      </span>
+      <span className="ml-3 text-sm text-gray-700">{label}</span>
     </label>
   );
 }
