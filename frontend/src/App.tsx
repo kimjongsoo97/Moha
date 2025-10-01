@@ -1,12 +1,11 @@
 // App.tsx
 import type React from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { AppRoutes } from "./router";
 import { useGoogleAnalytics } from "./hooks/useGoogleAnalytics";
 import { ConfirmProvider } from "./components/common/ConfirmContext";
 import { useUserStore } from "@/stores/userStore";
-import { hasValidUser } from "@/stores/userStore";
 
 const LayoutWithAnalytics = ({ children }: { children: React.ReactNode }) => {
   useGoogleAnalytics();
@@ -18,6 +17,8 @@ function useAuthRevalidateOnFocus() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
   const user = useUserStore((s) => s.user);
   const isLogin = useUserStore((s) => s.isLogin);
+  const inFlight = useUserStore((s) => s._inFlight);
+  const isReady = useUserStore((s) => s.isReady);
 
   useEffect(() => {
     let t: number | null = null;
@@ -28,7 +29,8 @@ function useAuthRevalidateOnFocus() {
 
     const onFocus = () =>
       debounce(() => {
-        if (isLogin || hasValidUser(user)) bootstrapAuth();
+        if (!isReady || inFlight) return;
+        if (isLogin || user) bootstrapAuth();
       });
 
     const onVisibility = () => {
@@ -49,19 +51,24 @@ function useAuthRevalidateOnFocus() {
       window.removeEventListener("pageshow", onPageShow as any);
       if (t) window.clearTimeout(t);
     };
-  }, [bootstrapAuth, isLogin, user]);
+  }, [bootstrapAuth, isLogin, user, inFlight, isReady]);
 }
 
 function App() {
   const bootstrapAuth = useUserStore((s) => s.bootstrapAuth);
   const user = useUserStore((s) => s.user);
-  const setReady = useUserStore((s) => s.setReady);
+  const isLogin = useUserStore((s) => s.isLogin);
+  const inFlight = useUserStore((s) => s._inFlight);
+  const bootOnce = useRef(false);
 
   // ★ 앱 첫 진입 시 1회 서버 재검증
   useEffect(() => {
-    if (hasValidUser(user)) bootstrapAuth();
-    else setReady(true);
-  }, [user, bootstrapAuth, setReady]);
+    if (bootOnce.current) return;
+    if (user) {
+      bootOnce.current = true;
+      bootstrapAuth();
+    }
+  }, [user, bootstrapAuth]);
 
   // ★ 포커스/복귀 때마다 재검증
   useAuthRevalidateOnFocus();
