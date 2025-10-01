@@ -3,7 +3,6 @@ import react from "@vitejs/plugin-react-swc";
 import svgr from "vite-plugin-svgr";
 import { resolve } from "node:path";
 import AutoImport from "unplugin-auto-import/vite";
-// import { VitePWA } from "vite-plugin-pwa";
 
 const base = process.env.BASE_PATH || "/";
 const isPreview = process.env.IS_PREVIEW ? true : false;
@@ -15,7 +14,9 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    svgr({ include: "**/*.svg?react" }),
+    svgr({
+      include: "**/*.svg?react",
+    }),
     AutoImport({
       imports: [
         {
@@ -39,10 +40,6 @@ export default defineConfig({
             "lazy",
             "memo",
             "forwardRef",
-            "createContext",
-            "createElement",
-            "cloneElement",
-            "isValidElement",
           ],
         },
         {
@@ -55,55 +52,6 @@ export default defineConfig({
       ],
       dts: true,
     }),
-    // VitePWA({
-    //   registerType: "autoUpdate",
-    //   injectRegister: "auto",
-    //   includeAssets: ["icon.svg", "robots.txt"],
-    //   manifest: {
-    //     name: "MohaCinema",
-    //     short_name: "MohaCinema",
-    //     start_url: base,
-    //     scope: base,
-    //     display: "standalone",
-    //     background_color: "#ffffff",
-    //     theme_color: "#ffffff",
-    //     icons: [],
-    //   },
-    //   workbox: {
-    //     globPatterns: ["**/*.{js,css,html,woff2,avif,webp,png,jpg,svg}"],
-    //     clientsClaim: true,
-    //     skipWaiting: true,
-    //     cleanupOutdatedCaches: true,
-    //     navigateFallbackDenylist: [/^\/api\//, /^\/assets\//],
-    //     runtimeCaching: [
-    //       {
-    //         urlPattern: /^https:\/\/image\.tmdb\.org\/t\/p\/.+/i,
-    //         handler: "CacheFirst",
-    //         options: {
-    //           cacheName: "tmdb-images",
-    //           expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 }, // 30일
-    //         },
-    //       },
-    //       {
-    //         urlPattern: ({ request, sameOrigin }) => sameOrigin && ["image", "font", "style"].includes(request.destination),
-    //         handler: "CacheFirst",
-    //         options: {
-    //           cacheName: "static-assets",
-    //           expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 365 },
-    //         },
-    //       },
-    //       {
-    //         urlPattern: ({ url }) => url.pathname.startsWith("/public/"),
-    //         handler: "StaleWhileRevalidate",
-    //         options: {
-    //           cacheName: "api-public",
-    //           expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 7 },
-    //         },
-    //       },
-    //     ],
-    //   },
-    //   devOptions: { enabled: false },
-    // }),
   ],
   base,
   build: {
