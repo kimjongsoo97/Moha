@@ -89,7 +89,7 @@ export const useUserStore = create<UserState>()(
               id: d?.userId ?? d?.id,
               email: d?.email ?? null,
               nickname: d?.nickname ?? null,
-              provider: (d?.type as "GOOGLE" | "LOCAL") ?? "LOCAL", 
+              provider: (d?.type as "GOOGLE" | "LOCAL") ?? "LOCAL",
               profileUrl: d?.profileUrl ?? null,
             },
           });
@@ -114,7 +114,7 @@ export const useUserStore = create<UserState>()(
         tokens: null,
       }),
       // 복원 직후 1회 서버 검증
-      onRehydrateStorage: () => (state) => state?.bootstrapAuth?.(),
+      // onRehydrateStorage: () => (state) => state?.bootstrapAuth?.(),
     }
   )
 );
