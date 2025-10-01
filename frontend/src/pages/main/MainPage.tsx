@@ -95,7 +95,7 @@ export default function Home() {
             <source srcSet={`${MAIN_IMG_URL}.avif`} type="image/avif" />
             <source srcSet={`${MAIN_IMG_URL}.webp`} type="image/webp" />
             <source srcSet={`${MAIN_IMG_URL}.png`} type="image/png" />
-            <img src={`${MAIN_IMG_URL}.png`} alt="메인" className="absolute inset-0 w-full h-full object-contain" decoding="async" />
+            <img src={`${MAIN_IMG_URL}.png`} alt="메인" className="absolute inset-0 w-full h-full object-contain" fetchPriority="high" decoding="async" />
           </picture>
 
           {/* 가독성용 그라데이션 (옵션) */}
