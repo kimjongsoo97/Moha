@@ -7,7 +7,7 @@ import RowMovieSection from "../../components/section/RowMovieSection";
 import mohaMainImage from "../../assets/메인모하.png";
 import { getFavoriteMovieList, getRatingList, getMovieDetail } from "@/apis/movieApi";
 import RowMovieSkeleton from "@/components/common/skeleton/RowMovieSkeleton";
-import ProfileSkeleton from "@/components/common/skeleton/ProfileSkeleton";
+
 
 export default function Home() {
   const navigate = useNavigate();
